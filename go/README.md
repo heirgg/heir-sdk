@@ -33,7 +33,7 @@ A nullable field is a pointer: `answer.Player` is nil for an identity Heir does 
 
 ## Use a developer key
 
-A League Organizer creates a developer key under Manage League, Developer. With it, reads of that League draw on the plan's allowance instead of the per-address limit, eligibility checks work, and stat submission is available. Call from your server. Never put a key in a game client or a browser.
+A League Organizer creates a developer key under the League's Settings, Developer. With it, reads of that League draw on the plan's allowance instead of the per-address limit, eligibility checks work, and stat submission is available. Call from your server. Never put a key in a game client or a browser.
 
 ```go
 client := heir.NewClient(heir.WithAPIKey(os.Getenv("HEIR_API_KEY")))

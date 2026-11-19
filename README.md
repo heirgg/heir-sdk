@@ -33,7 +33,7 @@ League reads cover players, ratings, rosters, standings, fixtures, match results
 
 ## Authenticate and submit statistics
 
-A League Organizer creates a developer key under Manage League → Developer and selects its gamemode permissions. Keep the key on your server. Eligibility checks and stat submission require it; never include it in browser or game-client bundles.
+A League Organizer creates a developer key under the League's Settings → Developer and selects its gamemode permissions. Keep the key on your server. Eligibility checks and stat submission require it; never include it in browser or game-client bundles.
 
 Choose the submission flow that matches your integration:
 

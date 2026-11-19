@@ -5,7 +5,7 @@ export const DEFAULT_BASE_URL = "https://api.heir.gg";
 
 export interface HeirOptions {
   /**
-   * A League developer key, from Manage League, Developer, API keys. Leave it out to read League data without one
+   * A League developer key, from the League's Settings, Developer, API keys. Leave it out to read League data without one
    * (120 requests a minute per address). Call from your server: never put a key in a game client or browser.
    */
   apiKey?: string | undefined;

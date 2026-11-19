@@ -42,7 +42,7 @@ type Client struct {
 // Option configures a Client.
 type Option func(*Client)
 
-// WithAPIKey sets a League developer key, from Manage League, Developer, API keys. Without one, League reads work
+// WithAPIKey sets a League developer key, from the League's Settings, Developer, API keys. Without one, League reads work
 // at 120 requests a minute per address. Call from your server: never put a key in a game client or browser.
 func WithAPIKey(key string) Option { return func(c *Client) { c.apiKey = strings.TrimSpace(key) } }
 
