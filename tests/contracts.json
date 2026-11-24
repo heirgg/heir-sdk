@@ -17,6 +17,7 @@
         "players": [
           {
             "identifier": "A1B2C3D4E5F67890",
+            "canonicalIdentifier": "A1B2C3D4E5F67890",
             "status": "found",
             "player": null
           }
@@ -114,7 +115,7 @@
       "method": "GET",
       "path": "/public/v1/leagues/nacl/leaderboards",
       "responseBody": {
-        "metric": "example",
+        "metric": "heirRating",
         "category": "example",
         "entries": [
           {
@@ -130,7 +131,13 @@
         "hasMore": false,
         "nextToken": null,
         "snapshotAt": "2026-10-30T12:00:00.000Z",
-        "snapshotExpiresAt": "2026-10-30T12:00:00.000Z"
+        "snapshotExpiresAt": "2026-10-30T12:00:00.000Z",
+        "cohort": {
+          "population": 42,
+          "minimumPopulation": 10,
+          "recentGameWindow": 30,
+          "belowMinimum": false
+        }
       }
     },
     {
@@ -251,6 +258,7 @@
       "responseBody": {
         "id": "9f6d2a70-0000-4000-8000-000000000000",
         "name": "Example",
+        "recognition": "verified",
         "gameKey": null,
         "season": null,
         "credentials": [
@@ -288,6 +296,7 @@
         "players": [
           {
             "identifier": "A1B2C3D4E5F67890",
+            "canonicalIdentifier": "A1B2C3D4E5F67890",
             "eligible": false,
             "reasons": [
               "example"

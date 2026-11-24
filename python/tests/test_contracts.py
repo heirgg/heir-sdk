@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 import pytest
 
-from heir import AsyncHeir, AsyncPage, Heir, Page
+from heir import AsyncHeir, AsyncPage, Heir, LeaderboardRatingCohort, LeaderboardResponse, Page
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = json.loads((ROOT / "tests/contracts.json").read_text())["cases"]
@@ -98,3 +98,31 @@ async def test_async_operation(case: dict[str, Any]) -> None:
         AsyncHeir(api_key="test-key", http_client=http) as client,
     ):
         assert_body(await invoke(client, case), case)
+
+
+def test_league_reads_keep_cohort_recognition_and_canonical_identifiers() -> None:
+    def answer(operation: str) -> Any:
+        case = next(case for case in CASES if case["operationId"] == operation)
+        with (
+            httpx.Client(transport=httpx.MockTransport(handler(case))) as http,
+            Heir(api_key="test-key", http_client=http) as client,
+        ):
+            return invoke(client, case)
+
+    leaderboard = answer("getLeagueLeaderboard").body
+    assert isinstance(leaderboard.cohort, LeaderboardRatingCohort)
+    assert leaderboard.cohort.population == 42
+    assert leaderboard.cohort.minimum_population == 10
+    assert leaderboard.cohort.recent_game_window == 30
+    assert leaderboard.cohort.below_minimum is False
+    assert answer("getLeagueConfig").recognition == "verified"
+    assert answer("lookupLeaguePlayers").players[0].canonical_identifier == PLAYER
+    assert answer("checkLeagueEligibility").players[0].canonical_identifier == PLAYER
+
+
+def test_leaderboard_cohort_is_optional() -> None:
+    case = next(case for case in CASES if case["operationId"] == "getLeagueLeaderboard")
+    body = {key: value for key, value in case["responseBody"].items() if key != "cohort"}
+    model = LeaderboardResponse.model_validate(body)
+    assert model.cohort is None
+    assert model.model_dump(mode="json", by_alias=True, exclude_unset=True) == body

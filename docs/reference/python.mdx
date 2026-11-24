@@ -1,7 +1,7 @@
 ---
 title: Python SDK reference
 description: Complete source-generated exports, signatures, attributes, and model fields.
-sdkSourceHash: "15d2d2c66ec80fd2b1038bc6a13db08ec2ed54d3963b9bf80a54025b5bb0b686"
+sdkSourceHash: "175a5c08e35ea413494ce25e3534b963f1a01eae27fbe4ff542ab05c09f2df4a"
 ---
 
 This reference is generated from Python source without importing Pydantic or the SDK. It describes the current source checkout. See [installation](/sdk/python) for package availability.
@@ -76,6 +76,7 @@ from heir import (
     Item,
     ItemEdition,
     LeaderboardEntry,
+    LeaderboardRatingCohort,
     LeaderboardResponse,
     LeagueConfigCredential,
     LeagueConfigResponse,
@@ -1619,6 +1620,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
 | `identifier` | `identifier` | `str` | `required` | no |
+| `canonical_identifier` | `canonicalIdentifier` | `str` | `required` | no |
 | `eligible` | `eligible` | `bool` | `required` | no |
 | `reasons` | `reasons` | `list[str]` | `required` | no |
 
@@ -2023,6 +2025,19 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `value` | `value` | `float` | `required` | no |
 | `provisional` | `provisional` | `bool` | `required` | no |
 
+### LeaderboardRatingCohort
+
+Import: `from heir import LeaderboardRatingCohort` or `from heir.models import LeaderboardRatingCohort`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `population` | `population` | `int` | `required` | no |
+| `minimum_population` | `minimumPopulation` | `int` | `required` | no |
+| `recent_game_window` | `recentGameWindow` | `int` | `required` | no |
+| `below_minimum` | `belowMinimum` | `bool` | `required` | no |
+
 ### LeaderboardResponse
 
 Import: `from heir import LeaderboardResponse` or `from heir.models import LeaderboardResponse`.
@@ -2040,6 +2055,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `next_token` | `nextToken` | `str \| None` | `required` | yes |
 | `snapshot_at` | `snapshotAt` | `AwareDatetime` | `required` | no |
 | `snapshot_expires_at` | `snapshotExpiresAt` | `AwareDatetime` | `required` | no |
+| `cohort` | `cohort` | `LeaderboardRatingCohort \| None` | `None` | yes |
 
 ### LeagueConfigCredential
 
@@ -2064,6 +2080,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | --- | --- | --- | --- | --- |
 | `id` | `id` | `str` | `required` | no |
 | `name` | `name` | `str` | `required` | no |
+| `recognition` | `recognition` | `Literal["verified", "official"] \| None` | `None` | yes |
 | `game_key` | `gameKey` | `str \| None` | `required` | yes |
 | `season` | `season` | `int \| None` | `required` | yes |
 | `credentials` | `credentials` | `list[LeagueConfigCredential]` | `required` | no |
@@ -2250,6 +2267,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
 | `identifier` | `identifier` | `str` | `required` | no |
+| `canonical_identifier` | `canonicalIdentifier` | `str` | `required` | no |
 | `display_name` | `displayName` | `str` | `required` | no |
 | `profile_url` | `profileUrl` | `str \| None` | `required` | yes |
 | `mmr` | `mmr` | `PlayerMMR \| None` | `required` | yes |
@@ -2303,6 +2321,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
 | `identifier` | `identifier` | `str` | `required` | no |
+| `canonical_identifier` | `canonicalIdentifier` | `str` | `required` | no |
 | `status` | `status` | `Literal["found", "unavailable"]` | `required` | no |
 | `player` | `player` | `Player \| None` | `required` | yes |
 
@@ -2314,7 +2333,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
-| `value` | `value` | `float` | `required` | no |
+| `value` | `value` | `int` | `required` | no |
 | `category` | `category` | `str` | `required` | no |
 | `provisional` | `provisional` | `bool` | `required` | no |
 | `results` | `results` | `int` | `required` | no |
@@ -2330,9 +2349,9 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `source_key` | `sourceKey` | `str` | `required` | no |
 | `match_id` | `matchId` | `str \| None` | `required` | yes |
 | `played_at` | `playedAt` | `str` | `required` | no |
-| `mmr_before` | `mmrBefore` | `float` | `required` | no |
-| `mmr_after` | `mmrAfter` | `float` | `required` | no |
-| `mmr_delta` | `mmrDelta` | `float` | `required` | no |
+| `mmr_before` | `mmrBefore` | `int` | `required` | no |
+| `mmr_after` | `mmrAfter` | `int` | `required` | no |
+| `mmr_delta` | `mmrDelta` | `int` | `required` | no |
 
 ### PlayerMatchesResponse
 
@@ -2423,7 +2442,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `name` | `name` | `str` | `required` | no |
 | `tag` | `tag` | `str \| None` | `required` | yes |
 | `logo_url` | `logoUrl` | `str \| None` | `required` | yes |
-| `team_mmr` | `teamMmr` | `float \| None` | `required` | yes |
+| `team_mmr` | `teamMmr` | `int \| None` | `required` | yes |
 | `provisional` | `provisional` | `bool` | `required` | no |
 | `category` | `category` | `str` | `required` | no |
 | `captain` | `captain` | `RosterCaptain \| None` | `required` | yes |
@@ -2504,7 +2523,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `losses` | `losses` | `int` | `required` | no |
 | `rounds_won` | `roundsWon` | `int` | `required` | no |
 | `rounds_lost` | `roundsLost` | `int` | `required` | no |
-| `team_mmr` | `teamMmr` | `float` | `required` | no |
+| `team_mmr` | `teamMmr` | `int` | `required` | no |
 | `provisional` | `provisional` | `bool` | `required` | no |
 
 ### StandingsResponse

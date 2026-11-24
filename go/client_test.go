@@ -76,7 +76,7 @@ func newHarness(steps []step, options ...Option) *harness {
 	return h
 }
 
-const player = `{"player":{"identifier":"A1B2C3D4E5F67890","displayName":"Ada","profileUrl":null,"mmr":null,"rank":null,"heirRating":null,"roster":null}}`
+const player = `{"player":{"identifier":"A1B2C3D4E5F67890","canonicalIdentifier":"A1B2C3D4E5F67890","displayName":"Ada","profileUrl":null,"mmr":null,"rank":null,"heirRating":null,"roster":null}}`
 
 func TestRequestBuildsURLAndHeaders(t *testing.T) {
 	h := newHarness([]step{respond(200, player)}, WithAPIKey("key-1"), WithUserAgent("my-server/2.0"))

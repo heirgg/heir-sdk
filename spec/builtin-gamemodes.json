@@ -166,6 +166,19 @@
               "counter": "hits"
             },
             {
+              "key": "hits_taken",
+              "name": "Hits taken",
+              "scope": "player",
+              "direction": "lower",
+              "format": "integer",
+              "min": 0,
+              "max": 1000000000,
+              "decimals": 0,
+              "whole": true,
+              "required": false,
+              "counter": "hitsTaken"
+            },
+            {
               "key": "headshots",
               "name": "Headshots",
               "scope": "player",
@@ -399,6 +412,19 @@
               "counter": "hits"
             },
             {
+              "key": "hits_taken",
+              "name": "Hits taken",
+              "scope": "player",
+              "direction": "lower",
+              "format": "integer",
+              "min": 0,
+              "max": 1000000000,
+              "decimals": 0,
+              "whole": true,
+              "required": false,
+              "counter": "hitsTaken"
+            },
+            {
               "key": "headshots",
               "name": "Headshots",
               "scope": "player",
@@ -617,6 +643,19 @@
               "whole": true,
               "required": false,
               "counter": "hits"
+            },
+            {
+              "key": "hits_taken",
+              "name": "Hits taken",
+              "scope": "player",
+              "direction": "lower",
+              "format": "integer",
+              "min": 0,
+              "max": 1000000000,
+              "decimals": 0,
+              "whole": true,
+              "required": false,
+              "counter": "hitsTaken"
             },
             {
               "key": "headshots",
