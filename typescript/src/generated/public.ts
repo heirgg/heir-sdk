@@ -130,7 +130,7 @@ export interface paths {
         };
         /**
          * Player leaderboard
-         * @description Read current Members ordered by MMR, Heir Rating, wins or losses, descending with stable ties. Missing values are excluded; provisional ratings are marked. Wins and losses only accept the overall category. Positions are ordinal within the requested metric. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description Read current Members ordered by MMR, Heir Rating, wins or losses, descending with stable ties. Missing values are excluded; provisional ratings are marked. Wins and losses only accept the overall category. Positions are ordinal within the requested metric. For heirRating under a League formula, cohort gives the comparison population and its minimum. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["getLeagueLeaderboard"];
         put?: never;
@@ -210,7 +210,7 @@ export interface paths {
         };
         /**
          * Match result
-         * @description Read an official result or approved tracked/custom recording by UUID. Pending and rejected recordings are not public. Stat history follows the League's retention allowance. ratingStatus is rated when an MMR event exists, otherwise not-rated; not-rated does not imply a processing failure. Official results return the score; recordings return per-game player stats.
+         * @description Read an official result or approved tracked/custom recording by UUID. Pending and rejected recordings are not public. Stat history follows the League's retention allowance. ratingStatus is rated when an MMR event exists, otherwise not-rated; not-rated does not imply a processing failure. Official results return the score, and the per-map Player stats of the approved tracked matches and recordings that settled them; tracked matches and recordings return per-map Player stats. Players are named by canonical identifier, and by their Heir name while they are a Member of the League. Built-in gamemode stats are named by counter, custom gamemode stats by stat key.
          */
         get: operations["getLeagueMatch"];
         put?: never;
@@ -326,47 +326,73 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         Error: {
-            /** @enum {string} */
+            /**
+             * @description A stable code to branch on.
+             * @enum {string}
+             */
             error: "league-not-found" | "unknown-credential" | "invalid-identifier" | "invalid-request" | "too-many-identifiers" | "unauthorized" | "forbidden" | "rate-limited" | "unavailable";
+            /** @description A sentence for a person. Its wording can change. */
             message: string;
         };
         Item: {
+            /** @description The item's stable key. Match on this: it never changes once a member has held the item. */
             key: string;
+            /** @description The item's display name. It can change; do not match on it. */
             name: string;
+            /** @description When the player stops holding it, in Unix milliseconds. Null for an item kept for good. */
             expiresAt: number | null;
+            /** @description Set when the item came from a limited listing, such as #3 of 10. Null otherwise. */
             edition: {
+                /** @description The player's place in the edition: 1 for the first buyer. */
                 number: number;
+                /** @description How many the edition has. Null if the League has since lifted the limit. */
                 size: number | null;
             } | null;
+            /** @description The item's cover image, or null when it has none. */
             imageUrl: string | null;
         };
         InventoryResponse: {
+            /** @description What the player holds right now, ordered by key. Empty when there is nothing to show. */
             items: components["schemas"]["Item"][];
         };
         InventoryBatchRequest: {
+            /** @description Game account IDs in the credential's format, for example PlayFab IDs. */
             identifiers: string[];
+            /** @description Only answer about this item key. */
             item?: string;
         };
         InventoryBatchResponse: {
+            /** @description One entry per identifier you sent, under the exact spelling you sent it in. */
             players: {
                 [key: string]: {
+                    /** @description What the player holds right now, ordered by key. Empty when there is nothing to show. */
                     items: components["schemas"]["Item"][];
                 };
             };
         };
         LeagueItemsResponse: {
+            /** @description Every item that is not archived, ordered by key. */
             items: {
+                /** @description The item's stable key. */
                 key: string;
                 name: string;
                 description: string;
-                /** @enum {string} */
+                /**
+                 * @description `permanent` for an item kept for good, `until-season-end` for one that lapses when the season ends.
+                 * @enum {string}
+                 */
                 lasts: "permanent" | "until-season-end";
+                /** @description The item's cover image, or null. */
                 imageUrl: string | null;
             }[];
+            /** @description The kinds of game account this League's inventory calls accept. */
             credentials: {
+                /** @description What to put in the `{credential}` part of an inventory call. */
                 key: string;
                 label: string;
+                /** @description What players call this ID, for example "PlayFab ID". */
                 idLabel: string;
+                /** @description Where a player finds it. */
                 hint: string;
             }[];
         };
@@ -376,10 +402,14 @@ export interface components {
             message: string;
         };
         Player: {
+            /** @description The identifier exactly as it was sent. */
             identifier: string;
+            /** @description The identifier in the credential's canonical form, the form match detail names Players by. Join on this, not on the identifier as sent. */
+            canonicalIdentifier: string;
             displayName: string;
             profileUrl: string | null;
             mmr: {
+                /** @description MMR is always a whole number. */
                 value: number;
                 category: string;
                 provisional: boolean;
@@ -425,7 +455,10 @@ export interface components {
         };
         PlayerLookupResponse: {
             players: {
+                /** @description The identifier exactly as it was sent. */
                 identifier: string;
+                /** @description The identifier in the credential's canonical form, the form match detail names Players by. Join on this, not on the identifier as sent. */
+                canonicalIdentifier: string;
                 /** @enum {string} */
                 status: "found" | "unavailable";
                 player: components["schemas"]["Player"] | null;
@@ -504,6 +537,13 @@ export interface components {
             snapshotAt: string;
             /** Format: date-time */
             snapshotExpiresAt: string;
+            /** @description For heirRating while a League formula rates the gamemode and its ratings are built: the Players it compares and the minimum before anyone is rated. Absent otherwise. */
+            cohort?: {
+                population: number;
+                minimumPopulation: number;
+                recentGameWindow: number;
+                belowMinimum: boolean;
+            };
         };
         StandingsResponse: {
             season: number | null;
@@ -578,11 +618,15 @@ export interface components {
                 } | null;
                 /** @enum {string} */
                 ratingStatus: "rated" | "not-rated";
+                /** @description The maps that count, in play order. An official result lists the maps of the approved tracked matches and recordings that settled it (each names this result as its `officialMatchId`), empty when none did or their stats are past the League's retention. */
                 games: {
                     gamemode: string | null;
                     players: {
+                        /** @description The Player's game account in its credential's canonical form, the form a player read returns as canonicalIdentifier. Null when the Player was recorded without one, or by a Members-only League, whose Players are never named by Discord ID. */
                         identifier: string | null;
+                        /** @description A current Member of the League by their Heir name. Anyone else (an unlinked game account, or a Player who has left the League) by the name they played under, else their identifier, else `Player`. */
                         displayName: string;
+                        /** @description The Player's stats. A built-in gamemode's are named by counter, as the stat tracking calls take them (`teamKills`, `damageDealt`), and the stats the League added to it by their stat key; the `counter` of each stat in the built-in gamemode catalog (`builtin-gamemodes.json`, published beside this reference) maps its stat key to its counter. A custom gamemode's are named by stat key. Bookkeeping such as the Player's side is not a stat. */
                         stats: {
                             [key: string]: number;
                         };
@@ -594,6 +638,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            recognition?: ("verified" | "official") | null;
             gameKey: string | null;
             season: number | null;
             credentials: {
@@ -627,7 +672,10 @@ export interface components {
             rosterId: string;
             checkedAt: string;
             players: {
+                /** @description The identifier exactly as it was sent. */
                 identifier: string;
+                /** @description The identifier in the credential's canonical form, the form match detail names Players by. Join on this, not on the identifier as sent. */
+                canonicalIdentifier: string;
                 eligible: boolean;
                 reasons: string[];
             }[];

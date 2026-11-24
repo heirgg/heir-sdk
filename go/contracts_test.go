@@ -185,3 +185,52 @@ func normalizeContractDates(value any) any {
 	}
 	return value
 }
+
+func TestLeagueReadsKeepCohortRecognitionAndCanonicalIdentifiers(t *testing.T) {
+	raw, err := os.ReadFile("../tests/contracts.json")
+	if os.IsNotExist(err) {
+		t.Skip("shared fixtures are available in the repository checkout")
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixtures struct {
+		Cases []struct {
+			OperationID  string          `json:"operationId"`
+			ResponseBody json.RawMessage `json:"responseBody"`
+		} `json:"cases"`
+	}
+	if err := json.Unmarshal(raw, &fixtures); err != nil {
+		t.Fatal(err)
+	}
+	bodies := map[string]json.RawMessage{}
+	for _, fixture := range fixtures.Cases {
+		bodies[fixture.OperationID] = fixture.ResponseBody
+	}
+	ctx := context.Background()
+	h := newHarness([]step{respond(200, string(bodies["getLeagueLeaderboard"]))})
+	page, err := h.Client.League("nacl").Leaderboard(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := LeaderboardRatingCohort{Population: 42, MinimumPopulation: 10, RecentGameWindow: 30, BelowMinimum: false}
+	if page.Body.Cohort == nil || *page.Body.Cohort != want {
+		t.Fatalf("cohort=%+v", page.Body.Cohort)
+	}
+	withoutCohort := contractBody[LeaderboardResponse](t, []byte(`{"metric":"mmr","category":"overall","entries":[],"page":0,"pageSize":25,"hasMore":false,"nextToken":null,"snapshotAt":"2026-10-30T12:00:00.000Z","snapshotExpiresAt":"2026-10-30T12:00:00.000Z"}`))
+	if withoutCohort.Cohort != nil {
+		t.Fatal("an absent cohort decoded as present")
+	}
+	if encoded, err := json.Marshal(withoutCohort); err != nil || strings.Contains(string(encoded), "cohort") {
+		t.Fatalf("absent cohort encoded: %s %v", encoded, err)
+	}
+	config := contractBody[LeagueConfigResponse](t, bodies["getLeagueConfig"])
+	if config.Recognition == nil || *config.Recognition != LeagueRecognitionVerified || !config.Recognition.Valid() {
+		t.Fatalf("recognition=%v", config.Recognition)
+	}
+	lookup := contractBody[PlayerLookupResponse](t, bodies["lookupLeaguePlayers"])
+	eligibility := contractBody[EligibilityResponse](t, bodies["checkLeagueEligibility"])
+	if lookup.Players[0].CanonicalIdentifier != "A1B2C3D4E5F67890" || eligibility.Players[0].CanonicalIdentifier != "A1B2C3D4E5F67890" {
+		t.Fatalf("canonical identifiers=%q %q", lookup.Players[0].CanonicalIdentifier, eligibility.Players[0].CanonicalIdentifier)
+	}
+}
