@@ -121,7 +121,7 @@ func generate(path string, exclude []string) ([]byte, error) {
 			ExcludeSchemas: exclude,
 			// Go spelling for identifiers: ProfileURL, MatchID, TeamMMR.
 			NameNormalizer:        "ToCamelCaseWithInitialisms",
-			AdditionalInitialisms: []string{"MMR"},
+			AdditionalInitialisms: []string{"MMR", "MMRs"},
 			// A missing slice or map is nil; a pointer to one helps nobody.
 			PreferSkipOptionalPointerOnContainerTypes: true,
 			TypeMapping: &codegen.TypeMapping{

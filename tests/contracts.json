@@ -96,10 +96,17 @@
           "name": "Example",
           "tag": null,
           "logoUrl": null,
-          "teamMmr": null,
+          "teamMmr": 1600,
           "provisional": false,
           "category": "example",
-          "captain": null
+          "captain": null,
+          "gamemodeTeamMmrs": [
+            {
+              "gamemode": "example",
+              "teamMmr": 1550,
+              "provisional": false
+            }
+          ]
         },
         "members": [
           {
@@ -282,7 +289,12 @@
         "leaderboardMetrics": [
           "example"
         ],
-        "batchMax": 0
+        "batchMax": 0,
+        "teamMmrSource": "roster",
+        "teamMmrByGamemode": true,
+        "standingsOrder": "mmr",
+        "mmrPlacementMatches": 0,
+        "mmrStartingMmr": 1500
       }
     },
     {

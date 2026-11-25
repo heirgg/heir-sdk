@@ -1,6 +1,6 @@
 import {readFileSync} from "node:fs";
 import {describe, expect, it} from "vitest";
-import {Heir, Page, type LeaderboardRatingCohort, type LeagueRecognition, type PublicOperations, type StatOperations} from "../src/index.js";
+import {Heir, Page, type LeaderboardRatingCohort, type LeagueRecognition, type PublicOperations, type RosterGamemodeTeamMmr, type StandingsOrder, type StatOperations, type TeamMmrSource} from "../src/index.js";
 
 type Operation = keyof PublicOperations | keyof StatOperations;
 interface ContractCase {operationId: Operation; method: string; path: string; requestBody?: unknown; responseBody: unknown}
@@ -79,5 +79,16 @@ describe("League reads added after the first SDK release", () => {
     const lookup = await answer("lookupLeaguePlayers").lookupPlayers({credential: "mordhau", identifiers: [identity]});
     const canonical: string | undefined = lookup.players[0]?.canonicalIdentifier;
     expect(canonical).toBe(identity);
+  });
+
+  it("keeps the League's team rating rules and a Roster's gamemode Team MMRs", async () => {
+    const config = await answer("getLeagueConfig").config();
+    const source: TeamMmrSource | undefined = config.teamMmrSource, order: StandingsOrder | undefined = config.standingsOrder;
+    expect([source, config.teamMmrByGamemode, order, config.mmrPlacementMatches, config.mmrStartingMmr]).toEqual(["roster", true, "mmr", 0, 1500]);
+    const roster = (await answer("getLeagueRoster").roster(id)).roster;
+    const gamemodes: RosterGamemodeTeamMmr[] | undefined = roster.gamemodeTeamMmrs;
+    expect(roster.teamMmr).toBe(1600);
+    expect(gamemodes).toEqual([{gamemode: "example", teamMmr: 1550, provisional: false}]);
+    expect((await answer("listLeagueRosters").rosters()).body.rosters[0]?.gamemodeTeamMmrs).toBeUndefined();
   });
 });

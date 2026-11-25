@@ -159,6 +159,45 @@ func (e RatingStatus) Valid() bool {
 	}
 }
 
+// Defines values for StandingsOrder.
+const (
+	StandingsOrderMMR    StandingsOrder = "mmr"
+	StandingsOrderRecord StandingsOrder = "record"
+	StandingsOrderWins   StandingsOrder = "wins"
+)
+
+// Valid indicates whether the value is a known member of the StandingsOrder enum.
+func (e StandingsOrder) Valid() bool {
+	switch e {
+	case StandingsOrderMMR:
+		return true
+	case StandingsOrderRecord:
+		return true
+	case StandingsOrderWins:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TeamMMRSource.
+const (
+	TeamMMRSourcePlayers TeamMMRSource = "players"
+	TeamMMRSourceRoster  TeamMMRSource = "roster"
+)
+
+// Valid indicates whether the value is a known member of the TeamMMRSource enum.
+func (e TeamMMRSource) Valid() bool {
+	switch e {
+	case TeamMMRSourcePlayers:
+		return true
+	case TeamMMRSourceRoster:
+		return true
+	default:
+		return false
+	}
+}
+
 // Category defines model for Category.
 type Category string
 
@@ -331,10 +370,25 @@ type LeagueConfigResponse struct {
 	Gamemodes          []LeagueGamemode         `json:"gamemodes"`
 	ID                 string                   `json:"id"`
 	LeaderboardMetrics []string                 `json:"leaderboardMetrics"`
-	Name               string                   `json:"name"`
-	Ranks              []Rank                   `json:"ranks"`
-	Recognition        *LeagueRecognition       `json:"recognition,omitempty"`
-	Season             *int64                   `json:"season"`
+
+	// MMRPlacementMatches How many rated results a Player or Roster needs before its MMR is out of placement, 0 to 20. With 0 nothing is provisional.
+	MMRPlacementMatches *int64 `json:"mmrPlacementMatches,omitempty"`
+
+	// MMRStartingMMR The MMR a new Player or Roster starts at, 0 to 10,000. Heir's default rank thresholds move with it; ranks gives the thresholds in use.
+	MMRStartingMMR *int64             `json:"mmrStartingMmr,omitempty"`
+	Name           string             `json:"name"`
+	Ranks          []Rank             `json:"ranks"`
+	Recognition    *LeagueRecognition `json:"recognition,omitempty"`
+	Season         *int64             `json:"season"`
+
+	// StandingsOrder How standings rows are ordered: record (games played this Season, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).
+	StandingsOrder *StandingsOrder `json:"standingsOrder,omitempty"`
+
+	// TeamMMRByGamemode Where teamMmrSource is roster: whether each Roster also has a Team MMR per gamemode. Always false where teamMmrSource is players.
+	TeamMMRByGamemode *bool `json:"teamMmrByGamemode,omitempty"`
+
+	// TeamMMRSource Where a Roster's Team MMR comes from: players, the average of the Roster's Players' MMR, or roster, a rating of the Roster's own that its official results move.
+	TeamMMRSource *TeamMMRSource `json:"teamMmrSource,omitempty"`
 }
 
 // LeagueCredential defines model for LeagueCredential.
@@ -556,20 +610,35 @@ type RatingStatus string
 
 // Roster defines model for Roster.
 type Roster struct {
-	Captain     *RosterCaptain `json:"captain"`
-	Category    string         `json:"category"`
-	ID          string         `json:"id"`
-	LogoURL     *string        `json:"logoUrl"`
-	Name        string         `json:"name"`
-	Provisional bool           `json:"provisional"`
-	Tag         *string        `json:"tag"`
-	TeamMMR     *int64         `json:"teamMmr"`
+	Captain  *RosterCaptain `json:"captain"`
+	Category string         `json:"category"`
+
+	// GamemodeTeamMMRs Where the League's teamMmrSource is roster and teamMmrByGamemode is on: the Roster's Team MMR in each gamemode it has one in (from a rated result or a number set by the Owner or an Organizer), in gamemode key order. Absent otherwise.
+	GamemodeTeamMMRs []RosterGamemodeTeamMMR `json:"gamemodeTeamMmrs,omitempty"`
+	ID               string                  `json:"id"`
+	LogoURL          *string                 `json:"logoUrl"`
+	Name             string                  `json:"name"`
+
+	// Provisional True while the Roster is in placement: most of its Players are (teamMmrSource players), or it has fewer rated results than mmrPlacementMatches (teamMmrSource roster). False when teamMmr is null in a League where Rosters have their own rating.
+	Provisional bool    `json:"provisional"`
+	Tag         *string `json:"tag"`
+
+	// TeamMMR The Roster's Team MMR in the requested category or gamemode. Where the League's teamMmrSource is roster, the Roster has one Team MMR of its own: overall and competitive both read it, casual is null (Casual play has no Rosters in it), and a gamemode reads the Roster's Team MMR in that gamemode while teamMmrByGamemode is on, else the one Team MMR.
+	TeamMMR *int64 `json:"teamMmr"`
 }
 
 // RosterCaptain defines model for RosterCaptain.
 type RosterCaptain struct {
 	DisplayName string  `json:"displayName"`
 	ProfileURL  *string `json:"profileUrl"`
+}
+
+// RosterGamemodeTeamMMR defines model for RosterGamemodeTeamMmr.
+type RosterGamemodeTeamMMR struct {
+	// Gamemode A gamemode key from the League's config.
+	Gamemode    string `json:"gamemode"`
+	Provisional bool   `json:"provisional"`
+	TeamMMR     int64  `json:"teamMmr"`
 }
 
 // RosterMember defines model for RosterMember.
@@ -607,6 +676,9 @@ type Standing struct {
 	Wins        int64  `json:"wins"`
 }
 
+// StandingsOrder defines model for StandingsOrder.
+type StandingsOrder string
+
 // StandingsResponse defines model for StandingsResponse.
 type StandingsResponse struct {
 	HasMore           bool       `json:"hasMore"`
@@ -618,3 +690,6 @@ type StandingsResponse struct {
 	SnapshotExpiresAt time.Time  `json:"snapshotExpiresAt"`
 	Standings         []Standing `json:"standings"`
 }
+
+// TeamMMRSource defines model for TeamMmrSource.
+type TeamMMRSource string

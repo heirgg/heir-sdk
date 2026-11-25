@@ -1,7 +1,7 @@
 ---
 title: Python SDK reference
 description: Complete source-generated exports, signatures, attributes, and model fields.
-sdkSourceHash: "175a5c08e35ea413494ce25e3534b963f1a01eae27fbe4ff542ab05c09f2df4a"
+sdkSourceHash: "936c92886f893ac22758b870c31563bbb77c1d31dce63d4ad9f109d97b280180"
 ---
 
 This reference is generated from Python source without importing Pydantic or the SDK. It describes the current source checkout. See [installation](/sdk/python) for package availability.
@@ -108,6 +108,7 @@ from heir import (
     Rank,
     Roster,
     RosterCaptain,
+    RosterGamemodeTeamMmr,
     RosterMember,
     RosterResponse,
     RostersResponse,
@@ -2089,6 +2090,11 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `ranks` | `ranks` | `list[Rank] \| None` | `required` | yes |
 | `leaderboard_metrics` | `leaderboardMetrics` | `list[str]` | `required` | no |
 | `batch_max` | `batchMax` | `int` | `required` | no |
+| `team_mmr_source` | `teamMmrSource` | `Literal["players", "roster"] \| None` | `None` | yes |
+| `team_mmr_by_gamemode` | `teamMmrByGamemode` | `bool \| None` | `None` | yes |
+| `standings_order` | `standingsOrder` | `Literal["record", "mmr", "wins"] \| None` | `None` | yes |
+| `mmr_placement_matches` | `mmrPlacementMatches` | `int \| None` | `None` | yes |
+| `mmr_starting_mmr` | `mmrStartingMmr` | `int \| None` | `None` | yes |
 
 ### LeagueCredential
 
@@ -2446,6 +2452,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `provisional` | `provisional` | `bool` | `required` | no |
 | `category` | `category` | `str` | `required` | no |
 | `captain` | `captain` | `RosterCaptain \| None` | `required` | yes |
+| `gamemode_team_mmrs` | `gamemodeTeamMmrs` | `list[RosterGamemodeTeamMmr] \| None` | `None` | yes |
 
 ### RosterCaptain
 
@@ -2457,6 +2464,18 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | --- | --- | --- | --- | --- |
 | `display_name` | `displayName` | `str` | `required` | no |
 | `profile_url` | `profileUrl` | `str \| None` | `required` | yes |
+
+### RosterGamemodeTeamMmr
+
+Import: `from heir import RosterGamemodeTeamMmr` or `from heir.models import RosterGamemodeTeamMmr`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `gamemode` | `gamemode` | `str` | `required` | no |
+| `team_mmr` | `teamMmr` | `int` | `required` | no |
+| `provisional` | `provisional` | `bool` | `required` | no |
 
 ### RosterMember
 

@@ -90,7 +90,7 @@ export interface paths {
         };
         /**
          * League Rosters
-         * @description Read active Rosters with their Team tags, logos, captain and Team MMR for the selected scope. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description Read active Rosters with their Team tags, logos, captain and Team MMR for the selected scope. Where the League's config gives teamMmrSource roster, Team MMR is the Roster's own rating and casual has none; with teamMmrByGamemode on, gamemodeTeamMmrs lists each gamemode's. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["listLeagueRosters"];
         put?: never;
@@ -110,7 +110,7 @@ export interface paths {
         };
         /**
          * Roster and members
-         * @description Read one active Roster and its current seated Members. Independent Team reserves are excluded.
+         * @description Read one active Roster, its Team MMR as in the Roster list, and its current seated Members. Independent Team reserves are excluded.
          */
         get: operations["getLeagueRoster"];
         put?: never;
@@ -150,7 +150,7 @@ export interface paths {
         };
         /**
          * Season standings
-         * @description Read current-season Roster standings using Heir's competition ordering and Competitive Team MMR tie-break. These are competition standings, not an MMR leaderboard. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description Read current-season Roster standings in the League's standings order, standingsOrder in its config: Season record by default, or Team MMR, or results won. Rows arrive in that order and position is the place in it. Changing the order starts a new snapshot straight away, and a nextToken from before the change returns 400 invalid-next-token. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["getLeagueStandings"];
         put?: never;
@@ -230,7 +230,7 @@ export interface paths {
         };
         /**
          * League integration config
-         * @description Discover game credentials, active gamemodes, rating categories, rank definitions and batch limits. Rank definitions follow the League's current plan and customization settings.
+         * @description Discover game credentials, active gamemodes, rating categories, rank definitions, batch limits and the League's team rating rules: where Team MMR comes from, whether Rosters have a Team MMR per gamemode, the standings order, placement matches and the starting MMR. Rank definitions follow the League's current plan and customization settings.
          */
         get: operations["getLeagueConfig"];
         put?: never;
@@ -496,13 +496,22 @@ export interface components {
             name: string;
             tag: string | null;
             logoUrl: string | null;
+            /** @description The Roster's Team MMR in the requested category or gamemode. Where the League's teamMmrSource is roster, the Roster has one Team MMR of its own: overall and competitive both read it, casual is null (Casual play has no Rosters in it), and a gamemode reads the Roster's Team MMR in that gamemode while teamMmrByGamemode is on, else the one Team MMR. */
             teamMmr: number | null;
+            /** @description True while the Roster is in placement: most of its Players are (teamMmrSource players), or it has fewer rated results than mmrPlacementMatches (teamMmrSource roster). False when teamMmr is null in a League where Rosters have their own rating. */
             provisional: boolean;
             category: string;
             captain: {
                 displayName: string;
                 profileUrl: string | null;
             } | null;
+            /** @description Where the League's teamMmrSource is roster and teamMmrByGamemode is on: the Roster's Team MMR in each gamemode it has one in (from a rated result or a number set by the Owner or an Organizer), in gamemode key order. Absent otherwise. */
+            gamemodeTeamMmrs?: {
+                /** @description A gamemode key from the League's config. */
+                gamemode: string;
+                teamMmr: number;
+                provisional: boolean;
+            }[];
         };
         RostersResponse: {
             rosters: components["schemas"]["Roster"][];
@@ -655,6 +664,22 @@ export interface components {
             ranks: components["schemas"]["Rank"][] | null;
             leaderboardMetrics: string[];
             batchMax: number;
+            /**
+             * @description Where a Roster's Team MMR comes from: players, the average of the Roster's Players' MMR, or roster, a rating of the Roster's own that its official results move.
+             * @enum {string}
+             */
+            teamMmrSource?: "players" | "roster";
+            /** @description Where teamMmrSource is roster: whether each Roster also has a Team MMR per gamemode. Always false where teamMmrSource is players. */
+            teamMmrByGamemode?: boolean;
+            /**
+             * @description How standings rows are ordered: record (games played this Season, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).
+             * @enum {string}
+             */
+            standingsOrder?: "record" | "mmr" | "wins";
+            /** @description How many rated results a Player or Roster needs before its MMR is out of placement, 0 to 20. With 0 nothing is provisional. */
+            mmrPlacementMatches?: number;
+            /** @description The MMR a new Player or Roster starts at, 0 to 10,000. Heir's default rank thresholds move with it; ranks gives the thresholds in use. */
+            mmrStartingMmr?: number;
         };
         EligibilityRequest: {
             credential: string;

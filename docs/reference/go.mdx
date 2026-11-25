@@ -1,7 +1,7 @@
 ---
 title: "Go source reference"
 description: "Every exported Go SDK declaration, model field, enum constant, and method, generated from the SDK source."
-sdkSourceHash: "38de4a94a1e190780c1a9c8e35563442789c66b6729b3daa7a37b9d981dce08a"
+sdkSourceHash: "21d037f708f3e20c571ebc065686184236d4875a8403e547af5689f1abac2153"
 ---
 
 This reference is generated from the SDK's root Go package and includes every exported declaration. It omits implementation bodies and private fields. For installation and complete workflows, start with [Go SDK](/sdk/go).
@@ -21,11 +21,11 @@ Reads work without a key. Eligibility checks and stat submission need the League
 
 ## Contents
 
-**Types and methods:** [APIError](#apierror), [APIIssue](#apiissue), [AppendUnitsRequest](#appendunitsrequest), [AppendUnitsResponse](#appendunitsresponse), [Approval](#approval), [BeginMatchRequest](#beginmatchrequest), [BeginMatchResponse](#beginmatchresponse), [Category](#category), [Client](#client), [ConfigError](#configerror), [ConnectionError](#connectionerror), [DecidedBy](#decidedby), [EligibilityRequest](#eligibilityrequest), [EligibilityResponse](#eligibilityresponse), [EligibilityVerdict](#eligibilityverdict), [FinalScore](#finalscore), [FinalizeMatchResponse](#finalizematchresponse), [Fixture](#fixture), [FixtureResponse](#fixtureresponse), [FixtureRoster](#fixtureroster), [FixtureStatus](#fixturestatus), [FixturesQuery](#fixturesquery), [FixturesResponse](#fixturesresponse), [GameResult](#gameresult), [GameSegment](#gamesegment), [GameSubmission](#gamesubmission), [Gamemode](#gamemode), [GamemodeCatalog](#gamemodecatalog), [GamemodeIdentity](#gamemodeidentity), [GamemodeStat](#gamemodestat), [HeartbeatMatchResponse](#heartbeatmatchresponse), [HeirMatchFile](#heirmatchfile), [HeirMatchFormat](#heirmatchformat), [HeirMatchGamemode](#heirmatchgamemode), [HeirMatchMap](#heirmatchmap), [HeirMatchPlacement](#heirmatchplacement), [HeirMatchPlayer](#heirmatchplayer), [HeirMatchRoster](#heirmatchroster), [HeirMatchRosters](#heirmatchrosters), [HeirMatchRound](#heirmatchround), [HeirMatchScore](#heirmatchscore), [InventoryBatchRequest](#inventorybatchrequest), [InventoryBatchResponse](#inventorybatchresponse), [InventoryEntry](#inventoryentry), [InventoryQuery](#inventoryquery), [InventoryResponse](#inventoryresponse), [Item](#item), [ItemEdition](#itemedition), [ItemLasts](#itemlasts), [LeaderboardEntry](#leaderboardentry), [LeaderboardQuery](#leaderboardquery), [LeaderboardRatingCohort](#leaderboardratingcohort), [LeaderboardResponse](#leaderboardresponse), [League](#league), [LeagueConfigCredential](#leagueconfigcredential), [LeagueConfigResponse](#leagueconfigresponse), [LeagueCredential](#leaguecredential), [LeagueGamemode](#leaguegamemode), [LeagueItem](#leagueitem), [LeagueItemsResponse](#leagueitemsresponse), [LeagueRecognition](#leaguerecognition), [LookupStatus](#lookupstatus), [Match](#match), [MatchEntryReceipt](#matchentryreceipt), [MatchGame](#matchgame), [MatchGamePlayer](#matchgameplayer), [MatchKind](#matchkind), [MatchResponse](#matchresponse), [MatchResult](#matchresult), [MatchTemplate](#matchtemplate), [MatchTemplateRoster](#matchtemplateroster), [MatchTemplateRosters](#matchtemplaterosters), [MatchType](#matchtype), [Metric](#metric), [Option](#option), [Page](#page), [PlayedBy](#playedby), [Player](#player), [PlayerHeirRating](#playerheirrating), [PlayerLookupRequest](#playerlookuprequest), [PlayerLookupResponse](#playerlookupresponse), [PlayerLookupResult](#playerlookupresult), [PlayerMMR](#playermmr), [PlayerMatch](#playermatch), [PlayerMatchesQuery](#playermatchesquery), [PlayerMatchesResponse](#playermatchesresponse), [PlayerQuery](#playerquery), [PlayerRecord](#playerrecord), [PlayerResponse](#playerresponse), [PlayerRoster](#playerroster), [PlayerStatsResponse](#playerstatsresponse), [Rank](#rank), [RankIcon](#rankicon), [RatingStatus](#ratingstatus), [ReceiptKind](#receiptkind), [ReceiptStatus](#receiptstatus), [RequestOption](#requestoption), [Roster](#roster), [RosterCaptain](#rostercaptain), [RosterMember](#rostermember), [RosterQuery](#rosterquery), [RosterResponse](#rosterresponse), [RostersQuery](#rostersquery), [RostersResponse](#rostersresponse), [RoundUnit](#roundunit), [Side](#side), [Standing](#standing), [StandingsQuery](#standingsquery), [StandingsResponse](#standingsresponse), [StatCounter](#statcounter), [StatDirection](#statdirection), [StatFormat](#statformat), [StatRecord](#statrecord), [StatSchema](#statschema), [StatSchemaCatalog](#statschemacatalog), [StatScope](#statscope), [StatUnit](#statunit), [Stats](#stats), [UploadMatchRequest](#uploadmatchrequest), [UploadMatchResponse](#uploadmatchresponse).
+**Types and methods:** [APIError](#apierror), [APIIssue](#apiissue), [AppendUnitsRequest](#appendunitsrequest), [AppendUnitsResponse](#appendunitsresponse), [Approval](#approval), [BeginMatchRequest](#beginmatchrequest), [BeginMatchResponse](#beginmatchresponse), [Category](#category), [Client](#client), [ConfigError](#configerror), [ConnectionError](#connectionerror), [DecidedBy](#decidedby), [EligibilityRequest](#eligibilityrequest), [EligibilityResponse](#eligibilityresponse), [EligibilityVerdict](#eligibilityverdict), [FinalScore](#finalscore), [FinalizeMatchResponse](#finalizematchresponse), [Fixture](#fixture), [FixtureResponse](#fixtureresponse), [FixtureRoster](#fixtureroster), [FixtureStatus](#fixturestatus), [FixturesQuery](#fixturesquery), [FixturesResponse](#fixturesresponse), [GameResult](#gameresult), [GameSegment](#gamesegment), [GameSubmission](#gamesubmission), [Gamemode](#gamemode), [GamemodeCatalog](#gamemodecatalog), [GamemodeIdentity](#gamemodeidentity), [GamemodeStat](#gamemodestat), [HeartbeatMatchResponse](#heartbeatmatchresponse), [HeirMatchFile](#heirmatchfile), [HeirMatchFormat](#heirmatchformat), [HeirMatchGamemode](#heirmatchgamemode), [HeirMatchMap](#heirmatchmap), [HeirMatchPlacement](#heirmatchplacement), [HeirMatchPlayer](#heirmatchplayer), [HeirMatchRoster](#heirmatchroster), [HeirMatchRosters](#heirmatchrosters), [HeirMatchRound](#heirmatchround), [HeirMatchScore](#heirmatchscore), [InventoryBatchRequest](#inventorybatchrequest), [InventoryBatchResponse](#inventorybatchresponse), [InventoryEntry](#inventoryentry), [InventoryQuery](#inventoryquery), [InventoryResponse](#inventoryresponse), [Item](#item), [ItemEdition](#itemedition), [ItemLasts](#itemlasts), [LeaderboardEntry](#leaderboardentry), [LeaderboardQuery](#leaderboardquery), [LeaderboardRatingCohort](#leaderboardratingcohort), [LeaderboardResponse](#leaderboardresponse), [League](#league), [LeagueConfigCredential](#leagueconfigcredential), [LeagueConfigResponse](#leagueconfigresponse), [LeagueCredential](#leaguecredential), [LeagueGamemode](#leaguegamemode), [LeagueItem](#leagueitem), [LeagueItemsResponse](#leagueitemsresponse), [LeagueRecognition](#leaguerecognition), [LookupStatus](#lookupstatus), [Match](#match), [MatchEntryReceipt](#matchentryreceipt), [MatchGame](#matchgame), [MatchGamePlayer](#matchgameplayer), [MatchKind](#matchkind), [MatchResponse](#matchresponse), [MatchResult](#matchresult), [MatchTemplate](#matchtemplate), [MatchTemplateRoster](#matchtemplateroster), [MatchTemplateRosters](#matchtemplaterosters), [MatchType](#matchtype), [Metric](#metric), [Option](#option), [Page](#page), [PlayedBy](#playedby), [Player](#player), [PlayerHeirRating](#playerheirrating), [PlayerLookupRequest](#playerlookuprequest), [PlayerLookupResponse](#playerlookupresponse), [PlayerLookupResult](#playerlookupresult), [PlayerMMR](#playermmr), [PlayerMatch](#playermatch), [PlayerMatchesQuery](#playermatchesquery), [PlayerMatchesResponse](#playermatchesresponse), [PlayerQuery](#playerquery), [PlayerRecord](#playerrecord), [PlayerResponse](#playerresponse), [PlayerRoster](#playerroster), [PlayerStatsResponse](#playerstatsresponse), [Rank](#rank), [RankIcon](#rankicon), [RatingStatus](#ratingstatus), [ReceiptKind](#receiptkind), [ReceiptStatus](#receiptstatus), [RequestOption](#requestoption), [Roster](#roster), [RosterCaptain](#rostercaptain), [RosterGamemodeTeamMMR](#rostergamemodeteammmr), [RosterMember](#rostermember), [RosterQuery](#rosterquery), [RosterResponse](#rosterresponse), [RostersQuery](#rostersquery), [RostersResponse](#rostersresponse), [RoundUnit](#roundunit), [Side](#side), [Standing](#standing), [StandingsOrder](#standingsorder), [StandingsQuery](#standingsquery), [StandingsResponse](#standingsresponse), [StatCounter](#statcounter), [StatDirection](#statdirection), [StatFormat](#statformat), [StatRecord](#statrecord), [StatSchema](#statschema), [StatSchemaCatalog](#statschemacatalog), [StatScope](#statscope), [StatUnit](#statunit), [Stats](#stats), [TeamMMRSource](#teammmrsource), [UploadMatchRequest](#uploadmatchrequest), [UploadMatchResponse](#uploadmatchresponse).
 
 **Functions:** [DryRun](#dryrun), [NewClient](#newclient), [NewIdempotencyKey](#newidempotencykey), [NoCache](#nocache), [WithAPIKey](#withapikey), [WithBaseURL](#withbaseurl), [WithHTTPClient](#withhttpclient), [WithHeader](#withheader), [WithIdempotencyKey](#withidempotencykey), [WithMaxRetries](#withmaxretries), [WithMaxRetryDelay](#withmaxretrydelay), [WithTimeout](#withtimeout), [WithUserAgent](#withuseragent), [WithoutCache](#withoutcache).
 
-**Constants:** [ApprovalAutomatic](#approvalautomatic), [ApprovalManual](#approvalmanual), [CategoryCasual](#categorycasual), [CategoryCompetitive](#categorycompetitive), [CategoryOverall](#categoryoverall), [DecidedByNone](#decidedbynone), [DecidedByPlacement](#decidedbyplacement), [DecidedByWinner](#decidedbywinner), [DefaultBaseURL](#defaultbaseurl), [FixtureCancelled](#fixturecancelled), [FixturePlayed](#fixtureplayed), [FixtureScheduled](#fixturescheduled), [HeirMatchFormatHeirMatchV1](#heirmatchformatheirmatchv1), [ItemLastsPermanent](#itemlastspermanent), [ItemLastsUntilSeasonEnd](#itemlastsuntilseasonend), [LeagueRecognitionOfficial](#leaguerecognitionofficial), [LeagueRecognitionVerified](#leaguerecognitionverified), [LookupStatusFound](#lookupstatusfound), [LookupStatusUnavailable](#lookupstatusunavailable), [MatchKindOfficial](#matchkindofficial), [MatchKindRecording](#matchkindrecording), [MatchKindTracked](#matchkindtracked), [MatchTypeCompetitive](#matchtypecompetitive), [MatchTypePug](#matchtypepug), [MatchTypeScrim](#matchtypescrim), [MetricHeirRating](#metricheirrating), [MetricLosses](#metriclosses), [MetricMMR](#metricmmr), [MetricWins](#metricwins), [PlayedByIndividual](#playedbyindividual), [PlayedByTeam](#playedbyteam), [RankIconBronze](#rankiconbronze), [RankIconDiamond](#rankicondiamond), [RankIconGold](#rankicongold), [RankIconHeir](#rankiconheir), [RankIconJester](#rankiconjester), [RankIconPlatinum](#rankiconplatinum), [RankIconSilver](#rankiconsilver), [RankIconWood](#rankiconwood), [RatingStatusNotRated](#ratingstatusnotrated), [RatingStatusRated](#ratingstatusrated), [ReceiptKindMatch](#receiptkindmatch), [ReceiptKindRecording](#receiptkindrecording), [ReceiptKindSession](#receiptkindsession), [ReceiptStatusApproved](#receiptstatusapproved), [ReceiptStatusPending](#receiptstatuspending), [ReceiptStatusRejected](#receiptstatusrejected), [SideA](#sidea), [SideB](#sideb), [StatDirectionHigher](#statdirectionhigher), [StatDirectionLower](#statdirectionlower), [StatDirectionNone](#statdirectionnone), [StatFormatDecimal](#statformatdecimal), [StatFormatInteger](#statformatinteger), [StatRecordMatch](#statrecordmatch), [StatScopePlayer](#statscopeplayer), [StatScopeTeam](#statscopeteam), [StatUnitGame](#statunitgame), [StatUnitRound](#statunitround), [Version](#version).
+**Constants:** [ApprovalAutomatic](#approvalautomatic), [ApprovalManual](#approvalmanual), [CategoryCasual](#categorycasual), [CategoryCompetitive](#categorycompetitive), [CategoryOverall](#categoryoverall), [DecidedByNone](#decidedbynone), [DecidedByPlacement](#decidedbyplacement), [DecidedByWinner](#decidedbywinner), [DefaultBaseURL](#defaultbaseurl), [FixtureCancelled](#fixturecancelled), [FixturePlayed](#fixtureplayed), [FixtureScheduled](#fixturescheduled), [HeirMatchFormatHeirMatchV1](#heirmatchformatheirmatchv1), [ItemLastsPermanent](#itemlastspermanent), [ItemLastsUntilSeasonEnd](#itemlastsuntilseasonend), [LeagueRecognitionOfficial](#leaguerecognitionofficial), [LeagueRecognitionVerified](#leaguerecognitionverified), [LookupStatusFound](#lookupstatusfound), [LookupStatusUnavailable](#lookupstatusunavailable), [MatchKindOfficial](#matchkindofficial), [MatchKindRecording](#matchkindrecording), [MatchKindTracked](#matchkindtracked), [MatchTypeCompetitive](#matchtypecompetitive), [MatchTypePug](#matchtypepug), [MatchTypeScrim](#matchtypescrim), [MetricHeirRating](#metricheirrating), [MetricLosses](#metriclosses), [MetricMMR](#metricmmr), [MetricWins](#metricwins), [PlayedByIndividual](#playedbyindividual), [PlayedByTeam](#playedbyteam), [RankIconBronze](#rankiconbronze), [RankIconDiamond](#rankicondiamond), [RankIconGold](#rankicongold), [RankIconHeir](#rankiconheir), [RankIconJester](#rankiconjester), [RankIconPlatinum](#rankiconplatinum), [RankIconSilver](#rankiconsilver), [RankIconWood](#rankiconwood), [RatingStatusNotRated](#ratingstatusnotrated), [RatingStatusRated](#ratingstatusrated), [ReceiptKindMatch](#receiptkindmatch), [ReceiptKindRecording](#receiptkindrecording), [ReceiptKindSession](#receiptkindsession), [ReceiptStatusApproved](#receiptstatusapproved), [ReceiptStatusPending](#receiptstatuspending), [ReceiptStatusRejected](#receiptstatusrejected), [SideA](#sidea), [SideB](#sideb), [StandingsOrderMMR](#standingsordermmr), [StandingsOrderRecord](#standingsorderrecord), [StandingsOrderWins](#standingsorderwins), [StatDirectionHigher](#statdirectionhigher), [StatDirectionLower](#statdirectionlower), [StatDirectionNone](#statdirectionnone), [StatFormatDecimal](#statformatdecimal), [StatFormatInteger](#statformatinteger), [StatRecordMatch](#statrecordmatch), [StatScopePlayer](#statscopeplayer), [StatScopeTeam](#statscopeteam), [StatUnitGame](#statunitgame), [StatUnitRound](#statunitround), [TeamMMRSourcePlayers](#teammmrsourceplayers), [TeamMMRSourceRoster](#teammmrsourceroster), [Version](#version).
 
 ## Functions
 
@@ -703,6 +703,39 @@ const SideB Side = "b"
 
 [Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_stats.gen.go#L150).
 
+### StandingsOrderMMR
+
+Defines values for StandingsOrder.
+
+
+```go
+const StandingsOrderMMR StandingsOrder = "mmr"
+```
+
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L163).
+
+### StandingsOrderRecord
+
+Defines values for StandingsOrder.
+
+
+```go
+const StandingsOrderRecord StandingsOrder = "record"
+```
+
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L163).
+
+### StandingsOrderWins
+
+Defines values for StandingsOrder.
+
+
+```go
+const StandingsOrderWins StandingsOrder = "wins"
+```
+
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L163).
+
 ### StatDirectionHigher
 
 Defines values for StatDirection.
@@ -812,6 +845,28 @@ const StatUnitRound StatUnit = "round"
 ```
 
 [Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_stats.gen.go#L240).
+
+### TeamMMRSourcePlayers
+
+Defines values for TeamMMRSource.
+
+
+```go
+const TeamMMRSourcePlayers TeamMMRSource = "players"
+```
+
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L184).
+
+### TeamMMRSourceRoster
+
+Defines values for TeamMMRSource.
+
+
+```go
+const TeamMMRSourceRoster TeamMMRSource = "roster"
+```
+
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L184).
 
 ### Version
 
@@ -994,7 +1049,7 @@ Category defines model for Category.
 type Category string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L163).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L202).
 
 #### Category.Valid
 
@@ -1155,7 +1210,7 @@ type EligibilityRequest struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L166).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L205).
 
 ### EligibilityResponse
 
@@ -1171,7 +1226,7 @@ type EligibilityResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L175).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L214).
 
 ### EligibilityVerdict
 
@@ -1190,7 +1245,7 @@ type EligibilityVerdict struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L183).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L222).
 
 ### FinalScore
 
@@ -1252,7 +1307,7 @@ type Fixture struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L194).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L233).
 
 ### FixtureResponse
 
@@ -1265,7 +1320,7 @@ type FixtureResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L208).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L247).
 
 ### FixtureRoster
 
@@ -1279,7 +1334,7 @@ type FixtureRoster struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L213).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L252).
 
 ### FixtureStatus
 
@@ -1323,7 +1378,7 @@ type FixturesResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L219).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L258).
 
 ### GameResult
 
@@ -1720,7 +1775,7 @@ type InventoryBatchRequest struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L228).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L267).
 
 ### InventoryBatchResponse
 
@@ -1734,7 +1789,7 @@ type InventoryBatchResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L237).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L276).
 
 ### InventoryEntry
 
@@ -1748,7 +1803,7 @@ type InventoryEntry struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L243).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L282).
 
 ### InventoryQuery
 
@@ -1775,7 +1830,7 @@ type InventoryResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L249).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L288).
 
 ### Item
 
@@ -1801,7 +1856,7 @@ type Item struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L255).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L294).
 
 ### ItemEdition
 
@@ -1818,7 +1873,7 @@ type ItemEdition struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L273).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L312).
 
 ### ItemLasts
 
@@ -1829,7 +1884,7 @@ ItemLasts defines model for ItemLasts.
 type ItemLasts string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L282).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L321).
 
 #### ItemLasts.Valid
 
@@ -1857,7 +1912,7 @@ type LeaderboardEntry struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L285).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L324).
 
 ### LeaderboardQuery
 
@@ -1891,7 +1946,7 @@ type LeaderboardRatingCohort struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L294).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L333).
 
 ### LeaderboardResponse
 
@@ -1915,7 +1970,7 @@ type LeaderboardResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L302).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L341).
 
 ### League
 
@@ -2121,7 +2176,7 @@ type LeagueConfigCredential struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L318).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L357).
 
 ### LeagueConfigResponse
 
@@ -2137,14 +2192,29 @@ type LeagueConfigResponse struct {
 	Gamemodes          []LeagueGamemode         `json:"gamemodes"`
 	ID                 string                   `json:"id"`
 	LeaderboardMetrics []string                 `json:"leaderboardMetrics"`
-	Name               string                   `json:"name"`
-	Ranks              []Rank                   `json:"ranks"`
-	Recognition        *LeagueRecognition       `json:"recognition,omitempty"`
-	Season             *int64                   `json:"season"`
+
+	// MMRPlacementMatches How many rated results a Player or Roster needs before its MMR is out of placement, 0 to 20. With 0 nothing is provisional.
+	MMRPlacementMatches *int64 `json:"mmrPlacementMatches,omitempty"`
+
+	// MMRStartingMMR The MMR a new Player or Roster starts at, 0 to 10,000. Heir's default rank thresholds move with it; ranks gives the thresholds in use.
+	MMRStartingMMR *int64             `json:"mmrStartingMmr,omitempty"`
+	Name           string             `json:"name"`
+	Ranks          []Rank             `json:"ranks"`
+	Recognition    *LeagueRecognition `json:"recognition,omitempty"`
+	Season         *int64             `json:"season"`
+
+	// StandingsOrder How standings rows are ordered: record (games played this Season, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).
+	StandingsOrder *StandingsOrder `json:"standingsOrder,omitempty"`
+
+	// TeamMMRByGamemode Where teamMmrSource is roster: whether each Roster also has a Team MMR per gamemode. Always false where teamMmrSource is players.
+	TeamMMRByGamemode *bool `json:"teamMmrByGamemode,omitempty"`
+
+	// TeamMMRSource Where a Roster's Team MMR comes from: players, the average of the Roster's Players' MMR, or roster, a rating of the Roster's own that its official results move.
+	TeamMMRSource *TeamMMRSource `json:"teamMmrSource,omitempty"`
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L326).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L365).
 
 ### LeagueCredential
 
@@ -2165,7 +2235,7 @@ type LeagueCredential struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L341).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L395).
 
 ### LeagueGamemode
 
@@ -2179,7 +2249,7 @@ type LeagueGamemode struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L354).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L408).
 
 ### LeagueItem
 
@@ -2202,7 +2272,7 @@ type LeagueItem struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L360).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L414).
 
 ### LeagueItemsResponse
 
@@ -2219,7 +2289,7 @@ type LeagueItemsResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L375).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L429).
 
 ### LeagueRecognition
 
@@ -2230,7 +2300,7 @@ LeagueRecognition defines model for LeagueRecognition.
 type LeagueRecognition string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L384).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L438).
 
 #### LeagueRecognition.Valid
 
@@ -2252,7 +2322,7 @@ LookupStatus defines model for LookupStatus.
 type LookupStatus string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L387).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L441).
 
 #### LookupStatus.Valid
 
@@ -2284,7 +2354,7 @@ type Match struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L390).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L444).
 
 ### MatchEntryReceipt
 
@@ -2316,7 +2386,7 @@ type MatchGame struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L403).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L457).
 
 ### MatchGamePlayer
 
@@ -2336,7 +2406,7 @@ type MatchGamePlayer struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L409).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L463).
 
 ### MatchKind
 
@@ -2347,7 +2417,7 @@ MatchKind defines model for MatchKind.
 type MatchKind string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L421).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L475).
 
 #### MatchKind.Valid
 
@@ -2371,7 +2441,7 @@ type MatchResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L424).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L478).
 
 ### MatchResult
 
@@ -2387,7 +2457,7 @@ type MatchResult struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L429).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L483).
 
 ### MatchTemplate
 
@@ -2603,7 +2673,7 @@ type Player struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L437).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L491).
 
 ### PlayerHeirRating
 
@@ -2620,7 +2690,7 @@ type PlayerHeirRating struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L452).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L506).
 
 ### PlayerLookupRequest
 
@@ -2636,7 +2706,7 @@ type PlayerLookupRequest struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L461).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L515).
 
 ### PlayerLookupResponse
 
@@ -2649,7 +2719,7 @@ type PlayerLookupResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L469).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L523).
 
 ### PlayerLookupResult
 
@@ -2668,7 +2738,7 @@ type PlayerLookupResult struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L474).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L528).
 
 ### PlayerMMR
 
@@ -2686,7 +2756,7 @@ type PlayerMMR struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L485).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L539).
 
 ### PlayerMatch
 
@@ -2704,7 +2774,7 @@ type PlayerMatch struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L495).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L549).
 
 ### PlayerMatchesQuery
 
@@ -2739,7 +2809,7 @@ type PlayerMatchesResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L505).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L559).
 
 ### PlayerQuery
 
@@ -2767,7 +2837,7 @@ type PlayerRecord struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L515).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L569).
 
 ### PlayerResponse
 
@@ -2780,7 +2850,7 @@ type PlayerResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L521).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L575).
 
 ### PlayerRoster
 
@@ -2795,7 +2865,7 @@ type PlayerRoster struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L526).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L580).
 
 ### PlayerStatsResponse
 
@@ -2811,7 +2881,7 @@ type PlayerStatsResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L533).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L587).
 
 ### Rank
 
@@ -2830,7 +2900,7 @@ type Rank struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L541).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L595).
 
 ### RankIcon
 
@@ -2841,7 +2911,7 @@ RankIcon defines model for RankIcon.
 type RankIcon string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L552).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L606).
 
 #### RankIcon.Valid
 
@@ -2863,7 +2933,7 @@ RatingStatus defines model for RatingStatus.
 type RatingStatus string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L555).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L609).
 
 #### RatingStatus.Valid
 
@@ -2938,18 +3008,25 @@ Roster defines model for Roster.
 
 ```go
 type Roster struct {
-	Captain     *RosterCaptain `json:"captain"`
-	Category    string         `json:"category"`
-	ID          string         `json:"id"`
-	LogoURL     *string        `json:"logoUrl"`
-	Name        string         `json:"name"`
-	Provisional bool           `json:"provisional"`
-	Tag         *string        `json:"tag"`
-	TeamMMR     *int64         `json:"teamMmr"`
+	Captain  *RosterCaptain `json:"captain"`
+	Category string         `json:"category"`
+
+	// GamemodeTeamMMRs Where the League's teamMmrSource is roster and teamMmrByGamemode is on: the Roster's Team MMR in each gamemode it has one in (from a rated result or a number set by the Owner or an Organizer), in gamemode key order. Absent otherwise.
+	GamemodeTeamMMRs []RosterGamemodeTeamMMR `json:"gamemodeTeamMmrs,omitempty"`
+	ID               string                  `json:"id"`
+	LogoURL          *string                 `json:"logoUrl"`
+	Name             string                  `json:"name"`
+
+	// Provisional True while the Roster is in placement: most of its Players are (teamMmrSource players), or it has fewer rated results than mmrPlacementMatches (teamMmrSource roster). False when teamMmr is null in a League where Rosters have their own rating.
+	Provisional bool    `json:"provisional"`
+	Tag         *string `json:"tag"`
+
+	// TeamMMR The Roster's Team MMR in the requested category or gamemode. Where the League's teamMmrSource is roster, the Roster has one Team MMR of its own: overall and competitive both read it, casual is null (Casual play has no Rosters in it), and a gamemode reads the Roster's Team MMR in that gamemode while teamMmrByGamemode is on, else the one Team MMR.
+	TeamMMR *int64 `json:"teamMmr"`
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L558).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L612).
 
 ### RosterCaptain
 
@@ -2963,7 +3040,23 @@ type RosterCaptain struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L570).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L631).
+
+### RosterGamemodeTeamMMR
+
+RosterGamemodeTeamMMR defines model for RosterGamemodeTeamMmr.
+
+
+```go
+type RosterGamemodeTeamMMR struct {
+	// Gamemode A gamemode key from the League's config.
+	Gamemode    string `json:"gamemode"`
+	Provisional bool   `json:"provisional"`
+	TeamMMR     int64  `json:"teamMmr"`
+}
+```
+
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L637).
 
 ### RosterMember
 
@@ -2978,7 +3071,7 @@ type RosterMember struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L576).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L645).
 
 ### RosterQuery
 
@@ -3003,7 +3096,7 @@ type RosterResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L583).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L652).
 
 ### RostersQuery
 
@@ -3031,7 +3124,7 @@ type RostersResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L589).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L658).
 
 ### RoundUnit
 
@@ -3095,7 +3188,29 @@ type Standing struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L598).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L667).
+
+### StandingsOrder
+
+StandingsOrder defines model for StandingsOrder.
+
+
+```go
+type StandingsOrder string
+```
+
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L680).
+
+#### StandingsOrder.Valid
+
+Valid indicates whether the value is a known member of the StandingsOrder enum.
+
+
+```go
+func (e StandingsOrder) Valid() bool
+```
+
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L170).
 
 ### StandingsQuery
 
@@ -3130,7 +3245,7 @@ type StandingsResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L611).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L683).
 
 ### StatCounter
 
@@ -3416,6 +3531,28 @@ func (s *Stats) Upload(ctx context.Context, request UploadMatchRequest, options 
 ```
 
 [Source](https://github.com/heirgg/heir-sdk/blob/main/go/stats.go#L73).
+
+### TeamMMRSource
+
+TeamMMRSource defines model for TeamMmrSource.
+
+
+```go
+type TeamMMRSource string
+```
+
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L695).
+
+#### TeamMMRSource.Valid
+
+Valid indicates whether the value is a known member of the TeamMMRSource enum.
+
+
+```go
+func (e TeamMMRSource) Valid() bool
+```
+
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L190).
 
 ### UploadMatchRequest
 

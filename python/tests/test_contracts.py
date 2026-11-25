@@ -9,7 +9,15 @@ from typing import Any
 import httpx
 import pytest
 
-from heir import AsyncHeir, AsyncPage, Heir, LeaderboardRatingCohort, LeaderboardResponse, Page
+from heir import (
+    AsyncHeir,
+    AsyncPage,
+    Heir,
+    LeaderboardRatingCohort,
+    LeaderboardResponse,
+    Page,
+    RosterGamemodeTeamMmr,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = json.loads((ROOT / "tests/contracts.json").read_text())["cases"]
@@ -126,3 +134,24 @@ def test_leaderboard_cohort_is_optional() -> None:
     model = LeaderboardResponse.model_validate(body)
     assert model.cohort is None
     assert model.model_dump(mode="json", by_alias=True, exclude_unset=True) == body
+
+
+def test_league_reads_keep_team_rating_rules_and_gamemode_team_mmrs() -> None:
+    def answer(operation: str) -> Any:
+        case = next(case for case in CASES if case["operationId"] == operation)
+        with (
+            httpx.Client(transport=httpx.MockTransport(handler(case))) as http,
+            Heir(api_key="test-key", http_client=http) as client,
+        ):
+            return invoke(client, case)
+
+    config = answer("getLeagueConfig")
+    assert config.team_mmr_source == "roster"
+    assert config.team_mmr_by_gamemode is True
+    assert config.standings_order == "mmr"
+    assert config.mmr_placement_matches == 0
+    assert config.mmr_starting_mmr == 1500
+    roster = answer("getLeagueRoster").roster
+    assert roster.team_mmr == 1600
+    assert roster.gamemode_team_mmrs == [RosterGamemodeTeamMmr(gamemode="example", team_mmr=1550, provisional=False)]
+    assert answer("listLeagueRosters").body.rosters[0].gamemode_team_mmrs is None
