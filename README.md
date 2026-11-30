@@ -10,7 +10,7 @@ Official SDKs for reading Heir League data, checking fixture eligibility, and su
 | Python | `heir-sdk`, imported as `heir` | Python 3.10+ | [Python](python/README.md) |
 | Go | `github.com/heirgg/heir-sdk/go` | Go 1.23+ | [Go](go/README.md) |
 
-The repository is preparing its first public release. Registry publishing and public repository access require release-owner setup. The current [contract provenance](spec/source.json) records an uncommitted backend snapshot; release checks block publishing until it is replaced by a committed source snapshot. Follow [local setup](CONTRIBUTING.md) to work from this checkout.
+The repository is preparing its first public release. Registry publishing and public repository access require release-owner setup. The current [contract provenance](spec/source.json) records a committed backend snapshot; release checks block publishing from an uncommitted one. Follow [local setup](CONTRIBUTING.md) to work from this checkout.
 
 ## Read a League
 

@@ -8,7 +8,7 @@ Release each language independently from a reviewed commit on `main`. Publishing
 | Python | `python/vX.Y.Z` | PyPI `heir-sdk` |
 | Go | `go/vX.Y.Z` | `github.com/heirgg/heir-sdk/go` |
 
-The current `spec/source.json` has `uncommittedSource: true`. Replace it using the sync script against committed backend documents before releasing. Changing the flag manually would discard the provenance guarantee. A committed snapshot still needs confirmation against the backend version you intend to support.
+`spec/source.json` records the backend revision the snapshot came from, and `uncommittedSource: false` when those documents were committed there. Preflight refuses a snapshot recorded with `uncommittedSource: true`; replace one using the sync script against committed backend documents before releasing. Changing the flag manually would discard the provenance guarantee. A committed snapshot still needs confirmation against the backend version you intend to support.
 
 ## Complete account and repository setup
 
