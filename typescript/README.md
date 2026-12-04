@@ -30,7 +30,7 @@ Answers the API marks cacheable are kept for its `max-age`, reduced by `Age` and
 
 ## Use a developer key
 
-A League Organizer creates a developer key under Manage League, Developer. With it, reads of that League draw on the plan's allowance instead of the per-address limit, eligibility checks work, and stat submission is available. Call from your server. Never put a key in a game client or a browser.
+A League Organizer creates a developer key under the League's Settings, Developer. With it, reads of that League draw on the plan's allowance instead of the per-address limit, eligibility checks work, and stat submission is available. Call from your server. Never put a key in a game client or a browser.
 
 ```ts
 const heir = new Heir({apiKey: process.env.HEIR_API_KEY});

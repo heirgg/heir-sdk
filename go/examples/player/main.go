@@ -1,4 +1,4 @@
-// Command player reads a League player using the same SDK calls a game server can use on player join.
+// Command player reads a League player using the same SDK calls a connected server can use on player join.
 package main
 
 import (

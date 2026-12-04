@@ -1,11 +1,11 @@
 {
   "description": "Backend contract snapshot; hashes identify the exact input. This does not assert deployment parity.",
-  "backendRevision": "746862f47ed41ad02635acdae0d4ced7c1bda77a",
-  "uncommittedSource": true,
+  "backendRevision": "f8a2e44c72275c37a1d9ce312b180802edbd8934",
+  "uncommittedSource": false,
   "sha256": {
-    "public-openapi.json": "2d2c0f1b69daba2841b300da014cef9d927fb33bd4f48e206c6e141df1ba5b9c",
-    "stat-submission-openapi.json": "d85c4fd575fce5f239a9faf200b373960401050fb45bb55f54cbd034703d94da",
-    "builtin-gamemodes.json": "58a4470b30db1a9ec2b0ae4b9ba1c08e5b3059d1419b9319613b3c061a299e1a",
-    "stat-schemas.json": "eba64e78d8a22a358ad55774df757e6d56c1273c2664260bb19ebfbe6ff0e4b1"
+    "public-openapi.json": "d0ebf6116c5bf4be7bb3dde94d67b468f9a4e5dbdfad6edaa3fe8cff4048f4af",
+    "stat-submission-openapi.json": "aef3b614357572787bb3b52c6984d51723b6f6a1ddd54d6a7aef3353fcc03dc4",
+    "builtin-gamemodes.json": "a4901fe1aa745cc9e89960976174f0b5298c70712b187eff2292266198fda53a",
+    "stat-schemas.json": "f72e5a9aaf565ca3f1722960c078c5866854d4b2607426fccb941b7b102c0654"
   }
 }

@@ -185,3 +185,103 @@ func normalizeContractDates(value any) any {
 	}
 	return value
 }
+
+func TestLeagueReadsKeepCohortRecognitionAndCanonicalIdentifiers(t *testing.T) {
+	raw, err := os.ReadFile("../tests/contracts.json")
+	if os.IsNotExist(err) {
+		t.Skip("shared fixtures are available in the repository checkout")
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixtures struct {
+		Cases []struct {
+			OperationID  string          `json:"operationId"`
+			ResponseBody json.RawMessage `json:"responseBody"`
+		} `json:"cases"`
+	}
+	if err := json.Unmarshal(raw, &fixtures); err != nil {
+		t.Fatal(err)
+	}
+	bodies := map[string]json.RawMessage{}
+	for _, fixture := range fixtures.Cases {
+		bodies[fixture.OperationID] = fixture.ResponseBody
+	}
+	ctx := context.Background()
+	h := newHarness([]step{respond(200, string(bodies["getLeagueLeaderboard"]))})
+	page, err := h.Client.League("nacl").Leaderboard(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := LeaderboardRatingCohort{Population: 42, MinimumPopulation: 10, RecentGameWindow: 30, BelowMinimum: false}
+	if page.Body.Cohort == nil || *page.Body.Cohort != want {
+		t.Fatalf("cohort=%+v", page.Body.Cohort)
+	}
+	withoutCohort := contractBody[LeaderboardResponse](t, []byte(`{"metric":"mmr","category":"overall","entries":[],"page":0,"pageSize":25,"hasMore":false,"nextToken":null,"snapshotAt":"2026-10-30T12:00:00.000Z","snapshotExpiresAt":"2026-10-30T12:00:00.000Z"}`))
+	if withoutCohort.Cohort != nil {
+		t.Fatal("an absent cohort decoded as present")
+	}
+	if encoded, err := json.Marshal(withoutCohort); err != nil || strings.Contains(string(encoded), "cohort") {
+		t.Fatalf("absent cohort encoded: %s %v", encoded, err)
+	}
+	config := contractBody[LeagueConfigResponse](t, bodies["getLeagueConfig"])
+	if config.Recognition == nil || *config.Recognition != LeagueRecognitionVerified || !config.Recognition.Valid() {
+		t.Fatalf("recognition=%v", config.Recognition)
+	}
+	lookup := contractBody[PlayerLookupResponse](t, bodies["lookupLeaguePlayers"])
+	eligibility := contractBody[EligibilityResponse](t, bodies["checkLeagueEligibility"])
+	if lookup.Players[0].CanonicalIdentifier != "A1B2C3D4E5F67890" || eligibility.Players[0].CanonicalIdentifier != "A1B2C3D4E5F67890" {
+		t.Fatalf("canonical identifiers=%q %q", lookup.Players[0].CanonicalIdentifier, eligibility.Players[0].CanonicalIdentifier)
+	}
+}
+
+func TestLeagueReadsKeepTeamRatingRulesAndGamemodeTeamMMRs(t *testing.T) {
+	raw, err := os.ReadFile("../tests/contracts.json")
+	if os.IsNotExist(err) {
+		t.Skip("shared fixtures are available in the repository checkout")
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixtures struct {
+		Cases []struct {
+			OperationID  string          `json:"operationId"`
+			ResponseBody json.RawMessage `json:"responseBody"`
+		} `json:"cases"`
+	}
+	if err := json.Unmarshal(raw, &fixtures); err != nil {
+		t.Fatal(err)
+	}
+	bodies := map[string]json.RawMessage{}
+	for _, fixture := range fixtures.Cases {
+		bodies[fixture.OperationID] = fixture.ResponseBody
+	}
+	config := contractBody[LeagueConfigResponse](t, bodies["getLeagueConfig"])
+	if config.TeamMMRSource == nil || *config.TeamMMRSource != TeamMMRSourceRoster || !config.TeamMMRSource.Valid() {
+		t.Fatalf("teamMmrSource=%v", config.TeamMMRSource)
+	}
+	if config.StandingsOrder == nil || *config.StandingsOrder != StandingsOrderMMR || !config.StandingsOrder.Valid() {
+		t.Fatalf("standingsOrder=%v", config.StandingsOrder)
+	}
+	if config.TeamMMRByGamemode == nil || !*config.TeamMMRByGamemode || config.MMRPlacementMatches == nil || *config.MMRPlacementMatches != 0 ||
+		config.MMRStartingMMR == nil || *config.MMRStartingMMR != 1500 {
+		t.Fatalf("rules=%v %v %v", config.TeamMMRByGamemode, config.MMRPlacementMatches, config.MMRStartingMMR)
+	}
+	ctx := context.Background()
+	h := newHarness([]step{respond(200, string(bodies["getLeagueRoster"]))})
+	answer, err := h.Client.League("nacl").Roster(ctx, "9f6d2a70-0000-4000-8000-000000000000", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []RosterGamemodeTeamMMR{{Gamemode: "example", TeamMMR: 1550, Provisional: false}}
+	if answer.Roster.TeamMMR == nil || *answer.Roster.TeamMMR != 1600 || len(answer.Roster.GamemodeTeamMMRs) != 1 || answer.Roster.GamemodeTeamMMRs[0] != want[0] {
+		t.Fatalf("roster=%+v", answer.Roster)
+	}
+	rosters := contractBody[RostersResponse](t, bodies["listLeagueRosters"])
+	if rosters.Rosters[0].GamemodeTeamMMRs != nil {
+		t.Fatal("absent gamemodeTeamMmrs decoded as present")
+	}
+	if encoded, err := json.Marshal(rosters.Rosters[0]); err != nil || strings.Contains(string(encoded), "gamemodeTeamMmrs") {
+		t.Fatalf("absent gamemodeTeamMmrs encoded: %s %v", encoded, err)
+	}
+}

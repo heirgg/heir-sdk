@@ -28,7 +28,7 @@ A list call returns a `Page`: `.items` contains the current page, `.body` contai
 
 ## Use a developer key
 
-A League Organizer creates a key under Manage League → Developer. With it, reads use that League's plan allowance, and permitted eligibility checks and stat submission become available. Keep keys on your server, outside browser and game-client bundles.
+A League Organizer creates a key under the League's Settings → Developer. With it, reads use that League's plan allowance, and permitted eligibility checks and stat submission become available. Keep keys on your server, outside browser and game-client bundles.
 
 ```python
 import os
