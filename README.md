@@ -10,7 +10,7 @@ Official SDKs for reading Heir League data, checking fixture eligibility, and su
 | Python | `heir-sdk`, imported as `heir` | Python 3.10+ | [Python](python/README.md) |
 | Go | `github.com/heirgg/heir-sdk/go` | Go 1.23+ | [Go](go/README.md) |
 
-The repository is preparing its first public release. Registry publishing and public repository access require release-owner setup. The current [contract provenance](spec/source.json) records an uncommitted backend snapshot; release checks block publishing until it is replaced by a committed source snapshot. Follow [local setup](CONTRIBUTING.md) to work from this checkout.
+The repository is preparing its first public release. Registry publishing and public repository access require release-owner setup. The current [contract provenance](spec/source.json) records a committed backend snapshot; release checks block publishing from an uncommitted one. Follow [local setup](CONTRIBUTING.md) to work from this checkout.
 
 ## Read a League
 
@@ -33,7 +33,7 @@ League reads cover players, ratings, rosters, standings, fixtures, match results
 
 ## Authenticate and submit statistics
 
-A League Organizer creates a developer key under Manage League → Developer and selects its gamemode permissions. Keep the key on your server. Eligibility checks and stat submission require it; never include it in browser or game-client bundles.
+A League Organizer creates a developer key under the League's Settings → Developer and selects its gamemode permissions. Keep the key on your server. Eligibility checks and stat submission require it; never include it in browser or game-client bundles.
 
 Choose the submission flow that matches your integration:
 
@@ -60,6 +60,8 @@ python3 scripts/check-contracts.py
 The sync script maps backend `openapi.json` to `spec/public-openapi.json`, copies the other three documents, and records provenance. Do not copy `*.json` manually. Follow [the generation workflow](CONTRIBUTING.md#update-the-api-contract) to regenerate each SDK and update shared fixtures.
 
 ## Contribute and get support
+
+The docs site has a dedicated [SDK section](https://docs.heir.gg/sdk) with TypeScript, Python, and Go guides and complete source-derived references. Keep those pages current using the [documentation workflow](docs/documentation.md).
 
 Use [CONTRIBUTING.md](CONTRIBUTING.md) for setup and checks, [SUPPORT.md](SUPPORT.md) for compatibility and troubleshooting, and [SECURITY.md](SECURITY.md) for private vulnerability reporting. Package releases use independent version tags; maintainers follow [RELEASING.md](RELEASING.md). Changes awaiting release appear in [CHANGELOG.md](CHANGELOG.md).
 

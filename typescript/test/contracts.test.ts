@@ -1,6 +1,6 @@
 import {readFileSync} from "node:fs";
 import {describe, expect, it} from "vitest";
-import {Heir, Page, type PublicOperations, type StatOperations} from "../src/index.js";
+import {Heir, Page, type LeaderboardRatingCohort, type LeagueRecognition, type PublicOperations, type RosterGamemodeTeamMmr, type StandingsOrder, type StatOperations, type TeamMmrSource} from "../src/index.js";
 
 type Operation = keyof PublicOperations | keyof StatOperations;
 interface ContractCase {operationId: Operation; method: string; path: string; requestBody?: unknown; responseBody: unknown}
@@ -62,5 +62,33 @@ describe("shared endpoint contracts", () => {
     }});
     const answer = await calls(client, test.requestBody as never)[test.operationId]();
     expect(answer instanceof Page ? answer.body : answer).toEqual(test.responseBody);
+  });
+});
+
+describe("League reads added after the first SDK release", () => {
+  const answer = (operationId: Operation) => {
+    const body = cases.find(test => test.operationId === operationId)!.responseBody;
+    return new Heir({maxRetries: 0, fetch: async () => new Response(JSON.stringify(body), {headers: {"content-type": "application/json"}})}).league("nacl");
+  };
+
+  it("keeps the leaderboard cohort, League recognition and canonical identifiers", async () => {
+    const cohort: LeaderboardRatingCohort | undefined = (await answer("getLeagueLeaderboard").leaderboard()).body.cohort;
+    expect(cohort).toEqual({population: 42, minimumPopulation: 10, recentGameWindow: 30, belowMinimum: false});
+    const recognition: LeagueRecognition | null | undefined = (await answer("getLeagueConfig").config()).recognition;
+    expect(recognition).toBe("verified");
+    const lookup = await answer("lookupLeaguePlayers").lookupPlayers({credential: "mordhau", identifiers: [identity]});
+    const canonical: string | undefined = lookup.players[0]?.canonicalIdentifier;
+    expect(canonical).toBe(identity);
+  });
+
+  it("keeps the League's team rating rules and a Roster's gamemode Team MMRs", async () => {
+    const config = await answer("getLeagueConfig").config();
+    const source: TeamMmrSource | undefined = config.teamMmrSource, order: StandingsOrder | undefined = config.standingsOrder;
+    expect([source, config.teamMmrByGamemode, order, config.mmrPlacementMatches, config.mmrStartingMmr]).toEqual(["roster", true, "mmr", 0, 1500]);
+    const roster = (await answer("getLeagueRoster").roster(id)).roster;
+    const gamemodes: RosterGamemodeTeamMmr[] | undefined = roster.gamemodeTeamMmrs;
+    expect(roster.teamMmr).toBe(1600);
+    expect(gamemodes).toEqual([{gamemode: "example", teamMmr: 1550, provisional: false}]);
+    expect((await answer("listLeagueRosters").rosters()).body.rosters[0]?.gamemodeTeamMmrs).toBeUndefined();
   });
 });

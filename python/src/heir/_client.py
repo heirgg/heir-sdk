@@ -19,9 +19,9 @@ ModelT = TypeVar("ModelT", bound=BaseModel)
 
 _OPTIONS_DOC = """
     Args:
-        api_key: A League developer key, from Manage League, Developer, API keys. Leave it out to read League data
-            without one (120 requests a minute per address). Call from your server: never put a key in a game client
-            or browser.
+        api_key: A League developer key, from the League's Settings, Developer, API keys. Leave it out to read League
+            data without one (120 requests a minute per address). Call from your server: never put a key in a game
+            client or browser.
         base_url: Where the API is. The default is the production API.
         http_client: Your own httpx client (a proxy, a transport, a fake for tests). You then own its lifetime and
             its timeout.

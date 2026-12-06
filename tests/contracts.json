@@ -17,6 +17,7 @@
         "players": [
           {
             "identifier": "A1B2C3D4E5F67890",
+            "canonicalIdentifier": "A1B2C3D4E5F67890",
             "status": "found",
             "player": null
           }
@@ -95,10 +96,17 @@
           "name": "Example",
           "tag": null,
           "logoUrl": null,
-          "teamMmr": null,
+          "teamMmr": 1600,
           "provisional": false,
           "category": "example",
-          "captain": null
+          "captain": null,
+          "gamemodeTeamMmrs": [
+            {
+              "gamemode": "example",
+              "teamMmr": 1550,
+              "provisional": false
+            }
+          ]
         },
         "members": [
           {
@@ -114,7 +122,7 @@
       "method": "GET",
       "path": "/public/v1/leagues/nacl/leaderboards",
       "responseBody": {
-        "metric": "example",
+        "metric": "heirRating",
         "category": "example",
         "entries": [
           {
@@ -130,7 +138,13 @@
         "hasMore": false,
         "nextToken": null,
         "snapshotAt": "2026-10-30T12:00:00.000Z",
-        "snapshotExpiresAt": "2026-10-30T12:00:00.000Z"
+        "snapshotExpiresAt": "2026-10-30T12:00:00.000Z",
+        "cohort": {
+          "population": 42,
+          "minimumPopulation": 10,
+          "recentGameWindow": 30,
+          "belowMinimum": false
+        }
       }
     },
     {
@@ -251,6 +265,7 @@
       "responseBody": {
         "id": "9f6d2a70-0000-4000-8000-000000000000",
         "name": "Example",
+        "recognition": "verified",
         "gameKey": null,
         "season": null,
         "credentials": [
@@ -274,7 +289,12 @@
         "leaderboardMetrics": [
           "example"
         ],
-        "batchMax": 0
+        "batchMax": 0,
+        "teamMmrSource": "roster",
+        "teamMmrByGamemode": true,
+        "standingsOrder": "mmr",
+        "mmrPlacementMatches": 0,
+        "mmrStartingMmr": 1500
       }
     },
     {
@@ -288,6 +308,7 @@
         "players": [
           {
             "identifier": "A1B2C3D4E5F67890",
+            "canonicalIdentifier": "A1B2C3D4E5F67890",
             "eligible": false,
             "reasons": [
               "example"

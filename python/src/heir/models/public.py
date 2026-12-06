@@ -11,8 +11,11 @@ class InventoryBatchRequest(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    identifiers: list[str]
-    item: str | None = None
+    identifiers: list[str] = Field(
+        ...,
+        description="Game account IDs in the credential's format, for example PlayFab IDs.",
+    )
+    item: str | None = Field(None, description="Only answer about this item key.")
 
 
 class Rank(HeirModel):
@@ -55,7 +58,12 @@ class EligibilityVerdict(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    identifier: str
+    identifier: str = Field(..., description="The identifier exactly as it was sent.")
+    canonical_identifier: str = Field(
+        ...,
+        alias="canonicalIdentifier",
+        description="The identifier in the credential's canonical form, the form match detail names Players by. Join on this, not on the identifier as sent.",
+    )
     eligible: bool
     reasons: list[str]
 
@@ -72,8 +80,23 @@ class ItemEdition(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    number: int
-    size: int | None
+    number: int = Field(
+        ..., description="The player's place in the edition: 1 for the first buyer."
+    )
+    size: int | None = Field(
+        ...,
+        description="How many the edition has. Null if the League has since lifted the limit.",
+    )
+
+
+class LeaderboardRatingCohort(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    population: int
+    minimum_population: int = Field(..., alias="minimumPopulation")
+    recent_game_window: int = Field(..., alias="recentGameWindow")
+    below_minimum: bool = Field(..., alias="belowMinimum")
 
 
 class LeaderboardEntry(HeirModel):
@@ -109,30 +132,51 @@ class LeagueCredential(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    key: str
+    key: str = Field(
+        ..., description="What to put in the `{credential}` part of an inventory call."
+    )
     label: str
-    id_label: str = Field(..., alias="idLabel")
-    hint: str
+    id_label: str = Field(
+        ...,
+        alias="idLabel",
+        description='What players call this ID, for example "PlayFab ID".',
+    )
+    hint: str = Field(..., description="Where a player finds it.")
 
 
 class LeagueItem(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    key: str
+    key: str = Field(..., description="The item's stable key.")
     name: str
     description: str
-    lasts: Literal["permanent", "until-season-end"]
-    image_url: str | None = Field(..., alias="imageUrl")
+    lasts: Literal["permanent", "until-season-end"] = Field(
+        ...,
+        description="`permanent` for an item kept for good, `until-season-end` for one that lapses when the season ends.",
+    )
+    image_url: str | None = Field(
+        ..., alias="imageUrl", description="The item's cover image, or null."
+    )
 
 
 class MatchGamePlayer(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    identifier: str | None
-    display_name: str = Field(..., alias="displayName")
-    stats: dict[str, float]
+    identifier: str | None = Field(
+        ...,
+        description="The Player's game account in its credential's canonical form, the form a player read returns as canonicalIdentifier. Null when the Player was recorded without one, or by a Members-only League, whose Players are never named by Discord ID.",
+    )
+    display_name: str = Field(
+        ...,
+        alias="displayName",
+        description="A current Member of the League by their Heir name. Anyone else (an unlinked game account, or a Player who has left the League) by the name they played under, else their identifier, else `Player`.",
+    )
+    stats: dict[str, float] = Field(
+        ...,
+        description="The Player's stats. A built-in gamemode's are named by counter, as the stat tracking calls take them (`teamKills`, `damageDealt`), and the stats the League added to it by their stat key; the `counter` of each stat in the built-in gamemode catalog (`builtin-gamemodes.json`, published beside this reference) maps its stat key to its counter. A custom gamemode's are named by stat key. Bookkeeping such as the Player's side is not a stat.",
+    )
 
 
 class MatchResult(HeirModel):
@@ -160,7 +204,7 @@ class PlayerMMR(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    value: float
+    value: int = Field(..., description="MMR is always a whole number.")
     category: str
     provisional: bool
     results: int
@@ -182,9 +226,9 @@ class PlayerMatch(HeirModel):
     source_key: str = Field(..., alias="sourceKey")
     match_id: str | None = Field(..., alias="matchId")
     played_at: str = Field(..., alias="playedAt")
-    mmr_before: float = Field(..., alias="mmrBefore")
-    mmr_after: float = Field(..., alias="mmrAfter")
-    mmr_delta: float = Field(..., alias="mmrDelta")
+    mmr_before: int = Field(..., alias="mmrBefore")
+    mmr_after: int = Field(..., alias="mmrAfter")
+    mmr_delta: int = Field(..., alias="mmrDelta")
 
 
 class PlayerRecord(HeirModel):
@@ -201,6 +245,15 @@ class RosterCaptain(HeirModel):
     )
     display_name: str = Field(..., alias="displayName")
     profile_url: str | None = Field(..., alias="profileUrl")
+
+
+class RosterGamemodeTeamMmr(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    gamemode: str = Field(..., description="A gamemode key from the League's config.")
+    team_mmr: int = Field(..., alias="teamMmr")
+    provisional: bool
 
 
 class RosterMember(HeirModel):
@@ -223,7 +276,7 @@ class Standing(HeirModel):
     losses: int
     rounds_won: int = Field(..., alias="roundsWon")
     rounds_lost: int = Field(..., alias="roundsLost")
-    team_mmr: float = Field(..., alias="teamMmr")
+    team_mmr: int = Field(..., alias="teamMmr")
     provisional: bool
 
 
@@ -231,33 +284,62 @@ class Item(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    key: str
-    name: str
-    expires_at: int | None = Field(..., alias="expiresAt")
-    edition: ItemEdition | None
-    image_url: str | None = Field(..., alias="imageUrl")
+    key: str = Field(
+        ...,
+        description="The item's stable key. Match on this: it never changes once a member has held the item.",
+    )
+    name: str = Field(
+        ..., description="The item's display name. It can change; do not match on it."
+    )
+    expires_at: int | None = Field(
+        ...,
+        alias="expiresAt",
+        description="When the player stops holding it, in Unix milliseconds. Null for an item kept for good.",
+    )
+    edition: ItemEdition | None = Field(
+        ...,
+        description="Set when the item came from a limited listing, such as #3 of 10. Null otherwise.",
+    )
+    image_url: str | None = Field(
+        ...,
+        alias="imageUrl",
+        description="The item's cover image, or null when it has none.",
+    )
 
 
 class InventoryResponse(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    items: list[Item]
+    items: list[Item] = Field(
+        ...,
+        description="What the player holds right now, ordered by key. Empty when there is nothing to show.",
+    )
 
 
 class LeagueItemsResponse(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    items: list[LeagueItem]
-    credentials: list[LeagueCredential]
+    items: list[LeagueItem] = Field(
+        ..., description="Every item that is not archived, ordered by key."
+    )
+    credentials: list[LeagueCredential] = Field(
+        ...,
+        description="The kinds of game account this League's inventory calls accept.",
+    )
 
 
 class Player(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    identifier: str
+    identifier: str = Field(..., description="The identifier exactly as it was sent.")
+    canonical_identifier: str = Field(
+        ...,
+        alias="canonicalIdentifier",
+        description="The identifier in the credential's canonical form, the form match detail names Players by. Join on this, not on the identifier as sent.",
+    )
     display_name: str = Field(..., alias="displayName")
     profile_url: str | None = Field(..., alias="profileUrl")
     mmr: PlayerMMR | None
@@ -303,10 +385,22 @@ class Roster(HeirModel):
     name: str
     tag: str | None
     logo_url: str | None = Field(..., alias="logoUrl")
-    team_mmr: float | None = Field(..., alias="teamMmr")
-    provisional: bool
+    team_mmr: int | None = Field(
+        ...,
+        alias="teamMmr",
+        description="The Roster's Team MMR in the requested category or gamemode. Where the League's teamMmrSource is roster, the Roster has one Team MMR of its own: overall and competitive both read it, casual is null (Casual play has no Rosters in it), and a gamemode reads the Roster's Team MMR in that gamemode while teamMmrByGamemode is on, else the one Team MMR.",
+    )
+    provisional: bool = Field(
+        ...,
+        description="True while the Roster is in placement: most of its Players are (teamMmrSource players), or it has fewer rated results than mmrPlacementMatches (teamMmrSource roster). False when teamMmr is null in a League where Rosters have their own rating.",
+    )
     category: str
     captain: RosterCaptain | None
+    gamemode_team_mmrs: list[RosterGamemodeTeamMmr] | None = Field(
+        None,
+        alias="gamemodeTeamMmrs",
+        description="Where the League's teamMmrSource is roster and teamMmrByGamemode is on: the Roster's Team MMR in each gamemode it has one in (from a rated result or a number set by the Owner or an Organizer), in gamemode key order. Absent otherwise.",
+    )
 
 
 class RostersResponse(HeirModel):
@@ -341,6 +435,10 @@ class LeaderboardResponse(HeirModel):
     next_token: str | None = Field(..., alias="nextToken")
     snapshot_at: AwareDatetime = Field(..., alias="snapshotAt")
     snapshot_expires_at: AwareDatetime = Field(..., alias="snapshotExpiresAt")
+    cohort: LeaderboardRatingCohort | None = Field(
+        None,
+        description="For heirRating while a League formula rates the gamemode and its ratings are built: the Players it compares and the minimum before anyone is rated. Absent otherwise.",
+    )
 
 
 class StandingsResponse(HeirModel):
@@ -397,6 +495,7 @@ class LeagueConfigResponse(HeirModel):
     )
     id: str
     name: str
+    recognition: Literal["verified", "official"] | None = None
     game_key: str | None = Field(..., alias="gameKey")
     season: int | None
     credentials: list[LeagueConfigCredential]
@@ -405,6 +504,31 @@ class LeagueConfigResponse(HeirModel):
     ranks: list[Rank] | None
     leaderboard_metrics: list[str] = Field(..., alias="leaderboardMetrics")
     batch_max: int = Field(..., alias="batchMax")
+    team_mmr_source: Literal["players", "roster"] | None = Field(
+        None,
+        alias="teamMmrSource",
+        description="Where a Roster's Team MMR comes from: players, the average of the Roster's Players' MMR, or roster, a rating of the Roster's own that its official results move.",
+    )
+    team_mmr_by_gamemode: bool | None = Field(
+        None,
+        alias="teamMmrByGamemode",
+        description="Where teamMmrSource is roster: whether each Roster also has a Team MMR per gamemode. Always false where teamMmrSource is players.",
+    )
+    standings_order: Literal["record", "mmr", "wins"] | None = Field(
+        None,
+        alias="standingsOrder",
+        description="How standings rows are ordered: record (games played this Season, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).",
+    )
+    mmr_placement_matches: int | None = Field(
+        None,
+        alias="mmrPlacementMatches",
+        description="How many rated results a Player or Roster needs before its MMR is out of placement, 0 to 20. With 0 nothing is provisional.",
+    )
+    mmr_starting_mmr: int | None = Field(
+        None,
+        alias="mmrStartingMmr",
+        description="The MMR a new Player or Roster starts at, 0 to 10,000. Heir's default rank thresholds move with it; ranks gives the thresholds in use.",
+    )
 
 
 class EligibilityResponse(HeirModel):
@@ -421,7 +545,10 @@ class InventoryEntry(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    items: list[Item]
+    items: list[Item] = Field(
+        ...,
+        description="What the player holds right now, ordered by key. Empty when there is nothing to show.",
+    )
 
 
 class MatchGame(HeirModel):
@@ -436,7 +563,12 @@ class PlayerLookupResult(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    identifier: str
+    identifier: str = Field(..., description="The identifier exactly as it was sent.")
+    canonical_identifier: str = Field(
+        ...,
+        alias="canonicalIdentifier",
+        description="The identifier in the credential's canonical form, the form match detail names Players by. Join on this, not on the identifier as sent.",
+    )
     status: Literal["found", "unavailable"]
     player: Player | None
 
@@ -445,7 +577,10 @@ class InventoryBatchResponse(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    players: dict[str, InventoryEntry]
+    players: dict[str, InventoryEntry] = Field(
+        ...,
+        description="One entry per identifier you sent, under the exact spelling you sent it in.",
+    )
 
 
 class PlayerLookupResponse(HeirModel):
@@ -466,7 +601,10 @@ class Match(HeirModel):
     official_match_id: str | None = Field(..., alias="officialMatchId")
     result: MatchResult | None
     rating_status: Literal["rated", "not-rated"] = Field(..., alias="ratingStatus")
-    games: list[MatchGame]
+    games: list[MatchGame] = Field(
+        ...,
+        description="The maps that count, in play order. An official result lists the maps of the approved tracked matches and recordings that settled it (each names this result as its `officialMatchId`), empty when none did or their stats are past the League's retention.",
+    )
 
 
 class MatchResponse(HeirModel):

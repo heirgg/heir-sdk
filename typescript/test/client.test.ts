@@ -20,7 +20,7 @@ const json = (body: unknown, init: {status?: number; headers?: Record<string, st
   new Response(JSON.stringify(body), {status: init.status ?? 200, headers: {"content-type": "application/json", ...init.headers}});
 const error = (status: number, code: string, message = "No.", headers: Record<string, string> = {}) => json({error: code, message}, {status, headers});
 
-const PLAYER = {player: {identifier: "A1B2C3D4E5F67890", displayName: "Ada", profileUrl: null, mmr: null, rank: null, heirRating: null, roster: null}};
+const PLAYER = {player: {identifier: "A1B2C3D4E5F67890", canonicalIdentifier: "A1B2C3D4E5F67890", displayName: "Ada", profileUrl: null, mmr: null, rank: null, heirRating: null, roster: null}};
 
 afterEach(() => {
   vi.useRealTimers();
