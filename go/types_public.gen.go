@@ -69,6 +69,24 @@ func (e ItemLasts) Valid() bool {
 	}
 }
 
+// Defines values for LeaderboardStatDirection.
+const (
+	LeaderboardStatDirectionHigher LeaderboardStatDirection = "higher"
+	LeaderboardStatDirectionLower  LeaderboardStatDirection = "lower"
+)
+
+// Valid indicates whether the value is a known member of the LeaderboardStatDirection enum.
+func (e LeaderboardStatDirection) Valid() bool {
+	switch e {
+	case LeaderboardStatDirectionHigher:
+		return true
+	case LeaderboardStatDirectionLower:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LeagueRecognition.
 const (
 	LeagueRecognitionOfficial LeagueRecognition = "official"
@@ -258,6 +276,24 @@ func (e StandingsOrder) Valid() bool {
 	case StandingsOrderRecord:
 		return true
 	case StandingsOrderWins:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for StatAggregation.
+const (
+	StatAggregationAverage StatAggregation = "average"
+	StatAggregationSum     StatAggregation = "sum"
+)
+
+// Valid indicates whether the value is a known member of the StatAggregation enum.
+func (e StatAggregation) Valid() bool {
+	switch e {
+	case StatAggregationAverage:
+		return true
+	case StatAggregationSum:
 		return true
 	default:
 		return false
@@ -1030,6 +1066,7 @@ type LeaderboardResponse struct {
 	// Cohort For heirRating while a League formula rates the gamemode and its ratings are built: the Players it compares and the minimum before anyone is rated. Absent otherwise.
 	Cohort            *LeaderboardRatingCohort `json:"cohort,omitempty"`
 	Entries           []LeaderboardEntry       `json:"entries"`
+	Gamemode          *string                  `json:"gamemode,omitempty"`
 	HasMore           bool                     `json:"hasMore"`
 	Metric            string                   `json:"metric"`
 	NextToken         *string                  `json:"nextToken"`
@@ -1038,6 +1075,9 @@ type LeaderboardResponse struct {
 	SnapshotAt        time.Time                `json:"snapshotAt"`
 	SnapshotExpiresAt time.Time                `json:"snapshotExpiresAt"`
 }
+
+// LeaderboardStatDirection defines model for LeaderboardStatDirection.
+type LeaderboardStatDirection string
 
 // LeagueConfigCredential defines model for LeagueConfigCredential.
 type LeagueConfigCredential struct {
@@ -1057,7 +1097,7 @@ type LeagueConfigResponse struct {
 	ID                 string                   `json:"id"`
 	LeaderboardMetrics []string                 `json:"leaderboardMetrics"`
 
-	// LeaderboardStats The stats a leaderboard can rank by with metric=stat&stat=<key>.
+	// LeaderboardStats League-wide stat keys for metric=stat. For a named gamemode, use its leaderboardStats list.
 	LeaderboardStats []string `json:"leaderboardStats,omitempty"`
 
 	// MMRPlacementMatches How many rated results a Player or Roster needs before its MMR is out of placement, 0 to 20. With 0 nothing is provisional.
@@ -1095,8 +1135,11 @@ type LeagueCredential struct {
 
 // LeagueGamemode defines model for LeagueGamemode.
 type LeagueGamemode struct {
-	Key  string `json:"key"`
-	Name string `json:"name"`
+	Key string `json:"key"`
+
+	// LeaderboardStats Visible ranked Player stats for this gamemode. Send gamemode, metric=stat and the stat key. Counters sum and gauges average measured values.
+	LeaderboardStats []LeagueLeaderboardStat `json:"leaderboardStats,omitempty"`
+	Name             string                  `json:"name"`
 }
 
 // LeagueItem defines model for LeagueItem.
@@ -1121,6 +1164,14 @@ type LeagueItemsResponse struct {
 
 	// Items Every item that is not archived, ordered by key.
 	Items []LeagueItem `json:"items"`
+}
+
+// LeagueLeaderboardStat defines model for LeagueLeaderboardStat.
+type LeagueLeaderboardStat struct {
+	Aggregation StatAggregation          `json:"aggregation"`
+	Direction   LeaderboardStatDirection `json:"direction"`
+	Key         string                   `json:"key"`
+	Name        string                   `json:"name"`
 }
 
 // LeagueRecognition defines model for LeagueRecognition.
@@ -1587,6 +1638,9 @@ type StandingsResponse struct {
 	SnapshotExpiresAt time.Time  `json:"snapshotExpiresAt"`
 	Standings         []Standing `json:"standings"`
 }
+
+// StatAggregation defines model for StatAggregation.
+type StatAggregation string
 
 // TeamMMRSource defines model for TeamMmrSource.
 type TeamMMRSource string

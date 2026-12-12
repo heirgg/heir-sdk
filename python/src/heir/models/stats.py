@@ -36,6 +36,7 @@ class HeirMatchRound(HeirModel):
         populate_by_name=True,
     )
     index: int
+    voided: bool | None = None
     winner: str | None = Field(
         None,
         description="A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two.",
@@ -236,8 +237,14 @@ class GamemodeStat(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
+    required: bool | None = None
+    heir_direction: Literal["higher", "lower", "none"] | None = Field(
+        None, alias="heirDirection"
+    )
     key: str
     name: str
+    unit: str | None = None
+    decimal_places: int | None = Field(None, alias="decimalPlaces")
     scope: Literal["player", "team"]
     direction: Literal["higher", "lower", "none"]
     format: Literal["integer", "decimal"]
@@ -284,6 +291,7 @@ class HeirMatchPlacement(HeirModel):
         description="A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two.",
     )
     place: int | None
+    status: Literal["dnf", "dns", "dsq"] | None = None
 
 
 class HeirMatchScore(HeirModel):
@@ -316,6 +324,9 @@ class HeirMatchMap(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
+    clock_evidence: Literal["observed", "inferred"] | None = Field(
+        None, alias="clockEvidence"
+    )
     gamemode: HeirMatchGamemode | None = None
     map: str | None = None
     started_at: AwareDatetime | None = Field(None, alias="startedAt")
@@ -325,6 +336,7 @@ class HeirMatchMap(HeirModel):
     tiebreak: bool | None = None
     score: HeirMatchScore | None = None
     placements: list[HeirMatchPlacement] | None = None
+    field_size: int | None = Field(None, alias="fieldSize")
     players: list[HeirMatchPlayer]
     rounds: list[HeirMatchRound] | None = None
 
@@ -445,6 +457,11 @@ class HeirMatchFile(HeirModel):
 class GameSubmission(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
+    )
+    mode_key: str | None = Field(
+        None,
+        alias="modeKey",
+        description="The permitted target gamemode key when more than one gamemode can consume this schema.",
     )
     schema_ref: str = Field(
         ...,

@@ -4,6 +4,11 @@ User-visible changes are recorded here before release. TypeScript, Python, and G
 
 ## Unreleased
 
+### Added
+
+- League configuration includes optional ranked stats for each gamemode, with the field key, display name, direction and aggregation. Stat leaderboards accept a gamemode and category together. Leaderboard responses can identify the resolved gamemode.
+- Stat submissions can select a compatible gamemode with `modeKey`. Completed Games can report field size, finish status, clock evidence and voided Rounds.
+
 ### Fixed
 
 - TypeScript timeouts and caller cancellation now cover response-body reads and retry waits. Retry timers keep pending Node operations alive.

@@ -38,7 +38,7 @@
           }
         ],
         "summary": "Submit one finished match",
-        "description": "One `heir-match-v1` document: the gamemode, the match type, each map with its result and every Player's stats. Built-in and custom gamemodes alike, and a map may name a gamemode of its own, as long as every map in the match is played the same way (all Teams or all Individuals) and by the same kind of gamemode (Heir's built-ins or the League's own). Whether it counts at once or waits in the League's Match Queue is the League's approval setting.",
+        "description": "One `heir-match-v1` document: the gamemode, the match type, each map with its result and every Player's stats. Built-in and custom gamemodes alike, and a map may name a gamemode of its own, when the maps share compatible competitors and series rules. The key must allow every map. Whether it counts at once or waits in the League's Match Queue is the League's approval setting.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1503,6 +1503,13 @@
       "HeirMatchMap": {
         "type": "object",
         "properties": {
+          "clockEvidence": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "inferred"
+            ]
+          },
           "gamemode": {
             "$ref": "#/components/schemas/HeirMatchGamemode"
           },
@@ -1607,11 +1614,19 @@
                     {
                       "type": "integer",
                       "minimum": 1,
-                      "maximum": 256
+                      "maximum": 1000
                     },
                     {
                       "type": "null"
                     }
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "dnf",
+                    "dns",
+                    "dsq"
                   ]
                 }
               },
@@ -1620,6 +1635,11 @@
               ],
               "additionalProperties": false
             }
+          },
+          "fieldSize": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 1000
           },
           "players": {
             "minItems": 1,
@@ -1691,6 +1711,9 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 999
+          },
+          "voided": {
+            "type": "boolean"
           },
           "winner": {
             "anyOf": [
@@ -1951,11 +1974,30 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "required": {
+                        "type": "boolean"
+                      },
+                      "heirDirection": {
+                        "type": "string",
+                        "enum": [
+                          "higher",
+                          "lower",
+                          "none"
+                        ]
+                      },
                       "key": {
                         "type": "string"
                       },
                       "name": {
                         "type": "string"
+                      },
+                      "unit": {
+                        "type": "string"
+                      },
+                      "decimalPlaces": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 6
                       },
                       "scope": {
                         "type": "string",
@@ -2284,6 +2326,12 @@
       "GameSubmission": {
         "type": "object",
         "properties": {
+          "modeKey": {
+            "description": "The permitted target gamemode key when more than one gamemode can consume this schema.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
           "schemaRef": {
             "type": "string",
             "maxLength": 120,

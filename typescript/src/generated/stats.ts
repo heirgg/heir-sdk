@@ -12,7 +12,7 @@ export interface paths {
         put?: never;
         /**
          * Submit one finished match
-         * @description One `heir-match-v1` document: the gamemode, the match type, each map with its result and every Player's stats. Built-in and custom gamemodes alike, and a map may name a gamemode of its own, as long as every map in the match is played the same way (all Teams or all Individuals) and by the same kind of gamemode (Heir's built-ins or the League's own). Whether it counts at once or waits in the League's Match Queue is the League's approval setting.
+         * @description One `heir-match-v1` document: the gamemode, the match type, each map with its result and every Player's stats. Built-in and custom gamemodes alike, and a map may name a gamemode of its own, when the maps share compatible competitors and series rules. The key must allow every map. Whether it counts at once or waits in the League's Match Queue is the League's approval setting.
          */
         post: operations["submitCompleteMatch"];
         delete?: never;
@@ -187,6 +187,8 @@ export interface components {
             version?: number;
         };
         HeirMatchMap: {
+            /** @enum {string} */
+            clockEvidence?: "observed" | "inferred";
             gamemode?: components["schemas"]["HeirMatchGamemode"];
             map?: string | null;
             /** Format: date-time */
@@ -210,7 +212,10 @@ export interface components {
                 /** @description A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two. */
                 side?: string;
                 place: number | null;
+                /** @enum {string} */
+                status?: "dnf" | "dns" | "dsq";
             }[];
+            fieldSize?: number;
             players: components["schemas"]["HeirMatchPlayer"][];
             rounds?: components["schemas"]["HeirMatchRound"][];
         };
@@ -227,6 +232,7 @@ export interface components {
         };
         HeirMatchRound: {
             index: number;
+            voided?: boolean;
             winner?: string | null;
             players: components["schemas"]["HeirMatchPlayer"][];
         };
@@ -293,8 +299,13 @@ export interface components {
                 decidedBy: "winner" | "placement" | "none";
                 version: number;
                 stats: {
+                    required?: boolean;
+                    /** @enum {string} */
+                    heirDirection?: "higher" | "lower" | "none";
                     key: string;
                     name: string;
+                    unit?: string;
+                    decimalPlaces?: number;
                     /** @enum {string} */
                     scope: "player" | "team";
                     /** @enum {string} */
@@ -390,6 +401,8 @@ export interface components {
             startedAt: number;
         };
         GameSubmission: {
+            /** @description The permitted target gamemode key when more than one gamemode can consume this schema. */
+            modeKey?: string;
             /** @description The gamemode schema this game follows, as `<schema id>@<version>`, for example `mordhau.skirmish@1`. */
             schemaRef: string;
             /** @description Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'. */

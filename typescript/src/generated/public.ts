@@ -50,7 +50,7 @@ export interface paths {
         };
         /**
          * Player statistics
-         * @description Read the Player's League win/loss record and stored numeric performance totals for the selected scope. The record is the overall League record, regardless of scope. Totals are null when unavailable or when the League uses a custom performance formula.
+         * @description Read the Player's League win/loss record and stored numeric performance totals for the selected scope. The record is the overall League record, regardless of scope. For a named gamemode, totals use its visible leaderboard stats, including a League formula's underlying measurements. Totals are null when unavailable.
          */
         get: operations["getLeaguePlayerStats"];
         put?: never;
@@ -130,7 +130,7 @@ export interface paths {
         };
         /**
          * Player leaderboard
-         * @description Read current Members ordered by MMR, Heir Rating, wins, losses or a stat total (metric=stat with stat, one of the config's leaderboardStats), descending with stable ties. Missing values are excluded; provisional ratings are marked. Wins and losses only accept the overall category. Positions are ordinal within the requested metric. For heirRating under a League formula, cohort gives the comparison population and its minimum. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description Read current Members ordered by MMR, Heir Rating, wins, losses or a stat. For metric=stat, use a key in the config's leaderboardStats or pass gamemode and a key in that mode's leaderboardStats. Mode counters sum and gauges average measured values, sorted by the declared direction with shared places for ties. A stat leaderboard can combine a gamemode with a category. Missing values are excluded and provisional ratings are marked. Wins and losses only accept the overall category. For heirRating under a League formula, cohort gives the comparison population and its minimum. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["getLeagueLeaderboard"];
         put?: never;
@@ -506,7 +506,7 @@ export interface paths {
         };
         /**
          * League integration config
-         * @description Discover game credentials, active gamemodes, rating categories, rank definitions, batch limits and the League's team rating rules: where Team MMR comes from, whether Rosters have a Team MMR per gamemode, the standings order, placement matches and the starting MMR. Rank definitions follow the League's current plan and customization settings.
+         * @description Discover game credentials, active gamemodes and their leaderboard stats, rating categories, rank definitions, batch limits and the League's team rating rules: where Team MMR comes from, whether Rosters have a Team MMR per gamemode, the standings order, placement matches and the starting MMR. Rank definitions follow the League's current plan and customization settings.
          */
         get: operations["getLeagueConfig"];
         put?: never;
@@ -1151,6 +1151,7 @@ export interface components {
         LeaderboardResponse: {
             metric: string;
             category: string;
+            gamemode?: string | null;
             entries: {
                 position: number;
                 displayName: string;
@@ -1290,11 +1291,20 @@ export interface components {
             gamemodes: {
                 key: string;
                 name: string;
+                /** @description Visible ranked Player stats for this gamemode. Send gamemode, metric=stat and the stat key. Counters sum and gauges average measured values. */
+                leaderboardStats?: {
+                    key: string;
+                    name: string;
+                    /** @enum {string} */
+                    direction: "higher" | "lower";
+                    /** @enum {string} */
+                    aggregation: "sum" | "average";
+                }[];
             }[];
             ranks: components["schemas"]["Rank"][] | null;
             leaderboardMetrics: string[];
             batchMax: number;
-            /** @description The stats a leaderboard can rank by with metric=stat&stat=<key>. */
+            /** @description League-wide stat keys for metric=stat. For a named gamemode, use its leaderboardStats list. */
             leaderboardStats?: string[];
             /**
              * @description Where a Roster's Team MMR comes from: players, the average of the Roster's Players' MMR, or roster, a rating of the Roster's own that its official results move.

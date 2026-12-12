@@ -250,12 +250,14 @@ class LeagueConfigCredential(HeirModel):
     pattern: str
 
 
-class LeagueGamemode(HeirModel):
+class LeagueLeaderboardStat(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
     key: str
     name: str
+    direction: Literal["higher", "lower"]
+    aggregation: Literal["sum", "average"]
 
 
 class LeagueCredential(HeirModel):
@@ -736,6 +738,7 @@ class LeaderboardResponse(HeirModel):
     )
     metric: str
     category: str
+    gamemode: str | None = None
     entries: list[LeaderboardEntry]
     page: int
     page_size: int = Field(..., alias="pageSize")
@@ -815,53 +818,6 @@ class FixtureResponse(HeirModel):
         populate_by_name=True,
     )
     fixture: Fixture
-
-
-class LeagueConfigResponse(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    id: str
-    name: str
-    recognition: Literal["verified", "official"] | None = None
-    game_key: str | None = Field(..., alias="gameKey")
-    season: int | None
-    credentials: list[LeagueConfigCredential]
-    categories: list[str]
-    gamemodes: list[LeagueGamemode]
-    ranks: list[Rank] | None
-    leaderboard_metrics: list[str] = Field(..., alias="leaderboardMetrics")
-    batch_max: int = Field(..., alias="batchMax")
-    leaderboard_stats: list[str] | None = Field(
-        None,
-        alias="leaderboardStats",
-        description="The stats a leaderboard can rank by with metric=stat&stat=<key>.",
-    )
-    team_mmr_source: Literal["players", "roster"] | None = Field(
-        None,
-        alias="teamMmrSource",
-        description="Where a Roster's Team MMR comes from: players, the average of the Roster's Players' MMR, or roster, a rating of the Roster's own that its official results move.",
-    )
-    team_mmr_by_gamemode: bool | None = Field(
-        None,
-        alias="teamMmrByGamemode",
-        description="Where teamMmrSource is roster: whether each Roster also has a Team MMR per gamemode. Always false where teamMmrSource is players.",
-    )
-    standings_order: Literal["record", "mmr", "wins"] | None = Field(
-        None,
-        alias="standingsOrder",
-        description="How standings rows are ordered: record (games played this Season, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).",
-    )
-    mmr_placement_matches: int | None = Field(
-        None,
-        alias="mmrPlacementMatches",
-        description="How many rated results a Player or Roster needs before its MMR is out of placement, 0 to 20. With 0 nothing is provisional.",
-    )
-    mmr_starting_mmr: int | None = Field(
-        None,
-        alias="mmrStartingMmr",
-        description="The MMR a new Player or Roster starts at, 0 to 10,000. Heir's default rank thresholds move with it; ranks gives the thresholds in use.",
-    )
 
 
 class EligibilityResponse(HeirModel):
@@ -1038,6 +994,19 @@ class InventoryEntry(HeirModel):
     )
 
 
+class LeagueGamemode(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    key: str
+    name: str
+    leaderboard_stats: list[LeagueLeaderboardStat] | None = Field(
+        None,
+        alias="leaderboardStats",
+        description="Visible ranked Player stats for this gamemode. Send gamemode, metric=stat and the stat key. Counters sum and gauges average measured values.",
+    )
+
+
 class MatchGame(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -1155,6 +1124,53 @@ class PlayerLookupResponse(HeirModel):
         populate_by_name=True,
     )
     players: list[PlayerLookupResult]
+
+
+class LeagueConfigResponse(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    name: str
+    recognition: Literal["verified", "official"] | None = None
+    game_key: str | None = Field(..., alias="gameKey")
+    season: int | None
+    credentials: list[LeagueConfigCredential]
+    categories: list[str]
+    gamemodes: list[LeagueGamemode]
+    ranks: list[Rank] | None
+    leaderboard_metrics: list[str] = Field(..., alias="leaderboardMetrics")
+    batch_max: int = Field(..., alias="batchMax")
+    leaderboard_stats: list[str] | None = Field(
+        None,
+        alias="leaderboardStats",
+        description="League-wide stat keys for metric=stat. For a named gamemode, use its leaderboardStats list.",
+    )
+    team_mmr_source: Literal["players", "roster"] | None = Field(
+        None,
+        alias="teamMmrSource",
+        description="Where a Roster's Team MMR comes from: players, the average of the Roster's Players' MMR, or roster, a rating of the Roster's own that its official results move.",
+    )
+    team_mmr_by_gamemode: bool | None = Field(
+        None,
+        alias="teamMmrByGamemode",
+        description="Where teamMmrSource is roster: whether each Roster also has a Team MMR per gamemode. Always false where teamMmrSource is players.",
+    )
+    standings_order: Literal["record", "mmr", "wins"] | None = Field(
+        None,
+        alias="standingsOrder",
+        description="How standings rows are ordered: record (games played this Season, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).",
+    )
+    mmr_placement_matches: int | None = Field(
+        None,
+        alias="mmrPlacementMatches",
+        description="How many rated results a Player or Roster needs before its MMR is out of placement, 0 to 20. With 0 nothing is provisional.",
+    )
+    mmr_starting_mmr: int | None = Field(
+        None,
+        alias="mmrStartingMmr",
+        description="The MMR a new Player or Roster starts at, 0 to 10,000. Heir's default rank thresholds move with it; ranks gives the thresholds in use.",
+    )
 
 
 class HonoursResponse(HeirModel):

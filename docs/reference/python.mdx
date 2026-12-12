@@ -1,7 +1,7 @@
 ---
 title: Python SDK reference
 description: Complete source-generated exports, signatures, attributes, and model fields.
-sdkSourceHash: "bdf80f65596403c399a98309492dd79c401fb1a9e8b6675495002d6a35a34eb8"
+sdkSourceHash: "06f55d4a16fee41210c696f67369d22d5fcb1feefb7e30e47c9a2c7ccd61d468"
 ---
 
 This reference is generated from Python source without importing Pydantic or the SDK. It describes the current source checkout. See [installation](/sdk/python) for package availability.
@@ -93,6 +93,7 @@ from heir import (
     LeagueGamemode,
     LeagueItem,
     LeagueItemsResponse,
+    LeagueLeaderboardStat,
     LiveResponse,
     LiveResponseFixture,
     LiveResponseSession,
@@ -2604,6 +2605,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
+| `mode_key` | `modeKey` | `str \| None` | `None` | yes |
 | `schema_ref` | `schemaRef` | `str` | `required` | no |
 | `game_id` | `gameId` | `str` | `required` | no |
 | `map` | `map` | `str \| None` | `None` | yes |
@@ -2662,8 +2664,12 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
+| `required` | `required` | `bool \| None` | `None` | yes |
+| `heir_direction` | `heirDirection` | `Literal["higher", "lower", "none"] \| None` | `None` | yes |
 | `key` | `key` | `str` | `required` | no |
 | `name` | `name` | `str` | `required` | no |
+| `unit` | `unit` | `str \| None` | `None` | yes |
+| `decimal_places` | `decimalPlaces` | `int \| None` | `None` | yes |
 | `scope` | `scope` | `Literal["player", "team"]` | `required` | no |
 | `direction` | `direction` | `Literal["higher", "lower", "none"]` | `required` | no |
 | `format` | `format` | `Literal["integer", "decimal"]` | `required` | no |
@@ -2725,6 +2731,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
+| `clock_evidence` | `clockEvidence` | `Literal["observed", "inferred"] \| None` | `None` | yes |
 | `gamemode` | `gamemode` | `HeirMatchGamemode \| None` | `None` | yes |
 | `map` | `map` | `str \| None` | `None` | yes |
 | `started_at` | `startedAt` | `AwareDatetime \| None` | `None` | yes |
@@ -2734,6 +2741,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `tiebreak` | `tiebreak` | `bool \| None` | `None` | yes |
 | `score` | `score` | `HeirMatchScore \| None` | `None` | yes |
 | `placements` | `placements` | `list[HeirMatchPlacement] \| None` | `None` | yes |
+| `field_size` | `fieldSize` | `int \| None` | `None` | yes |
 | `players` | `players` | `list[HeirMatchPlayer]` | `required` | no |
 | `rounds` | `rounds` | `list[HeirMatchRound] \| None` | `None` | yes |
 
@@ -2749,6 +2757,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `member` | `member` | `str \| None` | `None` | yes |
 | `side` | `side` | `str \| None` | `None` | yes |
 | `place` | `place` | `int \| None` | `required` | yes |
+| `status` | `status` | `Literal["dnf", "dns", "dsq"] \| None` | `None` | yes |
 
 ### HeirMatchPlayer
 
@@ -2795,6 +2804,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
 | `index` | `index` | `int` | `required` | no |
+| `voided` | `voided` | `bool \| None` | `None` | yes |
 | `winner` | `winner` | `str \| None` | `None` | yes |
 | `players` | `players` | `list[HeirMatchPlayer]` | `required` | no |
 
@@ -2962,6 +2972,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | --- | --- | --- | --- | --- |
 | `metric` | `metric` | `str` | `required` | no |
 | `category` | `category` | `str` | `required` | no |
+| `gamemode` | `gamemode` | `str \| None` | `None` | yes |
 | `entries` | `entries` | `list[LeaderboardEntry]` | `required` | no |
 | `page` | `page` | `int` | `required` | no |
 | `page_size` | `pageSize` | `int` | `required` | no |
@@ -3033,6 +3044,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | --- | --- | --- | --- | --- |
 | `key` | `key` | `str` | `required` | no |
 | `name` | `name` | `str` | `required` | no |
+| `leaderboard_stats` | `leaderboardStats` | `list[LeagueLeaderboardStat] \| None` | `None` | yes |
 
 ### LeagueItem
 
@@ -3058,6 +3070,19 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | --- | --- | --- | --- | --- |
 | `items` | `items` | `list[LeagueItem]` | `required` | no |
 | `credentials` | `credentials` | `list[LeagueCredential]` | `required` | no |
+
+### LeagueLeaderboardStat
+
+Import: `from heir import LeagueLeaderboardStat` or `from heir.models import LeagueLeaderboardStat`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `key` | `key` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+| `direction` | `direction` | `Literal["higher", "lower"]` | `required` | no |
+| `aggregation` | `aggregation` | `Literal["sum", "average"]` | `required` | no |
 
 ### LiveResponse
 
