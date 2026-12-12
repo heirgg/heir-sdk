@@ -14,7 +14,7 @@ import {Stats} from "./stats.js";
  * for await (const roster of await nacl.rosters()) console.log(roster.name, roster.teamMmr);
  * ```
  *
- * Reads work without a key. Eligibility checks and stat submission need the League's developer key.
+ * Public display reads work without a key. Developer key scopes govern eligibility, stat submission, exports and changes.
  */
 export class Heir {
   /** Stat submission for the key's League. */
@@ -26,7 +26,7 @@ export class Heir {
     this.stats = new Stats(this.http);
   }
 
-  /** A League's public reads, by vanity name (`heir.gg/nacl`) or Discord server ID. */
+  /** A League by vanity name (`heir.gg/nacl`) or Discord server ID. */
   league(ref: string): League {
     return new League(this.http, ref);
   }

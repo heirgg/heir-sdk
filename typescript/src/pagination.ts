@@ -19,11 +19,12 @@ export class Page<Item, Body extends PageBody = PageBody> implements AsyncIterab
   constructor(
     readonly body: Body,
     readonly items: readonly Item[],
-    private readonly fetchNext: (nextToken: string) => Promise<Page<Item, Body>>
+    private readonly fetchNext: (nextToken: string) => Promise<Page<Item, Body>>,
+    private readonly fetchNextNumbered?: () => Promise<Page<Item, Body>>
   ) {}
 
   get hasMore(): boolean {
-    return this.body.hasMore && this.body.nextToken !== null;
+    return this.body.hasMore && (this.body.nextToken !== null || this.fetchNextNumbered !== undefined);
   }
 
   get nextToken(): string | null {
@@ -34,7 +35,9 @@ export class Page<Item, Body extends PageBody = PageBody> implements AsyncIterab
 
   /** The page after this one, or null at the end of the list. Fetched once; asking again returns the same page. */
   next(): Promise<Page<Item, Body> | null> {
-    this.following ??= this.body.nextToken === null || !this.body.hasMore ? Promise.resolve(null) : this.fetchNext(this.body.nextToken).catch(error => { this.following = undefined; throw error; });
+    if (!this.hasMore) return Promise.resolve(null);
+    this.following ??= (this.body.nextToken === null ? this.fetchNextNumbered!() : this.fetchNext(this.body.nextToken))
+      .catch(error => { this.following = undefined; throw error; });
     return this.following;
   }
 

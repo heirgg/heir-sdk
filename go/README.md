@@ -65,6 +65,12 @@ if len(board.Items) > 0 { fmt.Println(board.Items[0]) }
 
 A nil query means the API's defaults.
 
+## Manage schedules and tournaments
+
+Use `Schedules` to page by week. `Results`, `Members`, and `Tournaments` expose numbered pages. Read a bracket with `TournamentMatches`. Use `ExportData` with a read-scoped key to retrieve JSON rows.
+
+A write-scoped key can call `CreateFixture`, `UpdateFixture`, `ClearFixtureStream`, `CancelFixture`, `ReportFixtureResult`, and `AddTournamentParticipant`. These requests change League data. The client generates a key per call. Supply `WithIdempotencyKey` with the same value when retrying an uncertain request. Follow a queued response with `Change` using its ID. A refusal returns an API error. League writes reject `DryRun()`.
+
 ## Submit stats
 
 Requires a key whose gamemode permissions include the gamemode. Any gamemode a League plays can be sent as one finished `heir-match-v1` document. Set `Reference` to your own id for the match: a repeat with the same contents is a no-op, and the client will then also resend it after a connection failure. Timestamps may carry at most millisecond precision, so truncate a `time.Now()`.
@@ -174,4 +180,4 @@ govulncheck ./...
 
 `types_public.gen.go` and `types_stats.gen.go` are written from `../spec` by `internal/gen`, which uses oapi-codegen for models and first names the document's inline shapes; CI fails when they are out of date.
 
-`contracts_test.go` consumes `../tests/contracts.json` to check all 24 API operations against the same request and response fixtures as the other SDKs. The runtime module supports Go 1.23; the separate generator module requires Go 1.26 or newer. See [generator dependencies](internal/gen/README.md) for the current YAML compatibility constraints and upgrade checks.
+`contracts_test.go` consumes `../tests/contracts.json` to check all 44 API operations against the same request and response fixtures as the other SDKs. The runtime module supports Go 1.23; the separate generator module requires Go 1.26 or newer. See [generator dependencies](internal/gen/README.md) for the current YAML compatibility constraints and upgrade checks.

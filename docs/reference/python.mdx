@@ -1,7 +1,7 @@
 ---
 title: Python SDK reference
 description: Complete source-generated exports, signatures, attributes, and model fields.
-sdkSourceHash: "7bace432611a6deececec6e629af3f75631ae67c9022b3878825afddeb66e138"
+sdkSourceHash: "bdf80f65596403c399a98309492dd79c401fb1a9e8b6675495002d6a35a34eb8"
 ---
 
 This reference is generated from Python source without importing Pydantic or the SDK. It describes the current source checkout. See [installation](/sdk/python) for package availability.
@@ -43,14 +43,19 @@ from heir import (
     AppendUnitsResponse,
     BeginMatchRequest,
     BeginMatchResponse,
+    ChangeResponse,
     EligibilityRequest,
     EligibilityResponse,
     EligibilityVerdict,
     FinalScore,
     FinalizeMatchResponse,
     Fixture,
+    FixtureChangeResponse,
+    FixtureCreateRequest,
     FixtureResponse,
+    FixtureResultRequest,
     FixtureRoster,
+    FixtureUpdateRequest,
     FixturesResponse,
     GameResult,
     GameSegment,
@@ -69,6 +74,10 @@ from heir import (
     HeirMatchRosters,
     HeirMatchRound,
     HeirMatchScore,
+    HonoursResponse,
+    HonoursResponseSeasonsItem,
+    HonoursResponseSeasonsItemChampionsItem,
+    HonoursResponseTournamentsItem,
     InventoryBatchRequest,
     InventoryBatchResponse,
     InventoryEntry,
@@ -84,6 +93,9 @@ from heir import (
     LeagueGamemode,
     LeagueItem,
     LeagueItemsResponse,
+    LiveResponse,
+    LiveResponseFixture,
+    LiveResponseSession,
     Match,
     MatchEntryReceipt,
     MatchGame,
@@ -93,6 +105,9 @@ from heir import (
     MatchTemplate,
     MatchTemplateRoster,
     MatchTemplateRosters,
+    Member,
+    MemberRoster,
+    MembersResponse,
     Player,
     PlayerHeirRating,
     PlayerLookupRequest,
@@ -106,18 +121,48 @@ from heir import (
     PlayerRoster,
     PlayerStatsResponse,
     Rank,
+    RatingHistoryResponse,
+    RatingHistoryResponsePointsItem,
+    Result,
+    ResultLoser,
+    ResultTournament,
+    ResultWinner,
+    ResultsResponse,
     Roster,
     RosterCaptain,
     RosterGamemodeTeamMmr,
     RosterMember,
     RosterResponse,
+    RosterResponseReservesItem,
     RostersResponse,
     RoundUnit,
+    ScheduleWeek,
+    SchedulesResponse,
+    SeasonsResponse,
+    SeasonsResponseSeasonsItem,
     Standing,
     StandingsResponse,
     StatCounter,
     StatSchema,
     StatSchemaCatalog,
+    Tournament,
+    TournamentGamemode,
+    TournamentMatchesResponse,
+    TournamentMatchesResponseMatchesItem,
+    TournamentMatchesResponseMatchesItemSidesItem,
+    TournamentParticipantCreateRequest,
+    TournamentParticipantsResponse,
+    TournamentParticipantsResponseParticipantsItem,
+    TournamentParticipantsResponseParticipantsItemPlayersItem,
+    TournamentPlacementsResponse,
+    TournamentPlacementsResponsePlacementsItem,
+    TournamentResponse,
+    TournamentResponseTournament,
+    TournamentResponseTournamentGamemode,
+    TournamentStandingsResponse,
+    TournamentStandingsResponseGroupsItem,
+    TournamentStandingsResponseGroupsItemStandingsItem,
+    TournamentsResponse,
     UploadMatchRequest,
     UploadMatchResponse,
 )
@@ -177,7 +222,7 @@ def AsyncHeir.league(ref: str) -> AsyncLeague
 
 Returns: `AsyncLeague`.
 
-A League's public reads, by vanity name (``heir.gg/nacl``) or Discord server ID.
+A League by vanity name (``heir.gg/nacl``) or Discord server ID.
 
 #### AsyncHeir authenticated
 
@@ -364,12 +409,13 @@ See [League operations](/sdk/python/league) for behavior, examples, errors, and 
 #### AsyncLeague leaderboard
 
 ```text
-async def AsyncLeague.leaderboard(*, metric: Metric | None = None, category: Category | None = None, gamemode: str | None = None, page: int | None = None, page_size: int | None = None, next_token: str | None = None, options: RequestOptions | None = None) -> AsyncPage[LeaderboardEntry, LeaderboardResponse]
+async def AsyncLeague.leaderboard(*, metric: Metric | None = None, stat: str | None = None, category: Category | None = None, gamemode: str | None = None, page: int | None = None, page_size: int | None = None, next_token: str | None = None, options: RequestOptions | None = None) -> AsyncPage[LeaderboardEntry, LeaderboardResponse]
 ```
 
 | Parameter | Type | Default | Passing style |
 | --- | --- | --- | --- |
 | `metric` | `Metric \| None` | `None` | keyword only |
+| `stat` | `str \| None` | `None` | keyword only |
 | `category` | `Category \| None` | `None` | keyword only |
 | `gamemode` | `str \| None` | `None` | keyword only |
 | `page` | `int \| None` | `None` | keyword only |
@@ -384,11 +430,12 @@ See [League operations](/sdk/python/league) for behavior, examples, errors, and 
 #### AsyncLeague standings
 
 ```text
-async def AsyncLeague.standings(*, page: int | None = None, page_size: int | None = None, next_token: str | None = None, options: RequestOptions | None = None) -> AsyncPage[Standing, StandingsResponse]
+async def AsyncLeague.standings(*, season: int | None = None, page: int | None = None, page_size: int | None = None, next_token: str | None = None, options: RequestOptions | None = None) -> AsyncPage[Standing, StandingsResponse]
 ```
 
 | Parameter | Type | Default | Passing style |
 | --- | --- | --- | --- |
+| `season` | `int \| None` | `None` | keyword only |
 | `page` | `int \| None` | `None` | keyword only |
 | `page_size` | `int \| None` | `None` | keyword only |
 | `next_token` | `str \| None` | `None` | keyword only |
@@ -396,17 +443,24 @@ async def AsyncLeague.standings(*, page: int | None = None, page_size: int | Non
 
 Returns: `AsyncPage[Standing, StandingsResponse]`.
 
+Standings for one Season. Past Seasons use numbered pages when no cursor is returned.
+
 See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
 
 #### AsyncLeague fixtures
 
 ```text
-async def AsyncLeague.fixtures(*, status: FixtureStatus | None = None, page: int | None = None, page_size: int | None = None, next_token: str | None = None, options: RequestOptions | None = None) -> AsyncPage[Fixture, FixturesResponse]
+async def AsyncLeague.fixtures(*, status: FixtureStatus | None = None, from_: str | None = None, to: str | None = None, week: str | None = None, roster_id: str | None = None, order: Literal["asc", "desc"] | None = None, page: int | None = None, page_size: int | None = None, next_token: str | None = None, options: RequestOptions | None = None) -> AsyncPage[Fixture, FixturesResponse]
 ```
 
 | Parameter | Type | Default | Passing style |
 | --- | --- | --- | --- |
 | `status` | `FixtureStatus \| None` | `None` | keyword only |
+| `from_` | `str \| None` | `None` | keyword only |
+| `to` | `str \| None` | `None` | keyword only |
+| `week` | `str \| None` | `None` | keyword only |
+| `roster_id` | `str \| None` | `None` | keyword only |
+| `order` | `Literal["asc", "desc"] \| None` | `None` | keyword only |
 | `page` | `int \| None` | `None` | keyword only |
 | `page_size` | `int \| None` | `None` | keyword only |
 | `next_token` | `str \| None` | `None` | keyword only |
@@ -513,6 +567,371 @@ Returns: `InventoryBatchResponse`.
 
 See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
 
+#### AsyncLeague create_fixture
+
+```text
+async def AsyncLeague.create_fixture(request: FixtureCreateRequest | Mapping[str, Any], *, idempotency_key: str | None = None, options: RequestOptions | None = None) -> FixtureChangeResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `request` | `FixtureCreateRequest \| Mapping[str, Any]` | `required` | positional or keyword |
+| `idempotency_key` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `FixtureChangeResponse`.
+
+Add a fixture to a published week.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague schedules
+
+```text
+async def AsyncLeague.schedules(*, from_: str | None = None, to: str | None = None, page: int | None = None, page_size: int | None = None, next_token: str | None = None, options: RequestOptions | None = None) -> AsyncPage[ScheduleWeek, SchedulesResponse]
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `from_` | `str \| None` | `None` | keyword only |
+| `to` | `str \| None` | `None` | keyword only |
+| `page` | `int \| None` | `None` | keyword only |
+| `page_size` | `int \| None` | `None` | keyword only |
+| `next_token` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `AsyncPage[ScheduleWeek, SchedulesResponse]`.
+
+Published weeks, newest first. Iterate to fetch subsequent weeks with the same date filters.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague results
+
+```text
+async def AsyncLeague.results(*, from_: str | None = None, to: str | None = None, roster_id: str | None = None, season: int | None = None, order: Literal["asc", "desc"] | None = None, page: int | None = None, page_size: int | None = None, options: RequestOptions | None = None) -> ResultsResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `from_` | `str \| None` | `None` | keyword only |
+| `to` | `str \| None` | `None` | keyword only |
+| `roster_id` | `str \| None` | `None` | keyword only |
+| `season` | `int \| None` | `None` | keyword only |
+| `order` | `Literal["asc", "desc"] \| None` | `None` | keyword only |
+| `page` | `int \| None` | `None` | keyword only |
+| `page_size` | `int \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `ResultsResponse`.
+
+Read a numbered page of official results.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague seasons
+
+```text
+async def AsyncLeague.seasons(*, options: RequestOptions | None = None) -> SeasonsResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `SeasonsResponse`.
+
+List Seasons starting with the current one.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague members
+
+```text
+async def AsyncLeague.members(*, free_agent: bool | None = None, page: int | None = None, page_size: int | None = None, options: RequestOptions | None = None) -> MembersResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `free_agent` | `bool \| None` | `None` | keyword only |
+| `page` | `int \| None` | `None` | keyword only |
+| `page_size` | `int \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `MembersResponse`.
+
+Read a numbered page of Members, optionally filtered by Free Agent status.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague live
+
+```text
+async def AsyncLeague.live(*, options: RequestOptions | None = None) -> LiveResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `LiveResponse`.
+
+Read current live match details.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague honours
+
+```text
+async def AsyncLeague.honours(*, options: RequestOptions | None = None) -> HonoursResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `HonoursResponse`.
+
+Read past champions.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague player_rating_history
+
+```text
+async def AsyncLeague.player_rating_history(credential: str, identifier: str, *, gamemode: str | None = None, options: RequestOptions | None = None) -> RatingHistoryResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `credential` | `str` | `required` | positional or keyword |
+| `identifier` | `str` | `required` | positional or keyword |
+| `gamemode` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `RatingHistoryResponse`.
+
+Read rating history for one game identity.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague tournaments
+
+```text
+async def AsyncLeague.tournaments(*, status: FixtureStatus | None = None, from_: str | None = None, to: str | None = None, page: int | None = None, page_size: int | None = None, options: RequestOptions | None = None) -> TournamentsResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `status` | `FixtureStatus \| None` | `None` | keyword only |
+| `from_` | `str \| None` | `None` | keyword only |
+| `to` | `str \| None` | `None` | keyword only |
+| `page` | `int \| None` | `None` | keyword only |
+| `page_size` | `int \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `TournamentsResponse`.
+
+Read a numbered page of public tournaments.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague tournament
+
+```text
+async def AsyncLeague.tournament(id: str, *, options: RequestOptions | None = None) -> TournamentResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `TournamentResponse`.
+
+Read tournament details and rules.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague tournament_participants
+
+```text
+async def AsyncLeague.tournament_participants(id: str, *, options: RequestOptions | None = None) -> TournamentParticipantsResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `TournamentParticipantsResponse`.
+
+List tournament entries and lineups.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague add_tournament_participant
+
+```text
+async def AsyncLeague.add_tournament_participant(id: str, request: TournamentParticipantCreateRequest | Mapping[str, Any], *, idempotency_key: str | None = None, options: RequestOptions | None = None) -> ChangeResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `request` | `TournamentParticipantCreateRequest \| Mapping[str, Any]` | `required` | positional or keyword |
+| `idempotency_key` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `ChangeResponse`.
+
+Submit a tournament entry. Poll change with the returned ID while queued.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague tournament_matches
+
+```text
+async def AsyncLeague.tournament_matches(id: str, *, options: RequestOptions | None = None) -> TournamentMatchesResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `TournamentMatchesResponse`.
+
+Read tournament matches.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague tournament_standings
+
+```text
+async def AsyncLeague.tournament_standings(id: str, *, options: RequestOptions | None = None) -> TournamentStandingsResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `TournamentStandingsResponse`.
+
+Read tournament group standings.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague tournament_placements
+
+```text
+async def AsyncLeague.tournament_placements(id: str, *, options: RequestOptions | None = None) -> TournamentPlacementsResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `TournamentPlacementsResponse`.
+
+Read final tournament placements.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague update_fixture
+
+```text
+async def AsyncLeague.update_fixture(id: str, request: FixtureUpdateRequest | Mapping[str, Any], *, idempotency_key: str | None = None, options: RequestOptions | None = None) -> FixtureChangeResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `request` | `FixtureUpdateRequest \| Mapping[str, Any]` | `required` | positional or keyword |
+| `idempotency_key` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `FixtureChangeResponse`.
+
+Move a fixture or change its stream link. Set streamUrl to null to clear it.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague cancel_fixture
+
+```text
+async def AsyncLeague.cancel_fixture(id: str, *, idempotency_key: str | None = None, options: RequestOptions | None = None) -> FixtureChangeResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `idempotency_key` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `FixtureChangeResponse`.
+
+Cancel a fixture and its scheduled Match.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague export_data
+
+```text
+async def AsyncLeague.export_data(dataset: str, *, tournament_id: str | None = None, gamemode: str | None = None, options: RequestOptions | None = None) -> list[dict[str, Any]]
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `dataset` | `str` | `required` | positional or keyword |
+| `tournament_id` | `str \| None` | `None` | keyword only |
+| `gamemode` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `list[dict[str, Any]]`.
+
+Read the JSON export as a list of rows. Requires a key with read scope.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague report_fixture_result
+
+```text
+async def AsyncLeague.report_fixture_result(id: str, request: FixtureResultRequest | Mapping[str, Any], *, idempotency_key: str | None = None, options: RequestOptions | None = None) -> ChangeResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `request` | `FixtureResultRequest \| Mapping[str, Any]` | `required` | positional or keyword |
+| `idempotency_key` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `ChangeResponse`.
+
+Report a result or forfeit. Poll change with the returned ID while queued.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### AsyncLeague change
+
+```text
+async def AsyncLeague.change(id: str, *, options: RequestOptions | None = None) -> ChangeResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `ChangeResponse`.
+
+Read a queued change with the same write key that submitted it.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
 #### AsyncLeague items
 
 ```text
@@ -534,7 +953,7 @@ Public bases: `Generic[ItemT, BodyT]`.
 One page of a list, from an async client. `await page.next()` fetches the following page, and `async for` walks this page's rows and every page after it.
 
 ```text
-AsyncPage(body: BodyT, items: list[ItemT], has_more: bool, next_token: str | None, fetch_next: Callable[[str], Awaitable[AsyncPage[ItemT, BodyT]]])
+AsyncPage(body: BodyT, items: list[ItemT], has_more: bool, next_token: str | None, fetch_next: Callable[[str], Awaitable[AsyncPage[ItemT, BodyT]]], fetch_next_numbered: Callable[[], Awaitable[AsyncPage[ItemT, BodyT]]] | None = None)
 ```
 
 | Parameter | Type | Default | Passing style |
@@ -544,6 +963,7 @@ AsyncPage(body: BodyT, items: list[ItemT], has_more: bool, next_token: str | Non
 | `has_more` | `bool` | `required` | positional or keyword |
 | `next_token` | `str \| None` | `required` | positional or keyword |
 | `fetch_next` | `Callable[[str], Awaitable[AsyncPage[ItemT, BodyT]]]` | `required` | positional or keyword |
+| `fetch_next_numbered` | `Callable[[], Awaitable[AsyncPage[ItemT, BodyT]]] \| None` | `None` | positional or keyword |
 
 | Public attribute | Type |
 | --- | --- |
@@ -761,7 +1181,7 @@ def Heir.league(ref: str) -> League
 
 Returns: `League`.
 
-A League's public reads, by vanity name (``heir.gg/nacl``) or Discord server ID.
+A League by vanity name (``heir.gg/nacl``) or Discord server ID.
 
 #### Heir authenticated
 
@@ -935,7 +1355,7 @@ HeirTimeoutError(url: str, timeout: float | None)
 
 ### League
 
-One League's public reads: players, ratings, Rosters, schedules, results and shop inventory.
+One League's reads, exports and changes.
 
 ```text
 League(client: Heir, ref: str)
@@ -1076,12 +1496,13 @@ See [League operations](/sdk/python/league) for behavior, examples, errors, and 
 #### League leaderboard
 
 ```text
-def League.leaderboard(*, metric: Metric | None = None, category: Category | None = None, gamemode: str | None = None, page: int | None = None, page_size: int | None = None, next_token: str | None = None, options: RequestOptions | None = None) -> Page[LeaderboardEntry, LeaderboardResponse]
+def League.leaderboard(*, metric: Metric | None = None, stat: str | None = None, category: Category | None = None, gamemode: str | None = None, page: int | None = None, page_size: int | None = None, next_token: str | None = None, options: RequestOptions | None = None) -> Page[LeaderboardEntry, LeaderboardResponse]
 ```
 
 | Parameter | Type | Default | Passing style |
 | --- | --- | --- | --- |
 | `metric` | `Metric \| None` | `None` | keyword only |
+| `stat` | `str \| None` | `None` | keyword only |
 | `category` | `Category \| None` | `None` | keyword only |
 | `gamemode` | `str \| None` | `None` | keyword only |
 | `page` | `int \| None` | `None` | keyword only |
@@ -1098,11 +1519,12 @@ See [League operations](/sdk/python/league) for behavior, examples, errors, and 
 #### League standings
 
 ```text
-def League.standings(*, page: int | None = None, page_size: int | None = None, next_token: str | None = None, options: RequestOptions | None = None) -> Page[Standing, StandingsResponse]
+def League.standings(*, season: int | None = None, page: int | None = None, page_size: int | None = None, next_token: str | None = None, options: RequestOptions | None = None) -> Page[Standing, StandingsResponse]
 ```
 
 | Parameter | Type | Default | Passing style |
 | --- | --- | --- | --- |
+| `season` | `int \| None` | `None` | keyword only |
 | `page` | `int \| None` | `None` | keyword only |
 | `page_size` | `int \| None` | `None` | keyword only |
 | `next_token` | `str \| None` | `None` | keyword only |
@@ -1110,19 +1532,24 @@ def League.standings(*, page: int | None = None, page_size: int | None = None, n
 
 Returns: `Page[Standing, StandingsResponse]`.
 
-Current-season Roster standings in competition order.
+Standings for one Season. Past Seasons use numbered pages when no cursor is returned.
 
 See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
 
 #### League fixtures
 
 ```text
-def League.fixtures(*, status: FixtureStatus | None = None, page: int | None = None, page_size: int | None = None, next_token: str | None = None, options: RequestOptions | None = None) -> Page[Fixture, FixturesResponse]
+def League.fixtures(*, status: FixtureStatus | None = None, from_: str | None = None, to: str | None = None, week: str | None = None, roster_id: str | None = None, order: Literal["asc", "desc"] | None = None, page: int | None = None, page_size: int | None = None, next_token: str | None = None, options: RequestOptions | None = None) -> Page[Fixture, FixturesResponse]
 ```
 
 | Parameter | Type | Default | Passing style |
 | --- | --- | --- | --- |
 | `status` | `FixtureStatus \| None` | `None` | keyword only |
+| `from_` | `str \| None` | `None` | keyword only |
+| `to` | `str \| None` | `None` | keyword only |
+| `week` | `str \| None` | `None` | keyword only |
+| `roster_id` | `str \| None` | `None` | keyword only |
+| `order` | `Literal["asc", "desc"] \| None` | `None` | keyword only |
 | `page` | `int \| None` | `None` | keyword only |
 | `page_size` | `int \| None` | `None` | keyword only |
 | `next_token` | `str \| None` | `None` | keyword only |
@@ -1243,6 +1670,371 @@ The same for up to 100 game accounts at once, such as everyone on a server. Not 
 
 See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
 
+#### League create_fixture
+
+```text
+def League.create_fixture(request: FixtureCreateRequest | Mapping[str, Any], *, idempotency_key: str | None = None, options: RequestOptions | None = None) -> FixtureChangeResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `request` | `FixtureCreateRequest \| Mapping[str, Any]` | `required` | positional or keyword |
+| `idempotency_key` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `FixtureChangeResponse`.
+
+Add a fixture to a published week.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League schedules
+
+```text
+def League.schedules(*, from_: str | None = None, to: str | None = None, page: int | None = None, page_size: int | None = None, next_token: str | None = None, options: RequestOptions | None = None) -> Page[ScheduleWeek, SchedulesResponse]
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `from_` | `str \| None` | `None` | keyword only |
+| `to` | `str \| None` | `None` | keyword only |
+| `page` | `int \| None` | `None` | keyword only |
+| `page_size` | `int \| None` | `None` | keyword only |
+| `next_token` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `Page[ScheduleWeek, SchedulesResponse]`.
+
+Published weeks, newest first. Iterate to fetch subsequent weeks with the same date filters.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League results
+
+```text
+def League.results(*, from_: str | None = None, to: str | None = None, roster_id: str | None = None, season: int | None = None, order: Literal["asc", "desc"] | None = None, page: int | None = None, page_size: int | None = None, options: RequestOptions | None = None) -> ResultsResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `from_` | `str \| None` | `None` | keyword only |
+| `to` | `str \| None` | `None` | keyword only |
+| `roster_id` | `str \| None` | `None` | keyword only |
+| `season` | `int \| None` | `None` | keyword only |
+| `order` | `Literal["asc", "desc"] \| None` | `None` | keyword only |
+| `page` | `int \| None` | `None` | keyword only |
+| `page_size` | `int \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `ResultsResponse`.
+
+Read a numbered page of official results.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League seasons
+
+```text
+def League.seasons(*, options: RequestOptions | None = None) -> SeasonsResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `SeasonsResponse`.
+
+List Seasons starting with the current one.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League members
+
+```text
+def League.members(*, free_agent: bool | None = None, page: int | None = None, page_size: int | None = None, options: RequestOptions | None = None) -> MembersResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `free_agent` | `bool \| None` | `None` | keyword only |
+| `page` | `int \| None` | `None` | keyword only |
+| `page_size` | `int \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `MembersResponse`.
+
+Read a numbered page of Members, optionally filtered by Free Agent status.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League live
+
+```text
+def League.live(*, options: RequestOptions | None = None) -> LiveResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `LiveResponse`.
+
+Read current live match details.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League honours
+
+```text
+def League.honours(*, options: RequestOptions | None = None) -> HonoursResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `HonoursResponse`.
+
+Read past champions.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League player_rating_history
+
+```text
+def League.player_rating_history(credential: str, identifier: str, *, gamemode: str | None = None, options: RequestOptions | None = None) -> RatingHistoryResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `credential` | `str` | `required` | positional or keyword |
+| `identifier` | `str` | `required` | positional or keyword |
+| `gamemode` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `RatingHistoryResponse`.
+
+Read rating history for one game identity.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League tournaments
+
+```text
+def League.tournaments(*, status: FixtureStatus | None = None, from_: str | None = None, to: str | None = None, page: int | None = None, page_size: int | None = None, options: RequestOptions | None = None) -> TournamentsResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `status` | `FixtureStatus \| None` | `None` | keyword only |
+| `from_` | `str \| None` | `None` | keyword only |
+| `to` | `str \| None` | `None` | keyword only |
+| `page` | `int \| None` | `None` | keyword only |
+| `page_size` | `int \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `TournamentsResponse`.
+
+Read a numbered page of public tournaments.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League tournament
+
+```text
+def League.tournament(id: str, *, options: RequestOptions | None = None) -> TournamentResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `TournamentResponse`.
+
+Read tournament details and rules.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League tournament_participants
+
+```text
+def League.tournament_participants(id: str, *, options: RequestOptions | None = None) -> TournamentParticipantsResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `TournamentParticipantsResponse`.
+
+List tournament entries and lineups.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League add_tournament_participant
+
+```text
+def League.add_tournament_participant(id: str, request: TournamentParticipantCreateRequest | Mapping[str, Any], *, idempotency_key: str | None = None, options: RequestOptions | None = None) -> ChangeResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `request` | `TournamentParticipantCreateRequest \| Mapping[str, Any]` | `required` | positional or keyword |
+| `idempotency_key` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `ChangeResponse`.
+
+Submit a tournament entry. Poll change with the returned ID while queued.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League tournament_matches
+
+```text
+def League.tournament_matches(id: str, *, options: RequestOptions | None = None) -> TournamentMatchesResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `TournamentMatchesResponse`.
+
+Read tournament matches.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League tournament_standings
+
+```text
+def League.tournament_standings(id: str, *, options: RequestOptions | None = None) -> TournamentStandingsResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `TournamentStandingsResponse`.
+
+Read tournament group standings.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League tournament_placements
+
+```text
+def League.tournament_placements(id: str, *, options: RequestOptions | None = None) -> TournamentPlacementsResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `TournamentPlacementsResponse`.
+
+Read final tournament placements.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League update_fixture
+
+```text
+def League.update_fixture(id: str, request: FixtureUpdateRequest | Mapping[str, Any], *, idempotency_key: str | None = None, options: RequestOptions | None = None) -> FixtureChangeResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `request` | `FixtureUpdateRequest \| Mapping[str, Any]` | `required` | positional or keyword |
+| `idempotency_key` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `FixtureChangeResponse`.
+
+Move a fixture or change its stream link. Set streamUrl to null to clear it.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League cancel_fixture
+
+```text
+def League.cancel_fixture(id: str, *, idempotency_key: str | None = None, options: RequestOptions | None = None) -> FixtureChangeResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `idempotency_key` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `FixtureChangeResponse`.
+
+Cancel a fixture and its scheduled Match.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League export_data
+
+```text
+def League.export_data(dataset: str, *, tournament_id: str | None = None, gamemode: str | None = None, options: RequestOptions | None = None) -> list[dict[str, Any]]
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `dataset` | `str` | `required` | positional or keyword |
+| `tournament_id` | `str \| None` | `None` | keyword only |
+| `gamemode` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `list[dict[str, Any]]`.
+
+Read the JSON export as a list of rows. Requires a key with read scope.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League report_fixture_result
+
+```text
+def League.report_fixture_result(id: str, request: FixtureResultRequest | Mapping[str, Any], *, idempotency_key: str | None = None, options: RequestOptions | None = None) -> ChangeResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `request` | `FixtureResultRequest \| Mapping[str, Any]` | `required` | positional or keyword |
+| `idempotency_key` | `str \| None` | `None` | keyword only |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `ChangeResponse`.
+
+Report a result or forfeit. Poll change with the returned ID while queued.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
+#### League change
+
+```text
+def League.change(id: str, *, options: RequestOptions | None = None) -> ChangeResponse
+```
+
+| Parameter | Type | Default | Passing style |
+| --- | --- | --- | --- |
+| `id` | `str` | `required` | positional or keyword |
+| `options` | `RequestOptions \| None` | `None` | keyword only |
+
+Returns: `ChangeResponse`.
+
+Read a queued change with the same write key that submitted it.
+
+See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
+
 #### League items
 
 ```text
@@ -1266,7 +2058,7 @@ Public bases: `Generic[ItemT, BodyT]`.
 One page of a list: its rows in `items` and the whole answer in `body`.
 
 ```text
-Page(body: BodyT, items: list[ItemT], has_more: bool, next_token: str | None, fetch_next: Callable[[str], Page[ItemT, BodyT]])
+Page(body: BodyT, items: list[ItemT], has_more: bool, next_token: str | None, fetch_next: Callable[[str], Page[ItemT, BodyT]], fetch_next_numbered: Callable[[], Page[ItemT, BodyT]] | None = None)
 ```
 
 | Parameter | Type | Default | Passing style |
@@ -1276,6 +2068,7 @@ Page(body: BodyT, items: list[ItemT], has_more: bool, next_token: str | None, fe
 | `has_more` | `bool` | `required` | positional or keyword |
 | `next_token` | `str \| None` | `required` | positional or keyword |
 | `fetch_next` | `Callable[[str], Page[ItemT, BodyT]]` | `required` | positional or keyword |
+| `fetch_next_numbered` | `Callable[[], Page[ItemT, BodyT]] \| None` | `None` | positional or keyword |
 
 | Public attribute | Type |
 | --- | --- |
@@ -1504,13 +2297,13 @@ Category = Literal["overall", "competitive", "casual"]
 ### FixtureStatus
 
 ```python
-FixtureStatus = Literal["scheduled", "played", "cancelled"]
+FixtureStatus = Literal["scheduled", "played", "cancelled", "all"]
 ```
 
 ### Metric
 
 ```python
-Metric = Literal["mmr", "heirRating", "wins", "losses"]
+Metric = Literal["mmr", "heirRating", "wins", "losses", "stat"]
 ```
 
 ### __version__
@@ -1584,6 +2377,20 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `approval` | `approval` | `Literal["automatic", "manual"]` | `required` | no |
 | `replayed` | `replayed` | `bool \| None` | `None` | yes |
 | `dry_run` | `dryRun` | `bool \| None` | `None` | yes |
+
+### ChangeResponse
+
+Import: `from heir import ChangeResponse` or `from heir.models import ChangeResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `status` | `status` | `Literal["completed", "failed", "queued"]` | `required` | no |
+| `result` | `result` | `Any` | `required` | no |
+| `error` | `error` | `str \| None` | `required` | yes |
+| `status_url` | `statusUrl` | `str \| None` | `required` | yes |
 
 ### EligibilityRequest
 
@@ -1668,6 +2475,38 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `score_a` | `scoreA` | `int \| None` | `required` | yes |
 | `score_b` | `scoreB` | `int \| None` | `required` | yes |
 | `stream_url` | `streamUrl` | `str \| None` | `required` | yes |
+| `week` | `week` | `str \| None` | `None` | yes |
+| `region` | `region` | `str \| None` | `None` | yes |
+| `day` | `day` | `str \| None` | `None` | yes |
+| `slot` | `slot` | `int \| None` | `None` | yes |
+| `winner_roster_id` | `winnerRosterId` | `str \| None` | `None` | yes |
+
+### FixtureChangeResponse
+
+Import: `from heir import FixtureChangeResponse` or `from heir.models import FixtureChangeResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `fixture_id` | `fixtureId` | `str \| None` | `required` | yes |
+| `result` | `result` | `Any \| None` | `None` | yes |
+| `moved` | `moved` | `Any` | `None` | no |
+| `stream` | `stream` | `Any` | `None` | no |
+
+### FixtureCreateRequest
+
+Import: `from heir import FixtureCreateRequest` or `from heir.models import FixtureCreateRequest`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `week` | `week` | `date` | `required` | no |
+| `roster_a_id` | `rosterAId` | `str` | `required` | no |
+| `roster_b_id` | `rosterBId` | `str` | `required` | no |
+| `day` | `day` | `str` | `required` | no |
+| `slot` | `slot` | `int` | `required` | no |
 
 ### FixtureResponse
 
@@ -1679,6 +2518,20 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | --- | --- | --- | --- | --- |
 | `fixture` | `fixture` | `Fixture` | `required` | no |
 
+### FixtureResultRequest
+
+Import: `from heir import FixtureResultRequest` or `from heir.models import FixtureResultRequest`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `winner_roster_id` | `winnerRosterId` | `str` | `required` | no |
+| `winner_score` | `winnerScore` | `int` | `required` | no |
+| `loser_score` | `loserScore` | `int` | `required` | no |
+| `forfeited_roster_id` | `forfeitedRosterId` | `str \| None` | `None` | yes |
+| `gamemode` | `gamemode` | `str \| None` | `None` | yes |
+
 ### FixtureRoster
 
 Import: `from heir import FixtureRoster` or `from heir.models import FixtureRoster`.
@@ -1689,6 +2542,18 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | --- | --- | --- | --- | --- |
 | `id` | `id` | `str` | `required` | no |
 | `name` | `name` | `str` | `required` | no |
+
+### FixtureUpdateRequest
+
+Import: `from heir import FixtureUpdateRequest` or `from heir.models import FixtureUpdateRequest`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `day` | `day` | `str \| None` | `None` | yes |
+| `slot` | `slot` | `int \| None` | `None` | yes |
+| `stream_url` | `streamUrl` | `str \| None` | `None` | yes |
 
 ### FixturesResponse
 
@@ -1946,6 +2811,54 @@ Unknown fields: `allow`. Field names and JSON aliases are accepted during constr
 
 Additional fields are retained as `Dict[str, int]`; their names stay unchanged in JSON.
 
+### HonoursResponse
+
+Import: `from heir import HonoursResponse` or `from heir.models import HonoursResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `seasons` | `seasons` | `list[HonoursResponseSeasonsItem]` | `required` | no |
+| `tournaments` | `tournaments` | `list[HonoursResponseTournamentsItem]` | `required` | no |
+
+### HonoursResponseSeasonsItem
+
+Import: `from heir import HonoursResponseSeasonsItem` or `from heir.models import HonoursResponseSeasonsItem`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `season` | `season` | `int` | `required` | no |
+| `ended_at` | `endedAt` | `str \| None` | `required` | yes |
+| `champions` | `champions` | `list[HonoursResponseSeasonsItemChampionsItem]` | `required` | no |
+
+### HonoursResponseSeasonsItemChampionsItem
+
+Import: `from heir import HonoursResponseSeasonsItemChampionsItem` or `from heir.models import HonoursResponseSeasonsItemChampionsItem`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `roster_id` | `rosterId` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+| `region` | `region` | `str \| None` | `required` | yes |
+
+### HonoursResponseTournamentsItem
+
+Import: `from heir import HonoursResponseTournamentsItem` or `from heir.models import HonoursResponseTournamentsItem`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+| `completed_at` | `completedAt` | `str \| None` | `required` | yes |
+| `winner` | `winner` | `str \| None` | `required` | yes |
+
 ### InventoryBatchRequest
 
 Import: `from heir import InventoryBatchRequest` or `from heir.models import InventoryBatchRequest`.
@@ -2090,6 +3003,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `ranks` | `ranks` | `list[Rank] \| None` | `required` | yes |
 | `leaderboard_metrics` | `leaderboardMetrics` | `list[str]` | `required` | no |
 | `batch_max` | `batchMax` | `int` | `required` | no |
+| `leaderboard_stats` | `leaderboardStats` | `list[str] \| None` | `None` | yes |
 | `team_mmr_source` | `teamMmrSource` | `Literal["players", "roster"] \| None` | `None` | yes |
 | `team_mmr_by_gamemode` | `teamMmrByGamemode` | `bool \| None` | `None` | yes |
 | `standings_order` | `standingsOrder` | `Literal["record", "mmr", "wins"] \| None` | `None` | yes |
@@ -2144,6 +3058,46 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | --- | --- | --- | --- | --- |
 | `items` | `items` | `list[LeagueItem]` | `required` | no |
 | `credentials` | `credentials` | `list[LeagueCredential]` | `required` | no |
+
+### LiveResponse
+
+Import: `from heir import LiveResponse` or `from heir.models import LiveResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `session` | `session` | `LiveResponseSession \| None` | `required` | yes |
+| `fixture` | `fixture` | `LiveResponseFixture \| None` | `required` | yes |
+
+### LiveResponseFixture
+
+Import: `from heir import LiveResponseFixture` or `from heir.models import LiveResponseFixture`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `code` | `code` | `str \| None` | `required` | yes |
+| `roster_a` | `rosterA` | `str` | `required` | no |
+| `roster_b` | `rosterB` | `str` | `required` | no |
+| `scheduled_at` | `scheduledAt` | `str \| None` | `required` | yes |
+| `stream_url` | `streamUrl` | `str \| None` | `required` | yes |
+
+### LiveResponseSession
+
+Import: `from heir import LiveResponseSession` or `from heir.models import LiveResponseSession`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `server` | `server` | `str \| None` | `required` | yes |
+| `started_at` | `startedAt` | `str` | `required` | no |
+| `tournament_id` | `tournamentId` | `str \| None` | `required` | yes |
+| `sides` | `sides` | `list[str]` | `required` | no |
 
 ### Match
 
@@ -2263,6 +3217,53 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | --- | --- | --- | --- | --- |
 | `a` | `a` | `MatchTemplateRoster` | `required` | no |
 | `b` | `b` | `MatchTemplateRoster` | `required` | no |
+
+### Member
+
+Import: `from heir import Member` or `from heir.models import Member`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `display_name` | `displayName` | `str` | `required` | no |
+| `profile_url` | `profileUrl` | `str \| None` | `required` | yes |
+| `discord_user_id` | `discordUserId` | `str \| None` | `None` | yes |
+| `roster` | `roster` | `MemberRoster \| None` | `required` | yes |
+| `free_agent` | `freeAgent` | `bool` | `required` | no |
+| `looking_for_team` | `lookingForTeam` | `bool` | `required` | no |
+| `region` | `region` | `str \| None` | `required` | yes |
+| `mmr` | `mmr` | `int \| None` | `required` | yes |
+| `heir_rating` | `heirRating` | `float \| None` | `required` | yes |
+| `wins` | `wins` | `int` | `required` | no |
+| `losses` | `losses` | `int` | `required` | no |
+| `identity_linked` | `identityLinked` | `bool` | `required` | no |
+| `joined_at` | `joinedAt` | `str \| None` | `required` | yes |
+
+### MemberRoster
+
+Import: `from heir import MemberRoster` or `from heir.models import MemberRoster`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+
+### MembersResponse
+
+Import: `from heir import MembersResponse` or `from heir.models import MembersResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `members` | `members` | `list[Member]` | `required` | no |
+| `total` | `total` | `int` | `required` | no |
+| `page` | `page` | `int` | `required` | no |
+| `page_size` | `pageSize` | `int` | `required` | no |
+| `has_more` | `hasMore` | `bool` | `required` | no |
 
 ### Player
 
@@ -2436,6 +3437,97 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `icon_key` | `iconKey` | `Literal[ "wood", "bronze", "silver", "gold", "platinum", "diamond", "heir", "jester" ]` | `required` | no |
 | `icon_url` | `iconUrl` | `str \| None` | `required` | yes |
 
+### RatingHistoryResponse
+
+Import: `from heir import RatingHistoryResponse` or `from heir.models import RatingHistoryResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `status` | `status` | `str` | `required` | no |
+| `gamemode` | `gamemode` | `str \| None` | `required` | yes |
+| `since` | `since` | `str \| None` | `required` | yes |
+| `points` | `points` | `list[RatingHistoryResponsePointsItem]` | `required` | no |
+
+### RatingHistoryResponsePointsItem
+
+Import: `from heir import RatingHistoryResponsePointsItem` or `from heir.models import RatingHistoryResponsePointsItem`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `on` | `on` | `str` | `required` | no |
+| `score` | `score` | `float` | `required` | no |
+| `maps` | `maps` | `int \| None` | `required` | yes |
+
+### Result
+
+Import: `from heir import Result` or `from heir.models import Result`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `played_at` | `playedAt` | `str` | `required` | no |
+| `season` | `season` | `int \| None` | `required` | yes |
+| `winner` | `winner` | `ResultWinner` | `required` | no |
+| `loser` | `loser` | `ResultLoser` | `required` | no |
+| `winner_score` | `winnerScore` | `int` | `required` | no |
+| `loser_score` | `loserScore` | `int` | `required` | no |
+| `forfeit` | `forfeit` | `bool` | `required` | no |
+| `source` | `source` | `Literal["fixture", "tournament", "reported"]` | `required` | no |
+| `fixture_id` | `fixtureId` | `str \| None` | `required` | yes |
+| `tournament` | `tournament` | `ResultTournament \| None` | `required` | yes |
+
+### ResultLoser
+
+Import: `from heir import ResultLoser` or `from heir.models import ResultLoser`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+
+### ResultTournament
+
+Import: `from heir import ResultTournament` or `from heir.models import ResultTournament`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+
+### ResultWinner
+
+Import: `from heir import ResultWinner` or `from heir.models import ResultWinner`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+
+### ResultsResponse
+
+Import: `from heir import ResultsResponse` or `from heir.models import ResultsResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `results` | `results` | `list[Result]` | `required` | no |
+| `page` | `page` | `int` | `required` | no |
+| `page_size` | `pageSize` | `int` | `required` | no |
+| `has_more` | `hasMore` | `bool` | `required` | no |
+
 ### Roster
 
 Import: `from heir import Roster` or `from heir.models import Roster`.
@@ -2488,6 +3580,10 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `display_name` | `displayName` | `str` | `required` | no |
 | `profile_url` | `profileUrl` | `str \| None` | `required` | yes |
 | `is_captain` | `isCaptain` | `bool` | `required` | no |
+| `seat` | `seat` | `Literal["rostered", "reserve", "blocked"] \| None` | `None` | yes |
+| `priority` | `priority` | `int \| None` | `None` | yes |
+| `identifier` | `identifier` | `str \| None` | `None` | yes |
+| `discord_user_id` | `discordUserId` | `str \| None` | `None` | yes |
 
 ### RosterResponse
 
@@ -2499,6 +3595,23 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | --- | --- | --- | --- | --- |
 | `roster` | `roster` | `Roster` | `required` | no |
 | `members` | `members` | `list[RosterMember]` | `required` | no |
+| `reserves` | `reserves` | `list[RosterResponseReservesItem] \| None` | `None` | yes |
+
+### RosterResponseReservesItem
+
+Import: `from heir import RosterResponseReservesItem` or `from heir.models import RosterResponseReservesItem`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `display_name` | `displayName` | `str` | `required` | no |
+| `profile_url` | `profileUrl` | `str \| None` | `required` | yes |
+| `is_captain` | `isCaptain` | `bool` | `required` | no |
+| `seat` | `seat` | `Literal["rostered", "reserve", "blocked"] \| None` | `None` | yes |
+| `priority` | `priority` | `int \| None` | `None` | yes |
+| `identifier` | `identifier` | `str \| None` | `None` | yes |
+| `discord_user_id` | `discordUserId` | `str \| None` | `None` | yes |
 
 ### RostersResponse
 
@@ -2526,6 +3639,59 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `winner_side` | `winnerSide` | `int \| None` | `None` | yes |
 | `players` | `players` | `list[dict[str, Any]]` | `required` | no |
 | `kills` | `kills` | `list[dict[str, Any]] \| None` | `None` | yes |
+
+### ScheduleWeek
+
+Import: `from heir import ScheduleWeek` or `from heir.models import ScheduleWeek`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `week` | `week` | `str` | `required` | no |
+| `regions` | `regions` | `list[str]` | `required` | no |
+| `fixtures` | `fixtures` | `int` | `required` | no |
+| `played` | `played` | `int` | `required` | no |
+| `cancelled` | `cancelled` | `int` | `required` | no |
+| `first_at` | `firstAt` | `str \| None` | `required` | yes |
+| `last_at` | `lastAt` | `str \| None` | `required` | yes |
+
+### SchedulesResponse
+
+Import: `from heir import SchedulesResponse` or `from heir.models import SchedulesResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `weeks` | `weeks` | `list[ScheduleWeek]` | `required` | no |
+| `page` | `page` | `int` | `required` | no |
+| `page_size` | `pageSize` | `int` | `required` | no |
+| `has_more` | `hasMore` | `bool` | `required` | no |
+| `next_token` | `nextToken` | `str \| None` | `required` | yes |
+
+### SeasonsResponse
+
+Import: `from heir import SeasonsResponse` or `from heir.models import SeasonsResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `seasons` | `seasons` | `list[SeasonsResponseSeasonsItem]` | `required` | no |
+
+### SeasonsResponseSeasonsItem
+
+Import: `from heir import SeasonsResponseSeasonsItem` or `from heir.models import SeasonsResponseSeasonsItem`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `number` | `number` | `int` | `required` | no |
+| `started_at` | `startedAt` | `str \| None` | `required` | yes |
+| `ended_at` | `endedAt` | `str \| None` | `required` | yes |
+| `current` | `current` | `bool` | `required` | no |
 
 ### Standing
 
@@ -2605,6 +3771,261 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `live_sessions` | `liveSessions` | `int` | `required` | no |
 | `requests_per_minute` | `requestsPerMinute` | `int` | `required` | no |
 | `schemas` | `schemas` | `list[StatSchema]` | `required` | no |
+
+### Tournament
+
+Import: `from heir import Tournament` or `from heir.models import Tournament`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+| `url` | `url` | `str` | `required` | no |
+| `logo_url` | `logoUrl` | `str \| None` | `required` | yes |
+| `status` | `status` | `Literal["draft", "group", "bracket", "complete", "cancelled"]` | `required` | no |
+| `participant_type` | `participantType` | `Literal["teams", "players"]` | `required` | no |
+| `gamemode` | `gamemode` | `TournamentGamemode \| None` | `required` | yes |
+| `side_size` | `sideSize` | `int \| None` | `required` | yes |
+| `ranked` | `ranked` | `bool` | `required` | no |
+| `participants` | `participants` | `int` | `required` | no |
+| `registration_open` | `registrationOpen` | `bool` | `required` | no |
+| `registration_opens_at` | `registrationOpensAt` | `str \| None` | `required` | yes |
+| `registration_closes_at` | `registrationClosesAt` | `str \| None` | `required` | yes |
+| `starts_at` | `startsAt` | `str \| None` | `required` | yes |
+| `started_at` | `startedAt` | `str \| None` | `required` | yes |
+| `completed_at` | `completedAt` | `str \| None` | `required` | yes |
+| `champion` | `champion` | `str \| None` | `required` | yes |
+| `prize_pool` | `prizePool` | `Any` | `required` | no |
+
+### TournamentGamemode
+
+Import: `from heir import TournamentGamemode` or `from heir.models import TournamentGamemode`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `key` | `key` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+
+### TournamentMatchesResponse
+
+Import: `from heir import TournamentMatchesResponse` or `from heir.models import TournamentMatchesResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `matches` | `matches` | `list[TournamentMatchesResponseMatchesItem]` | `required` | no |
+
+### TournamentMatchesResponseMatchesItem
+
+Import: `from heir import TournamentMatchesResponseMatchesItem` or `from heir.models import TournamentMatchesResponseMatchesItem`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `stage` | `stage` | `str \| None` | `required` | yes |
+| `group` | `group` | `str \| None` | `required` | yes |
+| `round` | `round` | `int \| None` | `required` | yes |
+| `status` | `status` | `str` | `required` | no |
+| `scheduled_at` | `scheduledAt` | `str \| None` | `required` | yes |
+| `stream_url` | `streamUrl` | `str \| None` | `required` | yes |
+| `sides` | `sides` | `list[TournamentMatchesResponseMatchesItemSidesItem]` | `required` | no |
+| `winner_participant_id` | `winnerParticipantId` | `str \| None` | `required` | yes |
+
+### TournamentMatchesResponseMatchesItemSidesItem
+
+Import: `from heir import TournamentMatchesResponseMatchesItemSidesItem` or `from heir.models import TournamentMatchesResponseMatchesItemSidesItem`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `participant_id` | `participantId` | `str \| None` | `required` | yes |
+| `name` | `name` | `str \| None` | `required` | yes |
+| `score` | `score` | `float \| None` | `required` | yes |
+
+### TournamentParticipantCreateRequest
+
+Import: `from heir import TournamentParticipantCreateRequest` or `from heir.models import TournamentParticipantCreateRequest`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `roster_id` | `rosterId` | `str` | `required` | no |
+
+### TournamentParticipantsResponse
+
+Import: `from heir import TournamentParticipantsResponse` or `from heir.models import TournamentParticipantsResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `participants` | `participants` | `list[TournamentParticipantsResponseParticipantsItem]` | `required` | no |
+
+### TournamentParticipantsResponseParticipantsItem
+
+Import: `from heir import TournamentParticipantsResponseParticipantsItem` or `from heir.models import TournamentParticipantsResponseParticipantsItem`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `kind` | `kind` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+| `seed` | `seed` | `int \| None` | `required` | yes |
+| `roster_id` | `rosterId` | `str \| None` | `required` | yes |
+| `tag` | `tag` | `str \| None` | `required` | yes |
+| `logo_url` | `logoUrl` | `str \| None` | `required` | yes |
+| `checked_in` | `checkedIn` | `bool` | `required` | no |
+| `status` | `status` | `Literal["entered", "waitlisted", "dropped"]` | `required` | no |
+| `players` | `players` | `list[TournamentParticipantsResponseParticipantsItemPlayersItem]` | `required` | no |
+
+### TournamentParticipantsResponseParticipantsItemPlayersItem
+
+Import: `from heir import TournamentParticipantsResponseParticipantsItemPlayersItem` or `from heir.models import TournamentParticipantsResponseParticipantsItemPlayersItem`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `display_name` | `displayName` | `str` | `required` | no |
+
+### TournamentPlacementsResponse
+
+Import: `from heir import TournamentPlacementsResponse` or `from heir.models import TournamentPlacementsResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `placements` | `placements` | `list[TournamentPlacementsResponsePlacementsItem]` | `required` | no |
+
+### TournamentPlacementsResponsePlacementsItem
+
+Import: `from heir import TournamentPlacementsResponsePlacementsItem` or `from heir.models import TournamentPlacementsResponsePlacementsItem`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `participant_id` | `participantId` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+| `placement` | `placement` | `int` | `required` | no |
+
+### TournamentResponse
+
+Import: `from heir import TournamentResponse` or `from heir.models import TournamentResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `tournament` | `tournament` | `TournamentResponseTournament` | `required` | no |
+
+### TournamentResponseTournament
+
+Import: `from heir import TournamentResponseTournament` or `from heir.models import TournamentResponseTournament`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+| `url` | `url` | `str` | `required` | no |
+| `logo_url` | `logoUrl` | `str \| None` | `required` | yes |
+| `status` | `status` | `Literal["draft", "group", "bracket", "complete", "cancelled"]` | `required` | no |
+| `participant_type` | `participantType` | `Literal["teams", "players"]` | `required` | no |
+| `gamemode` | `gamemode` | `TournamentResponseTournamentGamemode \| None` | `required` | yes |
+| `side_size` | `sideSize` | `int \| None` | `required` | yes |
+| `ranked` | `ranked` | `bool` | `required` | no |
+| `participants` | `participants` | `int` | `required` | no |
+| `registration_open` | `registrationOpen` | `bool` | `required` | no |
+| `registration_opens_at` | `registrationOpensAt` | `str \| None` | `required` | yes |
+| `registration_closes_at` | `registrationClosesAt` | `str \| None` | `required` | yes |
+| `starts_at` | `startsAt` | `str \| None` | `required` | yes |
+| `started_at` | `startedAt` | `str \| None` | `required` | yes |
+| `completed_at` | `completedAt` | `str \| None` | `required` | yes |
+| `champion` | `champion` | `str \| None` | `required` | yes |
+| `prize_pool` | `prizePool` | `Any` | `required` | no |
+| `description` | `description` | `str \| None` | `required` | yes |
+| `rules_md` | `rulesMd` | `str \| None` | `required` | yes |
+| `key_rules` | `keyRules` | `list[str]` | `required` | no |
+| `best_of` | `bestOf` | `int \| None` | `required` | yes |
+| `format` | `format` | `str` | `required` | no |
+
+### TournamentResponseTournamentGamemode
+
+Import: `from heir import TournamentResponseTournamentGamemode` or `from heir.models import TournamentResponseTournamentGamemode`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `key` | `key` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+
+### TournamentStandingsResponse
+
+Import: `from heir import TournamentStandingsResponse` or `from heir.models import TournamentStandingsResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `groups` | `groups` | `list[TournamentStandingsResponseGroupsItem]` | `required` | no |
+
+### TournamentStandingsResponseGroupsItem
+
+Import: `from heir import TournamentStandingsResponseGroupsItem` or `from heir.models import TournamentStandingsResponseGroupsItem`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `name` | `name` | `str` | `required` | no |
+| `standings` | `standings` | `list[TournamentStandingsResponseGroupsItemStandingsItem]` | `required` | no |
+
+### TournamentStandingsResponseGroupsItemStandingsItem
+
+Import: `from heir import TournamentStandingsResponseGroupsItemStandingsItem` or `from heir.models import TournamentStandingsResponseGroupsItemStandingsItem`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `participant_id` | `participantId` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+| `position` | `position` | `int` | `required` | no |
+| `played` | `played` | `int` | `required` | no |
+| `wins` | `wins` | `int` | `required` | no |
+| `losses` | `losses` | `int` | `required` | no |
+| `draws` | `draws` | `int` | `required` | no |
+| `points` | `points` | `float` | `required` | no |
+| `score_for` | `scoreFor` | `float` | `required` | no |
+| `score_against` | `scoreAgainst` | `float` | `required` | no |
+
+### TournamentsResponse
+
+Import: `from heir import TournamentsResponse` or `from heir.models import TournamentsResponse`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `tournaments` | `tournaments` | `list[Tournament]` | `required` | no |
+| `page` | `page` | `int` | `required` | no |
+| `page_size` | `pageSize` | `int` | `required` | no |
+| `has_more` | `hasMore` | `bool` | `required` | no |
 
 ### UploadMatchRequest
 

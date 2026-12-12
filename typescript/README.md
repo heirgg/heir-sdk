@@ -1,6 +1,6 @@
 # @heirgg/sdk
 
-The official TypeScript client for the [Heir public API](https://api.heir.gg/public/v1/openapi.json): League players, ratings, Rosters, schedules, results and shop inventory, fixture eligibility checks, and stat submission. Node 20 or later, or a modern runtime with `fetch`, `AbortController`, and `crypto.randomUUID`. ESM and CommonJS, fully typed from the API's own OpenAPI document. Declarations are tested with TypeScript 5.9 and 7 using Node16 and NodeNext module resolution.
+The official TypeScript client for the [Heir public API](https://api.heir.gg/public/v1/openapi.json) covers League data, tournaments, fixture changes, exports, eligibility and stat submission. Node 20 or later, or a modern runtime with `fetch`, `AbortController`, and `crypto.randomUUID`. ESM and CommonJS, fully typed from the API's own OpenAPI document. Declarations are tested with TypeScript 5.9 and 7 using Node16 and NodeNext module resolution.
 
 ## Install
 
@@ -10,7 +10,7 @@ npm install @heirgg/sdk
 
 ## Read a League
 
-Reads need no key. Without one, each address may make 120 requests a minute across every League.
+Public display reads need no key. Without one, each address may make 120 requests a minute across every League.
 
 ```ts
 import {Heir} from "@heirgg/sdk";
@@ -30,7 +30,7 @@ Answers the API marks cacheable are kept for its `max-age`, reduced by `Age` and
 
 ## Use a developer key
 
-A League Organizer creates a developer key under the League's Settings, Developer. With it, reads of that League draw on the plan's allowance instead of the per-address limit, eligibility checks work, and stat submission is available. Call from your server. Never put a key in a game client or a browser.
+A League Organizer creates a developer key under the League's Settings, Developer. A key uses the League plan's read allowance. Grant `stats` and the relevant gamemode for eligibility checks and stat submission, `read` for exports and Member Discord IDs, or `write` for changes and their status. Changes act on behalf of the Organizer who made the key. Call from your server. Never put a key in a game client or a browser.
 
 ```ts
 const heir = new Heir({apiKey: process.env.HEIR_API_KEY});
@@ -42,7 +42,7 @@ const verdicts = await heir.league("nacl").checkEligibility({
 
 ## Lists
 
-A list call returns a `Page`: its rows in `items`, the whole answer in `body`, and `next()` for the page after. Iterating a page with `for await` walks it and every page after it, with the same filters.
+`playerMatches`, `rosters`, `leaderboard`, `standings`, `fixtures` and `schedules` return a `Page` with its rows in `items`, the whole answer in `body`, and `next()` for the following page. Iterating a page with `for await` walks it and every page after it, with the same filters.
 
 ```ts
 const first = await nacl.rosters({category: "competitive", pageSize: 50});
@@ -55,6 +55,22 @@ console.log(board.body.snapshotAt, board.items[0]);
 ```
 
 Pagination captures the original filters and options. A live cursor expires after 30 minutes; leaderboard/standings snapshots last five minutes. On HTTP 410, restart from the first page and deduplicate by your application's stable item ID if work has already been processed. An `AbortSignal` supplied to the first call also governs subsequent pages.
+
+`results`, `members` and `tournaments` return numbered responses. Read their same-named array, starting at `page: 0`, and request the next page while `hasMore` is true. For example, `members({freeAgent: false})` lists seated Players. Use `seasons()`, `live()`, `honours()` and `playerRatingHistory(credential, identifier, {gamemode})` for League context. The tournament ID selects `tournament(id)`, `tournamentParticipants(id)`, `tournamentMatches(id)`, `tournamentStandings(id)` and `tournamentPlacements(id)`.
+
+Use `standings({season})` for an earlier Season. Its `Page.next()` follows numbered pages when `hasMore` is true and `nextToken` is null. Filter fixtures by `status` (including `"all"`), `from`, `to`, `week`, `rosterId` and `order`. For a stat leaderboard, set `metric: "stat"` with a `stat` from the League configuration's `leaderboardStats`.
+
+## Exports and changes
+
+These methods describe the source snapshot. Verify the installed package and target API version before use.
+
+On a plan with exports, `exportData("teams")` returns an array of JSON row objects. Pass `{tournamentId}` for a tournament export or `{gamemode}` for player stats. The SDK requests JSON and never caches exports.
+
+Fixture changes take effect immediately. `createFixture({week, rosterAId, rosterBId, day, slot})` adds a match to a published week. `updateFixture(id, {day, slot})` moves it, and `updateFixture(id, {streamUrl: null})` clears the stream. `cancelFixture(id)` cancels it. These calls return `FixtureChangeResponse`.
+
+`reportFixtureResult(id, {winnerRosterId, winnerScore, loserScore})` records a result, optionally with `forfeitedRosterId` or `gamemode`. `addTournamentParticipant(id, {rosterId})` enters a Roster. When a `ChangeResponse` has `status: "queued"`, wait and poll `change(response.id)` with the same write key. Set an overall deadline and stop on completion or error. A failed change returned as HTTP 400 throws `HeirApiError` with `code: "failed"`, the refusal message and the original `body`.
+
+The five mutations take `LeagueWriteOptions` last. No dry run is supported. Each call generates a UUID once and reuses it for automatic retries. For retries across calls, persist one `idempotencyKey` per change before sending it (8–200 letters, digits, dots, dashes, colons or underscores). Reuse that key only with the identical request, including after an ambiguous timeout. Changes and status reads bypass cache. A successful mutation clears the client's cached reads.
 
 ## Submit stats
 
@@ -96,7 +112,7 @@ The catalog's `template` can be assigned directly to `HeirMatchFile`. Copy it, f
 
 ## Errors
 
-SDK errors extend `HeirError`. Caller-initiated cancellation rethrows the signal's reason unchanged. `HeirInputError` reports invalid configuration, headers, path parameters, or JSON encoding; `HeirProtocolError` reports successful responses that are invalid JSON or not JSON objects. Generated types describe the full schema at compile time; the SDK does not perform full runtime response-schema validation. The API validates request fields and returns `HeirApiError` for rejected data.
+SDK errors extend `HeirError`. Caller-initiated cancellation rethrows the signal's reason unchanged. `HeirInputError` reports invalid configuration, headers, path parameters or JSON encoding. `HeirProtocolError` reports invalid JSON or an unexpected response shape (an object for ordinary calls, an array of row objects for exports). Generated types describe the full schema at compile time. The API validates request fields and returns `HeirApiError` for rejected data.
 
 ```ts
 import {HeirApiError, HeirConnectionError, HeirTimeoutError} from "@heirgg/sdk";

@@ -2,7 +2,8 @@ import {readFileSync} from "node:fs";
 import {describe, expect, it} from "vitest";
 import {Heir, Page, type LeaderboardRatingCohort, type LeagueRecognition, type PublicOperations, type RosterGamemodeTeamMmr, type StandingsOrder, type StatOperations, type TeamMmrSource} from "../src/index.js";
 
-type Operation = keyof PublicOperations | keyof StatOperations;
+// Webhook deliveries are inbound notifications, not endpoints callers invoke.
+type Operation = Exclude<keyof PublicOperations, `webhook_${string}`> | keyof StatOperations;
 interface ContractCase {operationId: Operation; method: string; path: string; requestBody?: unknown; responseBody: unknown}
 const cases = (JSON.parse(readFileSync(new URL("../../tests/contracts.json", import.meta.url), "utf8")) as {cases: ContractCase[]}).cases;
 const id = "9f6d2a70-0000-4000-8000-000000000000";
@@ -21,6 +22,26 @@ const calls = (client: Heir, body: never): Record<Operation, () => Promise<unkno
     getLeagueLeaderboard: () => league.leaderboard(),
     getLeagueStandings: () => league.standings(),
     listLeagueFixtures: () => league.fixtures(),
+    listLeagueSchedules: () => league.schedules(),
+    listLeagueResults: () => league.results(),
+    listLeagueSeasons: () => league.seasons(),
+    listLeagueMembers: () => league.members(),
+    getLeagueLive: () => league.live(),
+    getLeagueHonours: () => league.honours(),
+    getLeaguePlayerRatingHistory: () => league.playerRatingHistory("mordhau", identity),
+    listLeagueTournaments: () => league.tournaments(),
+    getLeagueTournament: () => league.tournament(id),
+    listLeagueTournamentParticipants: () => league.tournamentParticipants(id),
+    listLeagueTournamentMatches: () => league.tournamentMatches(id),
+    getLeagueTournamentStandings: () => league.tournamentStandings(id),
+    getLeagueTournamentPlacements: () => league.tournamentPlacements(id),
+    createLeagueFixture: () => league.createFixture(body),
+    updateLeagueFixture: () => league.updateFixture(id, body),
+    cancelLeagueFixture: () => league.cancelFixture(id),
+    exportLeagueData: () => league.exportData("teams"),
+    reportLeagueFixtureResult: () => league.reportFixtureResult(id, body),
+    addLeagueTournamentParticipant: () => league.addTournamentParticipant(id, body),
+    getLeagueChange: () => league.change("api-" + "a".repeat(40)),
     getLeagueFixture: () => league.fixture(id),
     getLeagueMatch: () => league.match(id),
     getLeagueConfig: () => league.config(),
@@ -40,7 +61,7 @@ const calls = (client: Heir, body: never): Record<Operation, () => Promise<unkno
 };
 
 describe("shared endpoint contracts", () => {
-  it("includes every generated operation exactly once", () => {
+  it("includes every callable operation exactly once", () => {
     expect(cases.map(test => test.operationId).sort()).toEqual(Object.keys(calls(new Heir(), undefined as never)).sort());
   });
 
@@ -51,11 +72,12 @@ describe("shared endpoint contracts", () => {
       const headers = new Headers(init?.headers);
       expect(headers.get("authorization")).toBe("Bearer test-key");
       expect(headers.get("accept")).toBe("application/json");
-      if (test.method === "POST") {
+      if (test.method === "POST" || test.method === "PATCH") {
         expect(headers.get("content-type")).toBe("application/json");
         expect(JSON.parse(String(init?.body))).toEqual(test.requestBody);
       } else expect(init?.body).toBeUndefined();
-      if (["beginMatch", "appendUnits", "heartbeatMatch", "finalizeMatch", "uploadMatch"].includes(test.operationId)) {
+      if (["beginMatch", "appendUnits", "heartbeatMatch", "finalizeMatch", "uploadMatch", "createLeagueFixture", "updateLeagueFixture",
+        "cancelLeagueFixture", "reportLeagueFixtureResult", "addLeagueTournamentParticipant"].includes(test.operationId)) {
         expect(headers.get("idempotency-key")).toMatch(/^[0-9a-f-]{36}$/);
       }
       return new Response(JSON.stringify(test.responseBody), {headers: {"content-type": "application/json"}});

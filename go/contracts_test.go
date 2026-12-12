@@ -34,6 +34,66 @@ func TestSharedOperationContracts(t *testing.T) {
 	const credential, identifier, id = "mordhau", "A1B2C3D4E5F67890", "9f6d2a70-0000-4000-8000-000000000000"
 	type invoke func(*testing.T, *Client, json.RawMessage) (any, error)
 	calls := map[string]invoke{
+		"createLeagueFixture": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").CreateFixture(ctx, contractBody[FixtureCreateRequest](t, b))
+		},
+		"listLeagueSchedules": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return contractPage(c.League("nacl").Schedules(ctx, nil))
+		},
+		"listLeagueResults": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").Results(ctx, nil)
+		},
+		"listLeagueSeasons": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").Seasons(ctx)
+		},
+		"listLeagueMembers": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").Members(ctx, nil)
+		},
+		"getLeagueLive": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").Live(ctx)
+		},
+		"getLeagueHonours": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").Honours(ctx)
+		},
+		"getLeaguePlayerRatingHistory": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").PlayerRatingHistory(ctx, credential, identifier, nil)
+		},
+		"listLeagueTournaments": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").Tournaments(ctx, nil)
+		},
+		"getLeagueTournament": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").Tournament(ctx, id)
+		},
+		"listLeagueTournamentParticipants": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").TournamentParticipants(ctx, id)
+		},
+		"addLeagueTournamentParticipant": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").AddTournamentParticipant(ctx, id, contractBody[TournamentParticipantCreateRequest](t, b))
+		},
+		"listLeagueTournamentMatches": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").TournamentMatches(ctx, id)
+		},
+		"getLeagueTournamentStandings": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").TournamentStandings(ctx, id)
+		},
+		"getLeagueTournamentPlacements": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").TournamentPlacements(ctx, id)
+		},
+		"updateLeagueFixture": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").UpdateFixture(ctx, id, contractBody[FixtureUpdateRequest](t, b))
+		},
+		"cancelLeagueFixture": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").CancelFixture(ctx, id)
+		},
+		"exportLeagueData": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").ExportData(ctx, "teams", nil)
+		},
+		"reportLeagueFixtureResult": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").ReportFixtureResult(ctx, id, contractBody[FixtureResultRequest](t, b))
+		},
+		"getLeagueChange": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
+			return c.League("nacl").Change(ctx, "api-"+strings.Repeat("a", 40))
+		},
 		"getLeaguePlayer": func(t *testing.T, c *Client, b json.RawMessage) (any, error) {
 			return c.League("nacl").Player(ctx, credential, identifier, nil)
 		},
@@ -127,6 +187,12 @@ func TestSharedOperationContracts(t *testing.T) {
 			}
 			if fixture.Method == "POST" && strings.HasPrefix(fixture.Path, statsBase) && fixture.OperationID != "submitCompleteMatch" && request.Header.Get("Idempotency-Key") == "" {
 				t.Error("tracking request has no idempotency key")
+			}
+			switch fixture.OperationID {
+			case "createLeagueFixture", "updateLeagueFixture", "cancelLeagueFixture", "reportLeagueFixtureResult", "addLeagueTournamentParticipant":
+				if request.Header.Get("Idempotency-Key") == "" {
+					t.Fatal("missing change key")
+				}
 			}
 			encoded, err := json.Marshal(response)
 			if err != nil {

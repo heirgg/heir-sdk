@@ -34,7 +34,7 @@ ModelT = TypeVar("ModelT", bound=BaseModel)
 class Call:
     """One API call as the resources describe it to the transport."""
 
-    method: Literal["GET", "POST"]
+    method: Literal["GET", "POST", "PATCH", "DELETE"]
     #: The path with its parameters already escaped, such as /public/v1/leagues/nacl/rosters.
     path: str
     query: Mapping[str, str | int | None] | None = None
@@ -45,6 +45,7 @@ class Call:
     #: A read whose answer may be kept as its Cache-Control says.
     cacheable: bool = False
     idempotency_key: str | None = None
+    invalidate_cache: bool = False
 
 
 @dataclass
@@ -167,6 +168,8 @@ class Transport:
             except (TypeError, ValueError) as error:
                 raise HeirInputError("The request could not be encoded as JSON") from error
             headers["Content-Type"] = "application/json"
+        elif call.method == "DELETE":
+            headers.pop("Content-Type", None)
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
         if call.idempotency_key:
@@ -215,6 +218,8 @@ class Transport:
                 self._store(prepared.cache_key, headers, prepared.cached.body)
             return prepared.cached.body
         if 200 <= response.status_code < 300:
+            if call.invalidate_cache:
+                self.clear_cache()
             if prepared.cache_key:
                 self._store(prepared.cache_key, response.headers, response.content)
             return response.content

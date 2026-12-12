@@ -1,5 +1,5 @@
 {
-  "description": "Shared request/response fixtures for every bundled OpenAPI operation. Requests use API defaults (no query); separate tests cover optional filters, retries and pagination.",
+  "description": "Shared request and response fixtures for every bundled OpenAPI operation. The JSON export specifies its format. Separate tests cover optional filters, retries and pagination.",
   "cases": [
     {
       "operationId": "getLeaguePlayer",
@@ -558,6 +558,245 @@
             "gameId": "game-1"
           }
         ]
+      }
+    },
+    {
+      "operationId": "createLeagueFixture",
+      "method": "POST",
+      "path": "/public/v1/leagues/nacl/fixtures",
+      "responseBody": {
+        "fixtureId": "9f6d2a70-0000-4000-8000-000000000000"
+      },
+      "requestBody": {
+        "week": "2026-12-07",
+        "rosterAId": "9f6d2a70-0000-4000-8000-000000000000",
+        "rosterBId": "9f6d2a70-0000-4000-8000-000000000001",
+        "day": "monday",
+        "slot": 0
+      }
+    },
+    {
+      "operationId": "listLeagueSchedules",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/schedules",
+      "responseBody": {
+        "weeks": [],
+        "nextToken": null,
+        "page": 0,
+        "pageSize": 25,
+        "hasMore": false
+      }
+    },
+    {
+      "operationId": "listLeagueResults",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/results",
+      "responseBody": {
+        "results": [],
+        "page": 0,
+        "pageSize": 25,
+        "hasMore": false
+      }
+    },
+    {
+      "operationId": "listLeagueSeasons",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/seasons",
+      "responseBody": {
+        "seasons": []
+      }
+    },
+    {
+      "operationId": "listLeagueMembers",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/members",
+      "responseBody": {
+        "members": [],
+        "total": 0,
+        "page": 0,
+        "pageSize": 25,
+        "hasMore": false
+      }
+    },
+    {
+      "operationId": "getLeagueLive",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/live",
+      "responseBody": {
+        "session": null,
+        "fixture": null
+      }
+    },
+    {
+      "operationId": "getLeagueHonours",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/honours",
+      "responseBody": {
+        "seasons": [],
+        "tournaments": []
+      }
+    },
+    {
+      "operationId": "getLeaguePlayerRatingHistory",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/players/mordhau/A1B2C3D4E5F67890/rating-history",
+      "responseBody": {
+        "status": "unavailable",
+        "gamemode": null,
+        "since": null,
+        "points": []
+      }
+    },
+    {
+      "operationId": "listLeagueTournaments",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/tournaments",
+      "responseBody": {
+        "tournaments": [],
+        "page": 0,
+        "pageSize": 25,
+        "hasMore": false
+      }
+    },
+    {
+      "operationId": "getLeagueTournament",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/tournaments/9f6d2a70-0000-4000-8000-000000000000",
+      "responseBody": {
+        "tournament": {
+          "id": "9f6d2a70-0000-4000-8000-000000000000",
+          "name": "Autumn",
+          "url": "https://heir.gg/tournaments/9f6d2a70-0000-4000-8000-000000000000",
+          "logoUrl": null,
+          "status": "bracket",
+          "participantType": "teams",
+          "gamemode": null,
+          "sideSize": null,
+          "ranked": false,
+          "participants": 4,
+          "registrationOpen": false,
+          "registrationOpensAt": null,
+          "registrationClosesAt": null,
+          "startsAt": null,
+          "startedAt": null,
+          "completedAt": null,
+          "champion": null,
+          "prizePool": null,
+          "description": null,
+          "rulesMd": null,
+          "keyRules": [],
+          "bestOf": 3,
+          "format": "Single elimination"
+        }
+      }
+    },
+    {
+      "operationId": "listLeagueTournamentParticipants",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/tournaments/9f6d2a70-0000-4000-8000-000000000000/participants",
+      "responseBody": {
+        "participants": []
+      }
+    },
+    {
+      "operationId": "addLeagueTournamentParticipant",
+      "method": "POST",
+      "path": "/public/v1/leagues/nacl/tournaments/9f6d2a70-0000-4000-8000-000000000000/participants",
+      "responseBody": {
+        "id": "api-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "queued",
+        "statusUrl": "/public/v1/leagues/nacl/changes/api-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "result": null,
+        "error": null
+      },
+      "requestBody": {
+        "rosterId": "9f6d2a70-0000-4000-8000-000000000000"
+      }
+    },
+    {
+      "operationId": "listLeagueTournamentMatches",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/tournaments/9f6d2a70-0000-4000-8000-000000000000/matches",
+      "responseBody": {
+        "matches": []
+      }
+    },
+    {
+      "operationId": "getLeagueTournamentStandings",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/tournaments/9f6d2a70-0000-4000-8000-000000000000/standings",
+      "responseBody": {
+        "groups": []
+      }
+    },
+    {
+      "operationId": "getLeagueTournamentPlacements",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/tournaments/9f6d2a70-0000-4000-8000-000000000000/placements",
+      "responseBody": {
+        "placements": []
+      }
+    },
+    {
+      "operationId": "updateLeagueFixture",
+      "method": "PATCH",
+      "path": "/public/v1/leagues/nacl/fixtures/9f6d2a70-0000-4000-8000-000000000000",
+      "responseBody": {
+        "fixtureId": "9f6d2a70-0000-4000-8000-000000000000"
+      },
+      "requestBody": {
+        "day": "tuesday",
+        "slot": 1
+      }
+    },
+    {
+      "operationId": "cancelLeagueFixture",
+      "method": "DELETE",
+      "path": "/public/v1/leagues/nacl/fixtures/9f6d2a70-0000-4000-8000-000000000000",
+      "responseBody": {
+        "fixtureId": "9f6d2a70-0000-4000-8000-000000000000"
+      }
+    },
+    {
+      "operationId": "exportLeagueData",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/exports/teams?format=json",
+      "responseBody": [
+        {
+          "name": "Autumn",
+          "wins": 2
+        }
+      ]
+    },
+    {
+      "operationId": "reportLeagueFixtureResult",
+      "method": "POST",
+      "path": "/public/v1/leagues/nacl/fixtures/9f6d2a70-0000-4000-8000-000000000000/result",
+      "responseBody": {
+        "id": "api-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "queued",
+        "statusUrl": "/public/v1/leagues/nacl/changes/api-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "result": null,
+        "error": null
+      },
+      "requestBody": {
+        "winnerRosterId": "9f6d2a70-0000-4000-8000-000000000000",
+        "winnerScore": 2,
+        "loserScore": 1
+      }
+    },
+    {
+      "operationId": "getLeagueChange",
+      "method": "GET",
+      "path": "/public/v1/leagues/nacl/changes/api-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "responseBody": {
+        "id": "api-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "completed",
+        "statusUrl": null,
+        "result": {
+          "ok": true
+        },
+        "error": null
       }
     }
   ]

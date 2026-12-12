@@ -29,6 +29,26 @@ def invoke(client: Any, case: dict[str, Any]) -> Any:
     league = client.league("nacl")
     body = case.get("requestBody")
     calls = {
+        "createLeagueFixture": lambda: league.create_fixture(body),
+        "listLeagueSchedules": lambda: league.schedules(),
+        "listLeagueResults": lambda: league.results(),
+        "listLeagueSeasons": lambda: league.seasons(),
+        "listLeagueMembers": lambda: league.members(),
+        "getLeagueLive": lambda: league.live(),
+        "getLeagueHonours": lambda: league.honours(),
+        "getLeaguePlayerRatingHistory": lambda: league.player_rating_history("mordhau", PLAYER),
+        "listLeagueTournaments": lambda: league.tournaments(),
+        "getLeagueTournament": lambda: league.tournament(ID),
+        "listLeagueTournamentParticipants": lambda: league.tournament_participants(ID),
+        "addLeagueTournamentParticipant": lambda: league.add_tournament_participant(ID, body),
+        "listLeagueTournamentMatches": lambda: league.tournament_matches(ID),
+        "getLeagueTournamentStandings": lambda: league.tournament_standings(ID),
+        "getLeagueTournamentPlacements": lambda: league.tournament_placements(ID),
+        "updateLeagueFixture": lambda: league.update_fixture(ID, body),
+        "cancelLeagueFixture": lambda: league.cancel_fixture(ID),
+        "exportLeagueData": lambda: league.export_data("teams"),
+        "reportLeagueFixtureResult": lambda: league.report_fixture_result(ID, body),
+        "getLeagueChange": lambda: league.change("api-" + "a" * 40),
         "getLeaguePlayer": lambda: league.player("mordhau", PLAYER),
         "lookupLeaguePlayers": lambda: league.lookup_players("mordhau", [PLAYER]),
         "getLeaguePlayerStats": lambda: league.player_stats("mordhau", PLAYER),
@@ -67,13 +87,27 @@ def handler(case: dict[str, Any]) -> Any:
         assert (json.loads(request.content) if request.content else None) == case.get("requestBody")
         if case["operationId"] in {"beginMatch", "appendUnits", "heartbeatMatch", "finalizeMatch", "uploadMatch"}:
             assert request.headers["idempotency-key"]
-        return httpx.Response(200, json=case["responseBody"])
+        if case["operationId"] in {
+            "createLeagueFixture",
+            "updateLeagueFixture",
+            "cancelLeagueFixture",
+            "reportLeagueFixtureResult",
+            "addLeagueTournamentParticipant",
+        }:
+            assert request.headers["idempotency-key"]
+        return httpx.Response(
+            202 if case["operationId"] in {"reportLeagueFixtureResult", "addLeagueTournamentParticipant"} else 200,
+            json=case["responseBody"],
+        )
 
     return respond
 
 
 def assert_body(result: Any, case: dict[str, Any]) -> None:
     body = result.body if isinstance(result, (Page, AsyncPage)) else result
+    if case["operationId"] == "exportLeagueData":
+        assert body == case["responseBody"]
+        return
     assert body.model_dump(mode="json", by_alias=True, exclude_unset=True) == case["responseBody"]
 
 
@@ -83,9 +117,9 @@ def test_contract_fixtures_cover_the_openapi_operations() -> None:
         for name in ["public-openapi.json", "stat-submission-openapi.json"]
         for path in json.loads((ROOT / "spec" / name).read_text())["paths"].values()
         for method, operation in path.items()
-        if method in {"get", "post"}
+        if method in {"get", "post", "patch", "delete"}
     }
-    assert len(CASES) == len(operations) == 24
+    assert len(CASES) == len(operations) == 44
     assert {case["operationId"] for case in CASES} == operations
 
 

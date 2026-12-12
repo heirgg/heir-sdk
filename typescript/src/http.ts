@@ -55,7 +55,7 @@ export const segment = (value: string): string => {
 
 /** One API call as the resources describe it to the transport. */
 export interface Call {
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "PATCH" | "DELETE";
   /** The path with its parameters already encoded, such as `/public/v1/leagues/nacl/rosters`. */
   path: string;
   query?: Query | undefined;
@@ -65,6 +65,8 @@ export interface Call {
   /** A read whose answer may be kept as its Cache-Control says. */
   cacheable: boolean;
   idempotencyKey?: string | undefined;
+  /** Only the JSON export endpoint returns an array of row objects. */
+  exportRows?: boolean;
 }
 
 interface CacheEntry {
@@ -137,6 +139,7 @@ export class Http {
       headers = new Headers(options.headers);
       headers.set("Accept", "application/json");
       if (call.body !== undefined) headers.set("Content-Type", "application/json");
+      else if (call.method === "DELETE") headers.delete("Content-Type");
       if (this.apiKey) headers.set("Authorization", `Bearer ${this.apiKey}`);
       if (call.idempotencyKey !== undefined) {
         if (!call.idempotencyKey.trim()) throw new Error("idempotencyKey must not be empty.");
@@ -176,7 +179,7 @@ export class Http {
         return parseBody<T>(cached.body, 200);
       }
       if (response.ok) {
-        const data = parseBody<T>(text, response.status);
+        const data = parseBody<T>(text, response.status, call.exportRows);
         if (useCache) this.store(cacheKey, response.headers, text);
         return data;
       }
@@ -284,10 +287,13 @@ const baseUrl = (value: string): string => {
   } catch (cause) { throw new HeirInputError("baseUrl must be an HTTP(S) API URL without credentials, query, or fragment.", {cause}); }
 };
 
-const parseBody = <T>(text: string, status: number): T => {
+const parseBody = <T>(text: string, status: number, exportRows = false): T => {
   let data: unknown;
   try { data = JSON.parse(text); }
   catch (cause) { throw new HeirProtocolError("The API returned invalid JSON.", status, cause); }
-  if (typeof data !== "object" || data === null || Array.isArray(data)) throw new HeirProtocolError("The API returned JSON that is not an object.", status);
+  const isObject = (value: unknown) => typeof value === "object" && value !== null && !Array.isArray(value);
+  if (exportRows) {
+    if (!Array.isArray(data) || !data.every(isObject)) throw new HeirProtocolError("Expected an array of export rows.", status);
+  } else if (!isObject(data)) throw new HeirProtocolError("The API returned JSON that is not an object.", status);
   return data as T;
 };

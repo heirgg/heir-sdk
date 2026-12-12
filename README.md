@@ -2,7 +2,7 @@
 
 # Integrate Heir into your project
 
-Official SDKs for reading Heir League data, checking fixture eligibility, and submitting match statistics. Choose TypeScript, Python, or Go; each client handles authentication, retries, pagination, and conditional caching.
+Official SDKs for reading and exporting League data, managing fixtures and tournament entries, checking fixture eligibility, and submitting match statistics. Choose TypeScript, Python, or Go; each client handles authentication, retries, pagination, and conditional caching.
 
 | Language | Package | Runtime | Integration guide |
 | --- | --- | --- | --- |

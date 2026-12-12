@@ -7,6 +7,6 @@ from typing import Literal
 #: A rating scope.
 Category = Literal["overall", "competitive", "casual"]
 #: What a leaderboard is ordered by.
-Metric = Literal["mmr", "heirRating", "wins", "losses"]
+Metric = Literal["mmr", "heirRating", "wins", "losses", "stat"]
 #: Which fixtures to list.
-FixtureStatus = Literal["scheduled", "played", "cancelled"]
+FixtureStatus = Literal["scheduled", "played", "cancelled", "all"]

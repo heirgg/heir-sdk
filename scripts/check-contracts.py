@@ -28,9 +28,12 @@ def check(root=ROOT):
     for case in cases:
         method, path = operations[case["operationId"]]
         pattern = re.sub(r"\\\{[^}]+\\\}", "[^/]+", re.escape(path))
-        if method != case["method"] or not re.fullmatch(pattern, case["path"]):
+        if method != case["method"] or not re.fullmatch(pattern, case["path"].split("?", 1)[0]):
             raise ValueError(f"Fixture route mismatch: {case['operationId']}")
-        if not isinstance(case.get("responseBody"), dict):
+        if case["operationId"] == "exportLeagueData":
+            if not case["path"].endswith("?format=json") or not isinstance(case.get("responseBody"), list):
+                raise ValueError("Expected an explicit JSON export and array response")
+        elif not isinstance(case.get("responseBody"), dict):
             raise ValueError(f"Missing response object: {case['operationId']}")
     print(f"Shared fixtures cover all {len(cases)} operations.")
 

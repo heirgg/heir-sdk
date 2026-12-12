@@ -50,7 +50,7 @@ class Heir:
         for roster in nacl.rosters():
             print(roster.name, roster.team_mmr)
 
-    Reads work without a key. Eligibility checks and stat submission need the League's developer key.
+    Public display reads work without a key. Developer key scopes govern stats, eligibility, changes and exports.
     """
 
     __doc__ = (__doc__ or "") + _OPTIONS_DOC
@@ -84,7 +84,7 @@ class Heir:
         self.stats = Stats(self)
 
     def league(self, ref: str) -> League:
-        """A League's public reads, by vanity name (``heir.gg/nacl``) or Discord server ID."""
+        """A League by vanity name (``heir.gg/nacl``) or Discord server ID."""
         return League(self, ref)
 
     @property
@@ -179,7 +179,7 @@ class AsyncHeir:
         self.stats = AsyncStats(self)
 
     def league(self, ref: str) -> AsyncLeague:
-        """A League's public reads, by vanity name (``heir.gg/nacl``) or Discord server ID."""
+        """A League by vanity name (``heir.gg/nacl``) or Discord server ID."""
         return AsyncLeague(self, ref)
 
     @property

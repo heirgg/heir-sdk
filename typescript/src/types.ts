@@ -4,7 +4,7 @@
 import type {components as PublicComponents, operations as PublicOperations} from "./generated/public.js";
 import type {components as StatComponents, operations as StatOperations} from "./generated/stats.js";
 
-export type {paths as PublicPaths, operations as PublicOperations, components as PublicComponents} from "./generated/public.js";
+export type {paths as PublicPaths, operations as PublicOperations, components as PublicComponents, webhooks as PublicWebhooks} from "./generated/public.js";
 export type {paths as StatPaths, operations as StatOperations, components as StatComponents} from "./generated/stats.js";
 
 type PublicSchema<Name extends keyof PublicComponents["schemas"]> = PublicComponents["schemas"][Name];
@@ -46,6 +46,34 @@ export type EligibilityVerdict = EligibilityResponse["players"][number];
 export type LeagueError = PublicSchema<"LeagueError">;
 export type LeagueErrorCode = LeagueError["error"];
 
+export type ScheduleWeek = PublicSchema<"ScheduleWeek">;
+export type SchedulesResponse = PublicSchema<"SchedulesResponse">;
+export type Result = PublicSchema<"Result">;
+export type ResultsResponse = PublicSchema<"ResultsResponse">;
+export type SeasonsResponse = PublicSchema<"SeasonsResponse">;
+export type Member = PublicSchema<"Member">;
+export type MembersResponse = PublicSchema<"MembersResponse">;
+export type LiveResponse = PublicSchema<"LiveResponse">;
+export type HonoursResponse = PublicSchema<"HonoursResponse">;
+export type RatingHistoryResponse = PublicSchema<"RatingHistoryResponse">;
+export type Tournament = PublicSchema<"Tournament">;
+export type TournamentsResponse = PublicSchema<"TournamentsResponse">;
+export type TournamentResponse = PublicSchema<"TournamentResponse">;
+export type TournamentParticipantsResponse = PublicSchema<"TournamentParticipantsResponse">;
+export type TournamentMatchesResponse = PublicSchema<"TournamentMatchesResponse">;
+export type TournamentStandingsResponse = PublicSchema<"TournamentStandingsResponse">;
+export type TournamentPlacementsResponse = PublicSchema<"TournamentPlacementsResponse">;
+export type ExportDataset = PublicOperations["exportLeagueData"]["parameters"]["path"]["dataset"];
+export type ExportRows = PublicOperations["exportLeagueData"]["responses"][200]["content"]["application/json"];
+
+// Changes made on behalf of the Organizer who created the key.
+export type FixtureCreateRequest = PublicSchema<"FixtureCreateRequest">;
+export type FixtureUpdateRequest = PublicSchema<"FixtureUpdateRequest">;
+export type FixtureResultRequest = PublicSchema<"FixtureResultRequest">;
+export type TournamentParticipantCreateRequest = PublicSchema<"TournamentParticipantCreateRequest">;
+export type ChangeResponse = PublicSchema<"ChangeResponse">;
+export type FixtureChangeResponse = PublicSchema<"FixtureChangeResponse">;
+
 // Inventory.
 export type Item = PublicSchema<"Item">;
 export type InventoryResponse = PublicSchema<"InventoryResponse">;
@@ -65,6 +93,12 @@ export type RosterQuery = QueryOf<"getLeagueRoster">;
 export type LeaderboardQuery = QueryOf<"getLeagueLeaderboard">;
 export type StandingsQuery = QueryOf<"getLeagueStandings">;
 export type FixturesQuery = QueryOf<"listLeagueFixtures">;
+export type SchedulesQuery = QueryOf<"listLeagueSchedules">;
+export type ResultsQuery = QueryOf<"listLeagueResults">;
+export type MembersQuery = Omit<QueryOf<"listLeagueMembers">, "freeAgent"> & {freeAgent?: boolean | "true" | "false"};
+export type RatingHistoryQuery = QueryOf<"getLeaguePlayerRatingHistory">;
+export type TournamentsQuery = QueryOf<"listLeagueTournaments">;
+export type ExportQuery = Omit<QueryOf<"exportLeagueData">, "format">;
 export type InventoryQuery = QueryOf<"getPlayerInventory">;
 export type RatingCategory = NonNullable<PlayerQuery["category"]>;
 export type LeaderboardMetric = NonNullable<LeaderboardQuery["metric"]>;

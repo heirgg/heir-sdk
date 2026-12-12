@@ -128,7 +128,10 @@ func generate(path string, exclude []string) ([]byte, error) {
 				// Whole numbers include millisecond timestamps, so 64 bits everywhere; fractions in float64; a UUID is a string.
 				Integer: codegen.FormatMapping{Default: codegen.SimpleTypeSpec{Type: "int64"}},
 				Number:  codegen.FormatMapping{Default: codegen.SimpleTypeSpec{Type: "float64"}},
-				String:  codegen.FormatMapping{Formats: map[string]codegen.SimpleTypeSpec{"uuid": {Type: "string"}}},
+				String: codegen.FormatMapping{Formats: map[string]codegen.SimpleTypeSpec{
+					"uuid": {Type: "string"},
+					"date": {Type: "string"},
+				}},
 			},
 		},
 	})

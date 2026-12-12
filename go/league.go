@@ -14,6 +14,7 @@ const (
 	MetricHeirRating Metric = "heirRating"
 	MetricWins       Metric = "wins"
 	MetricLosses     Metric = "losses"
+	MetricStat       Metric = "stat"
 )
 
 // FixtureStatus filters a League's fixtures.
@@ -23,6 +24,7 @@ const (
 	FixtureScheduled FixtureStatus = "scheduled"
 	FixturePlayed    FixtureStatus = "played"
 	FixtureCancelled FixtureStatus = "cancelled"
+	FixtureAll       FixtureStatus = "all"
 )
 
 // PlayerQuery scopes a player read. The zero value is the League's overall rating.
@@ -48,6 +50,7 @@ type RostersQuery = PlayerMatchesQuery
 
 // LeaderboardQuery picks a leaderboard's metric and scope, and pages it.
 type LeaderboardQuery struct {
+	Stat      string
 	Metric    Metric
 	Category  Category
 	Gamemode  string
@@ -58,6 +61,7 @@ type LeaderboardQuery struct {
 
 // StandingsQuery pages the season standings.
 type StandingsQuery struct {
+	Season    *int
 	Page      int
 	PageSize  int
 	NextToken string
@@ -65,10 +69,11 @@ type StandingsQuery struct {
 
 // FixturesQuery filters and pages a League's fixtures. The zero Status means scheduled.
 type FixturesQuery struct {
-	Status    FixtureStatus
-	Page      int
-	PageSize  int
-	NextToken string
+	From, To, Week, RosterID, Order string
+	Status                          FixtureStatus
+	Page                            int
+	PageSize                        int
+	NextToken                       string
 }
 
 // InventoryQuery narrows an inventory read to one item key.
@@ -76,7 +81,7 @@ type InventoryQuery struct {
 	Item string
 }
 
-// League is one League's public reads: players, ratings, Rosters, schedules, results and shop inventory. Reads need
+// League groups public reads, exports and changes for one League. Public reads need
 // no key and are cached for a minute as the API asks; with the League's own developer key they draw on the plan's
 // allowance instead of the per-address limit. Get one from Client.League.
 type League struct {
@@ -137,6 +142,9 @@ func (l *League) Roster(ctx context.Context, id string, query *RosterQuery, opti
 func (l *League) Leaderboard(ctx context.Context, query *LeaderboardQuery, options ...RequestOption) (*Page[LeaderboardEntry, *LeaderboardResponse], error) {
 	q := valueOf(query)
 	values := listValues(q.Category, q.Gamemode, q.Page, q.PageSize, q.NextToken)
+	if q.Stat != "" {
+		values.Set("stat", q.Stat)
+	}
 	if q.Metric != "" {
 		values.Set("metric", string(q.Metric))
 	}
@@ -145,26 +153,50 @@ func (l *League) Leaderboard(ctx context.Context, query *LeaderboardQuery, optio
 		return nil, err
 	}
 	return newPage(body, body.Entries, body.HasMore, body.NextToken, func(ctx context.Context, token string) (*Page[LeaderboardEntry, *LeaderboardResponse], error) {
-		return l.Leaderboard(ctx, &LeaderboardQuery{Metric: q.Metric, Category: q.Category, Gamemode: q.Gamemode, PageSize: q.PageSize, NextToken: token}, options...)
+		return l.Leaderboard(ctx, &LeaderboardQuery{Stat: q.Stat, Metric: q.Metric, Category: q.Category, Gamemode: q.Gamemode, PageSize: q.PageSize, NextToken: token}, options...)
 	}), nil
 }
 
-// Standings reads the current-season Roster standings in competition order.
+// Standings reads the requested Season. Historical standings continue by page number.
 func (l *League) Standings(ctx context.Context, query *StandingsQuery, options ...RequestOption) (*Page[Standing, *StandingsResponse], error) {
 	q := valueOf(query)
-	body, err := get[StandingsResponse](ctx, l, "/standings", listValues("", "", q.Page, q.PageSize, q.NextToken), options)
+	values := listValues("", "", q.Page, q.PageSize, q.NextToken)
+	if q.Season != nil {
+		season := *q.Season
+		q.Season = &season
+		values.Set("season", strconv.Itoa(season))
+	}
+	body, err := get[StandingsResponse](ctx, l, "/standings", values, options)
 	if err != nil {
 		return nil, err
 	}
-	return newPage(body, body.Standings, body.HasMore, body.NextToken, func(ctx context.Context, token string) (*Page[Standing, *StandingsResponse], error) {
-		return l.Standings(ctx, &StandingsQuery{PageSize: q.PageSize, NextToken: token}, options...)
-	}), nil
+	next := func(ctx context.Context, token string) (*Page[Standing, *StandingsResponse], error) {
+		query := StandingsQuery{Season: q.Season, PageSize: q.PageSize, NextToken: token}
+		if token == "" {
+			query.Page = int(body.Page) + 1
+		}
+		return l.Standings(ctx, &query, options...)
+	}
+	page := newPage(
+		body,
+		body.Standings,
+		body.HasMore,
+		body.NextToken,
+		next,
+	)
+	page.numbered = q.Season != nil
+	return page, nil
 }
 
 // Fixtures reads fixtures in scheduled-time order: scheduled by default, or played or cancelled by Status.
 func (l *League) Fixtures(ctx context.Context, query *FixturesQuery, options ...RequestOption) (*Page[Fixture, *FixturesResponse], error) {
 	q := valueOf(query)
 	values := listValues("", "", q.Page, q.PageSize, q.NextToken)
+	for key, value := range map[string]string{"from": q.From, "to": q.To, "week": q.Week, "rosterId": q.RosterID, "order": q.Order} {
+		if value != "" {
+			values.Set(key, value)
+		}
+	}
 	if q.Status != "" {
 		values.Set("status", string(q.Status))
 	}
@@ -173,7 +205,10 @@ func (l *League) Fixtures(ctx context.Context, query *FixturesQuery, options ...
 		return nil, err
 	}
 	return newPage(body, body.Fixtures, body.HasMore, body.NextToken, func(ctx context.Context, token string) (*Page[Fixture, *FixturesResponse], error) {
-		return l.Fixtures(ctx, &FixturesQuery{Status: q.Status, PageSize: q.PageSize, NextToken: token}, options...)
+		next := q
+		next.Page = 0
+		next.NextToken = token
+		return l.Fixtures(ctx, &next, options...)
 	}), nil
 }
 
