@@ -75,6 +75,12 @@
           "whole": true
         },
         {
+          "name": "hitsTaken",
+          "required": false,
+          "signed": false,
+          "whole": true
+        },
+        {
           "name": "headshots",
           "required": false,
           "signed": false,
@@ -191,6 +197,12 @@
           "whole": true
         },
         {
+          "name": "hitsTaken",
+          "required": false,
+          "signed": false,
+          "whole": true
+        },
+        {
           "name": "headshots",
           "required": false,
           "signed": false,
@@ -294,6 +306,12 @@
         },
         {
           "name": "hits",
+          "required": false,
+          "signed": false,
+          "whole": true
+        },
+        {
+          "name": "hitsTaken",
           "required": false,
           "signed": false,
           "whole": true

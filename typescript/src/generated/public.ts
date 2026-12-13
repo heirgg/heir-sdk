@@ -50,7 +50,7 @@ export interface paths {
         };
         /**
          * Player statistics
-         * @description Read the Player's League win/loss record and stored numeric performance totals for the selected scope. The record is the overall League record, regardless of scope. Totals are null when unavailable or when the League uses a custom performance formula.
+         * @description Read the Player's League win/loss record and stored numeric performance totals for the selected scope. The record is the overall League record, regardless of scope. For a named gamemode, totals use its visible leaderboard stats, including a League formula's underlying measurements. Totals are null when unavailable.
          */
         get: operations["getLeaguePlayerStats"];
         put?: never;
@@ -90,7 +90,7 @@ export interface paths {
         };
         /**
          * League Rosters
-         * @description Read active Rosters with their Team tags, logos, captain and Team MMR for the selected scope. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description Read active Rosters with their Team tags, logos, captain and Team MMR for the selected scope. Where the League's config gives teamMmrSource roster, Team MMR is the Roster's own rating and casual has none; with teamMmrByGamemode on, gamemodeTeamMmrs lists each gamemode's. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["listLeagueRosters"];
         put?: never;
@@ -110,7 +110,7 @@ export interface paths {
         };
         /**
          * Roster and members
-         * @description Read one active Roster and its current seated Members. Independent Team reserves are excluded.
+         * @description Read one active Roster, its Team MMR as in the Roster list, and the Players holding a Seat, with their Priority and game account; reserves lists the Team's other Players (reserve or blocked), and is absent for a hidden Team. discordUserId is included only for a developer key with the read scope.
          */
         get: operations["getLeagueRoster"];
         put?: never;
@@ -130,7 +130,7 @@ export interface paths {
         };
         /**
          * Player leaderboard
-         * @description Read current Members ordered by MMR, Heir Rating, wins or losses, descending with stable ties. Missing values are excluded; provisional ratings are marked. Wins and losses only accept the overall category. Positions are ordinal within the requested metric. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description Read current Members ordered by MMR, Heir Rating, wins, losses or a stat. For metric=stat, use a key in the config's leaderboardStats or pass gamemode and a key in that mode's leaderboardStats. Mode counters sum and gauges average measured values, sorted by the declared direction with shared places for ties. A stat leaderboard can combine a gamemode with a category. Missing values are excluded and provisional ratings are marked. Wins and losses only accept the overall category. For heirRating under a League formula, cohort gives the comparison population and its minimum. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["getLeagueLeaderboard"];
         put?: never;
@@ -150,7 +150,7 @@ export interface paths {
         };
         /**
          * Season standings
-         * @description Read current-season Roster standings using Heir's competition ordering and Competitive Team MMR tie-break. These are competition standings, not an MMR leaderboard. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description Read current-season Roster standings in the League's standings order, standingsOrder in its config: Season record by default, or Team MMR, or results won. Rows arrive in that order and position is the place in it. Changing the order starts a new snapshot straight away, and a nextToken from before the change returns 400 invalid-next-token. Pass season for a past Season's final standings as they were kept when it ended. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["getLeagueStandings"];
         put?: never;
@@ -170,9 +170,277 @@ export interface paths {
         };
         /**
          * League fixtures
-         * @description Read fixtures in scheduled-time order. Defaults to scheduled; filter by played or cancelled for other states. Pagination is zero-based. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description Read fixtures in scheduled-time order, oldest first (order=desc for newest first). Defaults to scheduled; filter by played, cancelled or all. Narrow to a time window with from and to, to one schedule week with week (from schedules), or to one Roster with rosterId; a time filter or a week lists every status unless status says otherwise. Each fixture names its week, server location, day and slot. Pagination is zero-based. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["listLeagueFixtures"];
+        put?: never;
+        /**
+         * Add a fixture
+         * @description Add a fixture between two of the League's Rosters to a published schedule week, on a day and slot of that week, as the schedule editor does. Answers 201 with the new fixtureId.
+         */
+        post: operations["createLeagueFixture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Schedule weeks
+         * @description Read the League's published schedule weeks, newest first, with how many fixtures each has and how many were played or cancelled. Pass a week's week value to fixtures to list it. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         */
+        get: operations["listLeagueSchedules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Results
+         * @description Read the League's official results, newest first (order=asc for oldest first): League fixtures, tournament matches and results reported on their own. Filter by from and to, a Roster with rosterId, or a Season with season. Each result links its fixture or tournament; read its maps and stats with the match read. Pagination is zero-based with page; hasMore says whether another page follows.
+         */
+        get: operations["listLeagueResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/seasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Seasons
+         * @description Read the League's Seasons with when each started and ended, current first. Pass a number as season to standings or results.
+         */
+        get: operations["listLeagueSeasons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Members and Free Agents
+         * @description Read the League's Players by name with their Roster, MMR, Heir Rating and record. freeAgent=true lists only Free Agents (no Seat), freeAgent=false only seated Players; lookingForTeam marks a Free Agent with a public Looking for a Team listing. discordUserId is included only for a developer key with the read scope.
+         */
+        get: operations["listLeagueMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live now
+         * @description Read what is being played now: the newest match a Connected server or API key is sending, and a fixture with a stream link in its play window. Both are null when nothing is live.
+         */
+        get: operations["getLeagueLive"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/honours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Honours
+         * @description Read each past Season's champions and the winners of the League's 50 most recent completed tournaments.
+         */
+        get: operations["getLeagueHonours"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/players/{credential}/{identifier}/rating-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Player Heir Rating history
+         * @description Read a Player's Heir Rating by day while the League's Heir Rating has history (status ready). Choose a gamemode with gamemode. Unknown or departed identities return status unavailable and no points.
+         */
+        get: operations["getLeaguePlayerRatingHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/tournaments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tournaments
+         * @description Read the League's tournaments, newest first: those under way, finished and open for sign-ups. A draft with sign-ups closed is not shown. status=scheduled lists those not finished, played those complete, cancelled those cancelled; from and to filter by start time. Pagination is zero-based with page.
+         */
+        get: operations["listLeagueTournaments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/tournaments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One tournament
+         * @description Read a tournament's details: status, format, gamemode, sign-up and start times, description, rules and champion.
+         */
+        get: operations["getLeagueTournament"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/tournaments/{id}/participants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tournament participants
+         * @description Read a tournament's field with each entry's seed, Roster, Team tag and logo, check-in and Players, then its waitlist and entries dropped at check-in (status).
+         */
+        get: operations["listLeagueTournamentParticipants"];
+        put?: never;
+        /**
+         * Enter a Roster in a tournament
+         * @description Enter one of the League's Rosters in a tournament that has not started, as an Organizer adds one from its field.
+         */
+        post: operations["addLeagueTournamentParticipant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/tournaments/{id}/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tournament matches
+         * @description Read a tournament's bracket and group matches in play order: stage, group, round, sides with scores, status, time, stream link and winner.
+         */
+        get: operations["listLeagueTournamentMatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/tournaments/{id}/standings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tournament standings
+         * @description Read a tournament's group or round-robin tables. Empty for a bracket with no group stage.
+         */
+        get: operations["getLeagueTournamentStandings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/tournaments/{id}/placements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tournament placements
+         * @description Read a finished tournament's final placements, 1 first. Empty until it is complete.
+         */
+        get: operations["getLeagueTournamentPlacements"];
         put?: never;
         post?: never;
         delete?: never;
@@ -195,10 +463,18 @@ export interface paths {
         get: operations["getLeagueFixture"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Cancel a fixture
+         * @description Take a scheduled fixture off its week. Its predictions are refunded and its Captains are told, as when an Organizer removes it.
+         */
+        delete: operations["cancelLeagueFixture"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Move a fixture or set its stream
+         * @description Move a scheduled fixture to another day and slot of its week (send both), set or clear its stream link, or both.
+         */
+        patch: operations["updateLeagueFixture"];
         trace?: never;
     };
     "/public/v1/leagues/{league}/matches/{id}": {
@@ -210,7 +486,7 @@ export interface paths {
         };
         /**
          * Match result
-         * @description Read an official result or approved tracked/custom recording by UUID. Pending and rejected recordings are not public. Stat history follows the League's retention allowance. ratingStatus is rated when an MMR event exists, otherwise not-rated; not-rated does not imply a processing failure. Official results return the score; recordings return per-game player stats.
+         * @description Read an official result or approved tracked/custom recording by UUID. Pending and rejected recordings are not public. Stat history follows the League's retention allowance. ratingStatus is rated when an MMR event exists, otherwise not-rated; not-rated does not imply a processing failure. Official results return the score, and the per-map Player stats of the approved tracked matches and recordings that settled them; tracked matches and recordings return per-map Player stats. Players are named by canonical identifier, and by their Heir name while they are a Member of the League. Built-in gamemode stats are named by counter, custom gamemode stats by stat key.
          */
         get: operations["getLeagueMatch"];
         put?: never;
@@ -230,7 +506,7 @@ export interface paths {
         };
         /**
          * League integration config
-         * @description Discover game credentials, active gamemodes, rating categories, rank definitions and batch limits. Rank definitions follow the League's current plan and customization settings.
+         * @description Discover game credentials, active gamemodes and their leaderboard stats, rating categories, rank definitions, batch limits and the League's team rating rules: where Team MMR comes from, whether Rosters have a Team MMR per gamemode, the standings order, placement matches and the starting MMR. Rank definitions follow the League's current plan and customization settings.
          */
         get: operations["getLeagueConfig"];
         put?: never;
@@ -255,6 +531,66 @@ export interface paths {
          * @description Check up to 100 game IDs against a fixture and one of its Rosters using that League's developer key and a granted gamemode. Returns current membership, linked-identity, Roster, ban and block verdicts with machine-readable reasons, never moderation notes. This advisory check does not reserve seats or approve substitute exceptions. Call from your server; never expose the key in a game client or browser. Responses are not cached; API errors are not eligibility verdicts.
          */
         post: operations["checkLeagueEligibility"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/exports/{dataset}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a data export
+         * @description Download one of the League's data exports, the same file an Organizer downloads from League settings, as CSV (default) or JSON. Needs a developer key with the read scope and a plan with data export (Pro and above). The two Tournament datasets need tournamentId. A key may start 6 exports a minute.
+         */
+        get: operations["exportLeagueData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/fixtures/{id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a fixture's result
+         * @description Record a fixture's official result, or a forfeit with forfeitedRosterId. It runs as the app's own report does: standings, ratings, predictions and announcements follow. Usually completes at once; otherwise poll statusUrl.
+         */
+        post: operations["reportLeagueFixtureResult"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/v1/leagues/{league}/changes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How a queued change ended
+         * @description Read a queued change's outcome by the id it answered with.
+         */
+        get: operations["getLeagueChange"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -322,51 +658,338 @@ export interface paths {
         trace?: never;
     };
 }
-export type webhooks = Record<string, never>;
+export interface webhooks {
+    "schedule.published": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * schedule.published
+         * @description A schedule week was published: week (YYYY-MM-DD) and how many fixtures it has.
+         */
+        post: operations["webhook_schedule_published"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "fixture.created": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * fixture.created
+         * @description A fixture was added: fixtureId, rosterA, rosterB, day, slot, scheduledAt.
+         */
+        post: operations["webhook_fixture_created"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "fixture.moved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * fixture.moved
+         * @description A fixture moved: fixtureId, its Rosters, day, slot, scheduledAt and previousScheduledAt.
+         */
+        post: operations["webhook_fixture_moved"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "fixture.cancelled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * fixture.cancelled
+         * @description A fixture was taken off its week: fixtureId, its Rosters and when it was to be played.
+         */
+        post: operations["webhook_fixture_cancelled"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "fixture.stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * fixture.stream
+         * @description A fixture's stream link was set or cleared: fixtureId, streamUrl.
+         */
+        post: operations["webhook_fixture_stream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "fixture.maps.set": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * fixture.maps.set
+         * @description A fixture's maps were settled by its map veto or by staff: fixtureId, code, rosterA, rosterB, games (map, condition, pickedBy, how).
+         */
+        post: operations["webhook_fixture_maps_set"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "result.recorded": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * result.recorded
+         * @description An official result was recorded: matchId (read it with the match read), fixtureId, playedAt, winner, loser, scores, forfeit.
+         */
+        post: operations["webhook_result_recorded"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "tournament.started": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * tournament.started
+         * @description A tournament started: tournamentId, name, participants.
+         */
+        post: operations["webhook_tournament_started"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "tournament.match.reported": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * tournament.match.reported
+         * @description A tournament match got a result: tournamentId, matchId, participants, bracketComplete.
+         */
+        post: operations["webhook_tournament_match_reported"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "tournament.match.maps.set": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * tournament.match.maps.set
+         * @description A tournament match's maps were settled by its veto, by staff or by a draw: tournamentId, matchId, roomCode, games (map, condition, pickedBy, how).
+         */
+        post: operations["webhook_tournament_match_maps_set"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "tournament.completed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * tournament.completed
+         * @description A tournament was finished: tournamentId, name, placements.
+         */
+        post: operations["webhook_tournament_completed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "ratings.published": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * ratings.published
+         * @description Player MMR or the League's Heir Rating changed: rating (mmr or heirRating), how many values changed, publishedAt.
+         */
+        post: operations["webhook_ratings_published"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    ping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * ping
+         * @description The test an Organizer sends from settings.
+         */
+        post: operations["webhook_ping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
 export interface components {
     schemas: {
         Error: {
-            /** @enum {string} */
+            /**
+             * @description A stable code to branch on.
+             * @enum {string}
+             */
             error: "league-not-found" | "unknown-credential" | "invalid-identifier" | "invalid-request" | "too-many-identifiers" | "unauthorized" | "forbidden" | "rate-limited" | "unavailable";
+            /** @description A sentence for a person. Its wording can change. */
             message: string;
         };
         Item: {
+            /** @description The item's stable key. Match on this: it never changes once a member has held the item. */
             key: string;
+            /** @description The item's display name. It can change; do not match on it. */
             name: string;
+            /** @description When the player stops holding it, in Unix milliseconds. Null for an item kept for good. */
             expiresAt: number | null;
+            /** @description Set when the item came from a limited listing, such as #3 of 10. Null otherwise. */
             edition: {
+                /** @description The player's place in the edition: 1 for the first buyer. */
                 number: number;
+                /** @description How many the edition has. Null if the League has since lifted the limit. */
                 size: number | null;
             } | null;
+            /** @description The item's cover image, or null when it has none. */
             imageUrl: string | null;
         };
         InventoryResponse: {
+            /** @description What the player holds right now, ordered by key. Empty when there is nothing to show. */
             items: components["schemas"]["Item"][];
         };
         InventoryBatchRequest: {
+            /** @description Game account IDs in the credential's format, for example PlayFab IDs. */
             identifiers: string[];
+            /** @description Only answer about this item key. */
             item?: string;
         };
         InventoryBatchResponse: {
+            /** @description One entry per identifier you sent, under the exact spelling you sent it in. */
             players: {
                 [key: string]: {
+                    /** @description What the player holds right now, ordered by key. Empty when there is nothing to show. */
                     items: components["schemas"]["Item"][];
                 };
             };
         };
         LeagueItemsResponse: {
+            /** @description Every item that is not archived, ordered by key. */
             items: {
+                /** @description The item's stable key. */
                 key: string;
                 name: string;
                 description: string;
-                /** @enum {string} */
+                /**
+                 * @description `permanent` for an item kept for good, `until-season-end` for one that lapses when the season ends.
+                 * @enum {string}
+                 */
                 lasts: "permanent" | "until-season-end";
+                /** @description The item's cover image, or null. */
                 imageUrl: string | null;
             }[];
+            /** @description The kinds of game account this League's inventory calls accept. */
             credentials: {
+                /** @description What to put in the `{credential}` part of an inventory call. */
                 key: string;
                 label: string;
+                /** @description What players call this ID, for example "PlayFab ID". */
                 idLabel: string;
+                /** @description Where a player finds it. */
                 hint: string;
             }[];
         };
@@ -376,10 +999,14 @@ export interface components {
             message: string;
         };
         Player: {
+            /** @description The identifier exactly as it was sent. */
             identifier: string;
+            /** @description The identifier in the credential's canonical form, the form match detail names Players by. Join on this, not on the identifier as sent. */
+            canonicalIdentifier: string;
             displayName: string;
             profileUrl: string | null;
             mmr: {
+                /** @description MMR is always a whole number. */
                 value: number;
                 category: string;
                 provisional: boolean;
@@ -425,7 +1052,10 @@ export interface components {
         };
         PlayerLookupResponse: {
             players: {
+                /** @description The identifier exactly as it was sent. */
                 identifier: string;
+                /** @description The identifier in the credential's canonical form, the form match detail names Players by. Join on this, not on the identifier as sent. */
+                canonicalIdentifier: string;
                 /** @enum {string} */
                 status: "found" | "unavailable";
                 player: components["schemas"]["Player"] | null;
@@ -463,13 +1093,22 @@ export interface components {
             name: string;
             tag: string | null;
             logoUrl: string | null;
+            /** @description The Roster's Team MMR in the requested category or gamemode. Where the League's teamMmrSource is roster, the Roster has one Team MMR of its own: overall and competitive both read it, casual is null (Casual play has no Rosters in it), and a gamemode reads the Roster's Team MMR in that gamemode while teamMmrByGamemode is on, else the one Team MMR. */
             teamMmr: number | null;
+            /** @description True while the Roster is in placement: most of its Players are (teamMmrSource players), or it has fewer rated results than mmrPlacementMatches (teamMmrSource roster). False when teamMmr is null in a League where Rosters have their own rating. */
             provisional: boolean;
             category: string;
             captain: {
                 displayName: string;
                 profileUrl: string | null;
             } | null;
+            /** @description Where the League's teamMmrSource is roster and teamMmrByGamemode is on: the Roster's Team MMR in each gamemode it has one in (from a rated result or a number set by the Owner or an Organizer), in gamemode key order. Absent otherwise. */
+            gamemodeTeamMmrs?: {
+                /** @description A gamemode key from the League's config. */
+                gamemode: string;
+                teamMmr: number;
+                provisional: boolean;
+            }[];
         };
         RostersResponse: {
             rosters: components["schemas"]["Roster"][];
@@ -480,15 +1119,39 @@ export interface components {
         };
         RosterResponse: {
             roster: components["schemas"]["Roster"];
+            /** @description The Players holding a Seat. */
             members: {
                 displayName: string;
                 profileUrl: string | null;
                 isCaptain: boolean;
+                /** @description Whether the Player holds one of the League's Seats on this Roster. */
+                seat?: ("rostered" | "reserve" | "blocked") | null;
+                /** @description The Player's Priority on the Team, 1 first in. Null for a hidden Team. */
+                priority?: number | null;
+                /** @description The Player's game account for the League's game, in its credential's canonical form (the form match detail names Players by). */
+                identifier?: string | null;
+                /** @description Only with a developer key that has the read scope. */
+                discordUserId?: string;
+            }[];
+            /** @description The Team's other Players: reserves waiting for a Seat and Players blocked from one. Absent for a hidden Team and a Roster with no Team. */
+            reserves?: {
+                displayName: string;
+                profileUrl: string | null;
+                isCaptain: boolean;
+                /** @description Whether the Player holds one of the League's Seats on this Roster. */
+                seat?: ("rostered" | "reserve" | "blocked") | null;
+                /** @description The Player's Priority on the Team, 1 first in. Null for a hidden Team. */
+                priority?: number | null;
+                /** @description The Player's game account for the League's game, in its credential's canonical form (the form match detail names Players by). */
+                identifier?: string | null;
+                /** @description Only with a developer key that has the read scope. */
+                discordUserId?: string;
             }[];
         };
         LeaderboardResponse: {
             metric: string;
             category: string;
+            gamemode?: string | null;
             entries: {
                 position: number;
                 displayName: string;
@@ -504,6 +1167,13 @@ export interface components {
             snapshotAt: string;
             /** Format: date-time */
             snapshotExpiresAt: string;
+            /** @description For heirRating while a League formula rates the gamemode and its ratings are built: the Players it compares and the minimum before anyone is rated. Absent otherwise. */
+            cohort?: {
+                population: number;
+                minimumPopulation: number;
+                recentGameWindow: number;
+                belowMinimum: boolean;
+            };
         };
         StandingsResponse: {
             season: number | null;
@@ -548,6 +1218,16 @@ export interface components {
             scoreA: number | null;
             scoreB: number | null;
             streamUrl: string | null;
+            /** @description The schedule week the fixture belongs to, as the day it starts (YYYY-MM-DD). Pass it as `week` to list that week. */
+            week?: string | null;
+            /** @description The server location the fixture is played in, as the schedule names it. */
+            region?: string;
+            /** @description The day of the week the schedule put the fixture on, as the schedule names it. */
+            day?: string;
+            /** @description The time slot of that day, counted from 0. */
+            slot?: number;
+            /** @description The Roster that won a played fixture; null before then. */
+            winnerRosterId?: string | null;
         };
         FixturesResponse: {
             fixtures: components["schemas"]["Fixture"][];
@@ -578,11 +1258,15 @@ export interface components {
                 } | null;
                 /** @enum {string} */
                 ratingStatus: "rated" | "not-rated";
+                /** @description The maps that count, in play order. An official result lists the maps of the approved tracked matches and recordings that settled it (each names this result as its `officialMatchId`), empty when none did or their stats are past the League's retention. */
                 games: {
                     gamemode: string | null;
                     players: {
+                        /** @description The Player's game account in its credential's canonical form, the form a player read returns as canonicalIdentifier. Null when the Player was recorded without one, or by a Members-only League, whose Players are never named by Discord ID. */
                         identifier: string | null;
+                        /** @description A current Member of the League by their Heir name. Anyone else (an unlinked game account, or a Player who has left the League) by the name they played under, else their identifier, else `Player`. */
                         displayName: string;
+                        /** @description The Player's stats. A built-in gamemode's are named by counter, as the stat tracking calls take them (`teamKills`, `damageDealt`), and the stats the League added to it by their stat key; the `counter` of each stat in the built-in gamemode catalog (`builtin-gamemodes.json`, published beside this reference) maps its stat key to its counter. A custom gamemode's are named by stat key. Bookkeeping such as the Player's side is not a stat. */
                         stats: {
                             [key: string]: number;
                         };
@@ -594,6 +1278,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            recognition?: ("verified" | "official") | null;
             gameKey: string | null;
             season: number | null;
             credentials: {
@@ -606,10 +1291,37 @@ export interface components {
             gamemodes: {
                 key: string;
                 name: string;
+                /** @description Visible ranked Player stats for this gamemode. Send gamemode, metric=stat and the stat key. Counters sum and gauges average measured values. */
+                leaderboardStats?: {
+                    key: string;
+                    name: string;
+                    /** @enum {string} */
+                    direction: "higher" | "lower";
+                    /** @enum {string} */
+                    aggregation: "sum" | "average";
+                }[];
             }[];
             ranks: components["schemas"]["Rank"][] | null;
             leaderboardMetrics: string[];
             batchMax: number;
+            /** @description League-wide stat keys for metric=stat. For a named gamemode, use its leaderboardStats list. */
+            leaderboardStats?: string[];
+            /**
+             * @description Where a Roster's Team MMR comes from: players, the average of the Roster's Players' MMR, or roster, a rating of the Roster's own that its official results move.
+             * @enum {string}
+             */
+            teamMmrSource?: "players" | "roster";
+            /** @description Where teamMmrSource is roster: whether each Roster also has a Team MMR per gamemode. Always false where teamMmrSource is players. */
+            teamMmrByGamemode?: boolean;
+            /**
+             * @description How standings rows are ordered: record (games played this Season, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).
+             * @enum {string}
+             */
+            standingsOrder?: "record" | "mmr" | "wins";
+            /** @description How many rated results a Player or Roster needs before its MMR is out of placement, 0 to 20. With 0 nothing is provisional. */
+            mmrPlacementMatches?: number;
+            /** @description The MMR a new Player or Roster starts at, 0 to 10,000. Heir's default rank thresholds move with it; ranks gives the thresholds in use. */
+            mmrStartingMmr?: number;
         };
         EligibilityRequest: {
             credential: string;
@@ -627,9 +1339,348 @@ export interface components {
             rosterId: string;
             checkedAt: string;
             players: {
+                /** @description The identifier exactly as it was sent. */
                 identifier: string;
+                /** @description The identifier in the credential's canonical form, the form match detail names Players by. Join on this, not on the identifier as sent. */
+                canonicalIdentifier: string;
                 eligible: boolean;
                 reasons: string[];
+            }[];
+        };
+        ScheduleWeek: {
+            /** @description The day the week starts (YYYY-MM-DD). Pass it to fixtures as `week`. */
+            week: string;
+            regions: string[];
+            fixtures: number;
+            played: number;
+            cancelled: number;
+            /** @description The earliest scheduled time in the week. */
+            firstAt: string | null;
+            /** @description The latest scheduled time in the week. */
+            lastAt: string | null;
+        };
+        SchedulesResponse: {
+            weeks: components["schemas"]["ScheduleWeek"][];
+            page: number;
+            pageSize: number;
+            hasMore: boolean;
+            nextToken: string | null;
+        };
+        Result: {
+            /**
+             * Format: uuid
+             * @description The result's id. Pass it to the match read for its maps and stats.
+             */
+            id: string;
+            playedAt: string;
+            season: number | null;
+            winner: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            };
+            loser: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            };
+            winnerScore: number;
+            loserScore: number;
+            /** @description True when the loser forfeited rather than played. */
+            forfeit: boolean;
+            /**
+             * @description What the result settled: a schedule fixture, a tournament match, or a result reported on its own.
+             * @enum {string}
+             */
+            source: "fixture" | "tournament" | "reported";
+            fixtureId: string | null;
+            tournament: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
+        };
+        ResultsResponse: {
+            results: components["schemas"]["Result"][];
+            page: number;
+            pageSize: number;
+            hasMore: boolean;
+        };
+        SeasonsResponse: {
+            seasons: {
+                number: number;
+                startedAt: string | null;
+                endedAt: string | null;
+                current: boolean;
+            }[];
+        };
+        Member: {
+            displayName: string;
+            profileUrl: string | null;
+            /** @description Only with a developer key that has the read scope. */
+            discordUserId?: string;
+            roster: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
+            freeAgent: boolean;
+            lookingForTeam: boolean;
+            region: string | null;
+            mmr: number | null;
+            heirRating: number | null;
+            wins: number;
+            losses: number;
+            identityLinked: boolean;
+            joinedAt: string | null;
+        };
+        MembersResponse: {
+            members: components["schemas"]["Member"][];
+            total: number;
+            page: number;
+            pageSize: number;
+            hasMore: boolean;
+        };
+        LiveResponse: {
+            /** @description The newest match a Connected server or API key is sending now, started in the last three hours. */
+            session: {
+                /** Format: uuid */
+                id: string;
+                server: string | null;
+                startedAt: string;
+                tournamentId: string | null;
+                sides: string[];
+            } | null;
+            /** @description A fixture with a stream link in its play window. */
+            fixture: {
+                /** Format: uuid */
+                id: string;
+                code: string | null;
+                rosterA: string;
+                rosterB: string;
+                scheduledAt: string | null;
+                streamUrl: string | null;
+            } | null;
+        };
+        HonoursResponse: {
+            seasons: {
+                season: number;
+                endedAt: string | null;
+                champions: {
+                    /** Format: uuid */
+                    rosterId: string;
+                    name: string;
+                    region: string | null;
+                }[];
+            }[];
+            tournaments: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                completedAt: string | null;
+                winner: string | null;
+            }[];
+        };
+        RatingHistoryResponse: {
+            /** @description ready when the League's Heir Rating has history to show. */
+            status: string;
+            gamemode: string | null;
+            since: string | null;
+            points: {
+                /** @description The day (YYYY-MM-DD). */
+                on: string;
+                score: number;
+                maps: number | null;
+            }[];
+        };
+        Tournament: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            url: string;
+            logoUrl: string | null;
+            /**
+             * @description draft while sign-ups run, group or bracket while under way, then complete (or cancelled).
+             * @enum {string}
+             */
+            status: "draft" | "group" | "bracket" | "complete" | "cancelled";
+            /** @enum {string} */
+            participantType: "teams" | "players";
+            gamemode: {
+                key: string;
+                name: string;
+            } | null;
+            sideSize: number | null;
+            ranked: boolean;
+            participants: number;
+            registrationOpen: boolean;
+            registrationOpensAt: string | null;
+            registrationClosesAt: string | null;
+            startsAt: string | null;
+            startedAt: string | null;
+            completedAt: string | null;
+            champion: string | null;
+            prizePool: unknown | null;
+        };
+        TournamentsResponse: {
+            tournaments: components["schemas"]["Tournament"][];
+            page: number;
+            pageSize: number;
+            hasMore: boolean;
+        };
+        TournamentResponse: {
+            tournament: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                url: string;
+                logoUrl: string | null;
+                /**
+                 * @description draft while sign-ups run, group or bracket while under way, then complete (or cancelled).
+                 * @enum {string}
+                 */
+                status: "draft" | "group" | "bracket" | "complete" | "cancelled";
+                /** @enum {string} */
+                participantType: "teams" | "players";
+                gamemode: {
+                    key: string;
+                    name: string;
+                } | null;
+                sideSize: number | null;
+                ranked: boolean;
+                participants: number;
+                registrationOpen: boolean;
+                registrationOpensAt: string | null;
+                registrationClosesAt: string | null;
+                startsAt: string | null;
+                startedAt: string | null;
+                completedAt: string | null;
+                champion: string | null;
+                prizePool: unknown | null;
+                description: string | null;
+                rulesMd: string | null;
+                /** @description Up to 5 one-line key rules players acknowledge, apart from the long rules. */
+                keyRules: string[];
+                bestOf: number | null;
+                /** @description The plan the bracket is drawn from, as a short label: single or double elimination, groups then bracket, round robin, Swiss. */
+                format: string;
+            };
+        };
+        TournamentParticipantsResponse: {
+            participants: {
+                id: string;
+                kind: string;
+                name: string;
+                seed: number | null;
+                rosterId: string | null;
+                tag: string | null;
+                logoUrl: string | null;
+                checkedIn: boolean;
+                /** @enum {string} */
+                status: "entered" | "waitlisted" | "dropped";
+                players: {
+                    displayName: string;
+                }[];
+            }[];
+        };
+        FixtureCreateRequest: {
+            /**
+             * Format: date
+             * @description The schedule week to add it to (a week from schedules).
+             */
+            week: string;
+            /** Format: uuid */
+            rosterAId: string;
+            /** Format: uuid */
+            rosterBId: string;
+            /** @description A day the week's schedule plays on, as fixtures name it. */
+            day: string;
+            /** @description The time slot of that day, from 0. */
+            slot: number;
+        };
+        FixtureUpdateRequest: {
+            day?: string;
+            slot?: number;
+            /** @description A stream link, or null to clear it. */
+            streamUrl?: string | null;
+        };
+        FixtureResultRequest: {
+            /** Format: uuid */
+            winnerRosterId: string;
+            winnerScore: number;
+            loserScore: number;
+            /**
+             * Format: uuid
+             * @description The Roster that forfeited: the other one wins 1–0 unless scores say otherwise.
+             */
+            forfeitedRosterId?: string;
+            gamemode?: string;
+        };
+        TournamentParticipantCreateRequest: {
+            /**
+             * Format: uuid
+             * @description An active League Roster to enter.
+             */
+            rosterId: string;
+        };
+        ChangeResponse: {
+            id: string;
+            /** @enum {string} */
+            status: "completed" | "failed" | "queued";
+            result: unknown | null;
+            error: string | null;
+            /** @description While queued: GET it to see how the change ended. */
+            statusUrl: string | null;
+        };
+        FixtureChangeResponse: {
+            /** @description The fixture changed, or added. */
+            fixtureId: string | null;
+            /** @description What the schedule editor did (added, moved, removed). */
+            result?: unknown;
+            moved?: unknown | null;
+            stream?: unknown | null;
+        };
+        TournamentMatchesResponse: {
+            matches: {
+                /** @description The match within the tournament. */
+                id: string;
+                stage: string | null;
+                group: string | null;
+                round: number | null;
+                /** @description pending, ready, played/completed, bye or cancelled. */
+                status: string;
+                scheduledAt: string | null;
+                streamUrl: string | null;
+                sides: {
+                    participantId: string | null;
+                    name: string | null;
+                    score: number | null;
+                }[];
+                winnerParticipantId: string | null;
+            }[];
+        };
+        TournamentStandingsResponse: {
+            groups: {
+                name: string;
+                standings: {
+                    participantId: string;
+                    name: string;
+                    position: number;
+                    played: number;
+                    wins: number;
+                    losses: number;
+                    draws: number;
+                    points: number;
+                    scoreFor: number;
+                    scoreAgainst: number;
+                }[];
+            }[];
+        };
+        TournamentPlacementsResponse: {
+            placements: {
+                participantId: string;
+                name: string;
+                placement: number;
             }[];
         };
     };
@@ -1275,7 +2326,8 @@ export interface operations {
             query?: {
                 category?: "overall" | "competitive" | "casual";
                 gamemode?: string;
-                metric?: "mmr" | "heirRating" | "wins" | "losses";
+                metric?: "mmr" | "heirRating" | "wins" | "losses" | "stat";
+                stat?: string;
                 page?: number;
                 pageSize?: number;
                 nextToken?: string;
@@ -1383,6 +2435,7 @@ export interface operations {
     getLeagueStandings: {
         parameters: {
             query?: {
+                season?: number;
                 page?: number;
                 pageSize?: number;
                 nextToken?: string;
@@ -1490,7 +2543,12 @@ export interface operations {
     listLeagueFixtures: {
         parameters: {
             query?: {
-                status?: "scheduled" | "played" | "cancelled";
+                status?: "scheduled" | "played" | "cancelled" | "all";
+                from?: string;
+                to?: string;
+                week?: string;
+                rosterId?: string;
+                order?: "asc" | "desc";
                 page?: number;
                 pageSize?: number;
                 nextToken?: string;
@@ -1563,6 +2621,1414 @@ export interface operations {
             };
             /** @description A stable error code and explanatory message. Errors are never cached. */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            429: {
+                headers: {
+                    /**
+                     * @description Seconds to wait before retrying.
+                     * @example 60
+                     */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    createLeagueFixture: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description New for each change. A retry with the same key makes the change once and answers as the first try did. Retries are matched by the key alone, not the body, so never reuse a key for a different change. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FixtureCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Done. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixtureChangeResponse"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listLeagueSchedules: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+                nextToken?: string;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested League data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulesResponse"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            429: {
+                headers: {
+                    /**
+                     * @description Seconds to wait before retrying.
+                     * @example 60
+                     */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    listLeagueResults: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                rosterId?: string;
+                season?: number;
+                order?: "asc" | "desc";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested League data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultsResponse"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            429: {
+                headers: {
+                    /**
+                     * @description Seconds to wait before retrying.
+                     * @example 60
+                     */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    listLeagueSeasons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested League data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonsResponse"];
+                };
+            };
+            /** @description The ETag has not changed. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            429: {
+                headers: {
+                    /**
+                     * @description Seconds to wait before retrying.
+                     * @example 60
+                     */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    listLeagueMembers: {
+        parameters: {
+            query?: {
+                freeAgent?: "true" | "false";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested League data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembersResponse"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            429: {
+                headers: {
+                    /**
+                     * @description Seconds to wait before retrying.
+                     * @example 60
+                     */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    getLeagueLive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested League data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveResponse"];
+                };
+            };
+            /** @description The ETag has not changed. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            429: {
+                headers: {
+                    /**
+                     * @description Seconds to wait before retrying.
+                     * @example 60
+                     */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    getLeagueHonours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested League data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HonoursResponse"];
+                };
+            };
+            /** @description The ETag has not changed. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            429: {
+                headers: {
+                    /**
+                     * @description Seconds to wait before retrying.
+                     * @example 60
+                     */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    getLeaguePlayerRatingHistory: {
+        parameters: {
+            query?: {
+                gamemode?: string;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+                /**
+                 * @description Which kind of game account the identifier is. Use a key from the League's `items` call: `mordhau` for a Mordhau PlayFab ID, `steam` for a SteamID64.
+                 * @example mordhau
+                 */
+                credential: string;
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested League data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RatingHistoryResponse"];
+                };
+            };
+            /** @description The ETag has not changed. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            429: {
+                headers: {
+                    /**
+                     * @description Seconds to wait before retrying.
+                     * @example 60
+                     */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    listLeagueTournaments: {
+        parameters: {
+            query?: {
+                status?: "scheduled" | "played" | "cancelled" | "all";
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested League data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentsResponse"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            429: {
+                headers: {
+                    /**
+                     * @description Seconds to wait before retrying.
+                     * @example 60
+                     */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    getLeagueTournament: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested League data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentResponse"];
+                };
+            };
+            /** @description The ETag has not changed. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            429: {
+                headers: {
+                    /**
+                     * @description Seconds to wait before retrying.
+                     * @example 60
+                     */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    listLeagueTournamentParticipants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested League data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentParticipantsResponse"];
+                };
+            };
+            /** @description The ETag has not changed. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            429: {
+                headers: {
+                    /**
+                     * @description Seconds to wait before retrying.
+                     * @example 60
+                     */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    addLeagueTournamentParticipant: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description New for each change. A retry with the same key makes the change once and answers as the first try did. Retries are matched by the key alone, not the body, so never reuse a key for a different change. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+                /** @description The tournament's id. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TournamentParticipantCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeResponse"];
+                };
+            };
+            /** @description Still queued: GET statusUrl until it is completed or failed. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeResponse"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listLeagueTournamentMatches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested League data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentMatchesResponse"];
+                };
+            };
+            /** @description The ETag has not changed. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            429: {
+                headers: {
+                    /**
+                     * @description Seconds to wait before retrying.
+                     * @example 60
+                     */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    getLeagueTournamentStandings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested League data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentStandingsResponse"];
+                };
+            };
+            /** @description The ETag has not changed. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            429: {
+                headers: {
+                    /**
+                     * @description Seconds to wait before retrying.
+                     * @example 60
+                     */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    getLeagueTournamentPlacements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested League data. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TournamentPlacementsResponse"];
+                };
+            };
+            /** @description The ETag has not changed. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+            /** @description A stable error code and explanatory message. Errors are never cached. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1684,6 +4150,180 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    cancelLeagueFixture: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description New for each change. A retry with the same key makes the change once and answers as the first try did. Retries are matched by the key alone, not the body, so never reuse a key for a different change. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+                /** @description The fixture's id. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixtureChangeResponse"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateLeagueFixture: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description New for each change. A retry with the same key makes the change once and answers as the first try did. Retries are matched by the key alone, not the body, so never reuse a key for a different change. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+                /** @description The fixture's id. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FixtureUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixtureChangeResponse"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };
@@ -1976,6 +4616,265 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LeagueError"];
+                };
+            };
+        };
+    };
+    exportLeagueData: {
+        parameters: {
+            query?: {
+                format?: "csv" | "json";
+                tournamentId?: string;
+                /** @description For player-stats: the gamemode whose Heir Rating to use. */
+                gamemode?: string;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+                dataset: "teams" | "players" | "matches" | "standings" | "tournaments" | "player-stats" | "tournament-participants" | "tournament-results" | "crowns-seasons" | "crowns-inventory" | "crowns-purchases";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The export file. */
+            200: {
+                headers: {
+                    /** @description How many rows it holds. */
+                    "X-Heir-Export-Rows"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "application/json": Record<string, unknown>[];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    reportLeagueFixtureResult: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description New for each change. A retry with the same key makes the change once and answers as the first try did. Retries are matched by the key alone, not the body, so never reuse a key for a different change. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+                /** @description The fixture's id. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FixtureResultRequest"];
+            };
+        };
+        responses: {
+            /** @description Done. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeResponse"];
+                };
+            };
+            /** @description Still queued: GET statusUrl until it is completed or failed. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeResponse"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getLeagueChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The League, as it appears in its Heir address: its vanity name (`heir.gg/nacl`) or its Discord server ID.
+                 * @example nacl
+                 */
+                league: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Completed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeResponse"];
+                };
+            };
+            /** @description Still queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeResponse"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A stable error code and explanatory message. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };
@@ -2401,6 +5300,487 @@ export interface operations {
                      */
                     "application/json": components["schemas"]["Error"];
                 };
+            };
+        };
+    };
+    webhook_schedule_published: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret. */
+                "Heir-Signature": string;
+                "Heir-Event": "schedule.published";
+                "Heir-Delivery": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The event's id; the same event sent twice has the same id. */
+                    id: string;
+                    /** @constant */
+                    type: "schedule.published";
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: uuid */
+                    leagueId: string;
+                    data: Record<string, unknown>;
+                };
+            };
+        };
+        responses: {
+            /** @description Received. Anything else is retried. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_fixture_created: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret. */
+                "Heir-Signature": string;
+                "Heir-Event": "fixture.created";
+                "Heir-Delivery": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The event's id; the same event sent twice has the same id. */
+                    id: string;
+                    /** @constant */
+                    type: "fixture.created";
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: uuid */
+                    leagueId: string;
+                    data: Record<string, unknown>;
+                };
+            };
+        };
+        responses: {
+            /** @description Received. Anything else is retried. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_fixture_moved: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret. */
+                "Heir-Signature": string;
+                "Heir-Event": "fixture.moved";
+                "Heir-Delivery": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The event's id; the same event sent twice has the same id. */
+                    id: string;
+                    /** @constant */
+                    type: "fixture.moved";
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: uuid */
+                    leagueId: string;
+                    data: Record<string, unknown>;
+                };
+            };
+        };
+        responses: {
+            /** @description Received. Anything else is retried. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_fixture_cancelled: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret. */
+                "Heir-Signature": string;
+                "Heir-Event": "fixture.cancelled";
+                "Heir-Delivery": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The event's id; the same event sent twice has the same id. */
+                    id: string;
+                    /** @constant */
+                    type: "fixture.cancelled";
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: uuid */
+                    leagueId: string;
+                    data: Record<string, unknown>;
+                };
+            };
+        };
+        responses: {
+            /** @description Received. Anything else is retried. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_fixture_stream: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret. */
+                "Heir-Signature": string;
+                "Heir-Event": "fixture.stream";
+                "Heir-Delivery": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The event's id; the same event sent twice has the same id. */
+                    id: string;
+                    /** @constant */
+                    type: "fixture.stream";
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: uuid */
+                    leagueId: string;
+                    data: Record<string, unknown>;
+                };
+            };
+        };
+        responses: {
+            /** @description Received. Anything else is retried. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_fixture_maps_set: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret. */
+                "Heir-Signature": string;
+                "Heir-Event": "fixture.maps.set";
+                "Heir-Delivery": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The event's id; the same event sent twice has the same id. */
+                    id: string;
+                    /** @constant */
+                    type: "fixture.maps.set";
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: uuid */
+                    leagueId: string;
+                    data: Record<string, unknown>;
+                };
+            };
+        };
+        responses: {
+            /** @description Received. Anything else is retried. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_result_recorded: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret. */
+                "Heir-Signature": string;
+                "Heir-Event": "result.recorded";
+                "Heir-Delivery": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The event's id; the same event sent twice has the same id. */
+                    id: string;
+                    /** @constant */
+                    type: "result.recorded";
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: uuid */
+                    leagueId: string;
+                    data: Record<string, unknown>;
+                };
+            };
+        };
+        responses: {
+            /** @description Received. Anything else is retried. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_tournament_started: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret. */
+                "Heir-Signature": string;
+                "Heir-Event": "tournament.started";
+                "Heir-Delivery": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The event's id; the same event sent twice has the same id. */
+                    id: string;
+                    /** @constant */
+                    type: "tournament.started";
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: uuid */
+                    leagueId: string;
+                    data: Record<string, unknown>;
+                };
+            };
+        };
+        responses: {
+            /** @description Received. Anything else is retried. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_tournament_match_reported: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret. */
+                "Heir-Signature": string;
+                "Heir-Event": "tournament.match.reported";
+                "Heir-Delivery": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The event's id; the same event sent twice has the same id. */
+                    id: string;
+                    /** @constant */
+                    type: "tournament.match.reported";
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: uuid */
+                    leagueId: string;
+                    data: Record<string, unknown>;
+                };
+            };
+        };
+        responses: {
+            /** @description Received. Anything else is retried. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_tournament_match_maps_set: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret. */
+                "Heir-Signature": string;
+                "Heir-Event": "tournament.match.maps.set";
+                "Heir-Delivery": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The event's id; the same event sent twice has the same id. */
+                    id: string;
+                    /** @constant */
+                    type: "tournament.match.maps.set";
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: uuid */
+                    leagueId: string;
+                    data: Record<string, unknown>;
+                };
+            };
+        };
+        responses: {
+            /** @description Received. Anything else is retried. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_tournament_completed: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret. */
+                "Heir-Signature": string;
+                "Heir-Event": "tournament.completed";
+                "Heir-Delivery": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The event's id; the same event sent twice has the same id. */
+                    id: string;
+                    /** @constant */
+                    type: "tournament.completed";
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: uuid */
+                    leagueId: string;
+                    data: Record<string, unknown>;
+                };
+            };
+        };
+        responses: {
+            /** @description Received. Anything else is retried. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_ratings_published: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret. */
+                "Heir-Signature": string;
+                "Heir-Event": "ratings.published";
+                "Heir-Delivery": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The event's id; the same event sent twice has the same id. */
+                    id: string;
+                    /** @constant */
+                    type: "ratings.published";
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: uuid */
+                    leagueId: string;
+                    data: Record<string, unknown>;
+                };
+            };
+        };
+        responses: {
+            /** @description Received. Anything else is retried. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhook_ping: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret. */
+                "Heir-Signature": string;
+                "Heir-Event": "ping";
+                "Heir-Delivery": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The event's id; the same event sent twice has the same id. */
+                    id: string;
+                    /** @constant */
+                    type: "ping";
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: uuid */
+                    leagueId: string;
+                    data: Record<string, unknown>;
+                };
+            };
+        };
+        responses: {
+            /** @description Received. Anything else is retried. */
+            "2XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

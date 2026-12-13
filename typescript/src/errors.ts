@@ -8,7 +8,7 @@ export class HeirInputError extends HeirError {
   override readonly name = "HeirInputError";
 }
 
-/** A successful HTTP response that is not a JSON object. */
+/** A successful HTTP response with invalid JSON or the wrong response shape. */
 export class HeirProtocolError extends HeirError {
   override readonly name = "HeirProtocolError";
 
@@ -58,10 +58,12 @@ export class HeirApiError extends HeirError {
     let body: unknown = text;
     try { body = text ? JSON.parse(text) : undefined; } catch { /* not JSON: keep the text */ }
     const envelope = isEnvelope(body) ? body : undefined;
+    const failedChange = response.status === 400 && body && typeof body === "object" &&
+      "status" in body && body.status === "failed" && "error" in body && typeof body.error === "string" ? body.error : undefined;
     return new HeirApiError({
       status: response.status,
-      code: envelope?.error ?? "unknown",
-      message: envelope?.message ?? `The API answered ${response.status}${response.statusText ? ` ${response.statusText}` : ""}.`,
+      code: envelope?.error ?? (failedChange ? "failed" : "unknown"),
+      message: envelope?.message ?? failedChange ?? `The API answered ${response.status}${response.statusText ? ` ${response.statusText}` : ""}.`,
       issues: Array.isArray(envelope?.issues) ? envelope.issues.filter(isIssue) : undefined,
       retryAfter: parseRetryAfter(response.headers.get("retry-after")),
       headers: response.headers,

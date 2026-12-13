@@ -20,7 +20,7 @@ const json = (body: unknown, init: {status?: number; headers?: Record<string, st
   new Response(JSON.stringify(body), {status: init.status ?? 200, headers: {"content-type": "application/json", ...init.headers}});
 const error = (status: number, code: string, message = "No.", headers: Record<string, string> = {}) => json({error: code, message}, {status, headers});
 
-const PLAYER = {player: {identifier: "A1B2C3D4E5F67890", displayName: "Ada", profileUrl: null, mmr: null, rank: null, heirRating: null, roster: null}};
+const PLAYER = {player: {identifier: "A1B2C3D4E5F67890", canonicalIdentifier: "A1B2C3D4E5F67890", displayName: "Ada", profileUrl: null, mmr: null, rank: null, heirRating: null, roster: null}};
 
 afterEach(() => {
   vi.useRealTimers();
@@ -57,6 +57,115 @@ describe("requests", () => {
     expect(request.method).toBe("POST");
     expect(request.headers.get("content-type")).toBe("application/json");
     expect(await request.json()).toEqual({credential: "steam", identifiers: ["76561198000000000"]});
+  });
+});
+
+describe("League automation", () => {
+  it("keeps optional filters including false and zero, with cursor paging only for schedule weeks", async () => {
+    const api = fakeApi(
+      () => json({weeks: [], page: 2, pageSize: 5, hasMore: true, nextToken: "token"}),
+      () => json({weeks: [], page: 3, pageSize: 5, hasMore: false, nextToken: null}),
+      () => json({members: [], total: 0, page: 0, pageSize: 2, hasMore: false}),
+      () => json({results: [], page: 1, pageSize: 3, hasMore: false}),
+      () => json({tournaments: [], page: 4, pageSize: 2, hasMore: false}),
+      () => json({entries: [], hasMore: false, nextToken: null}),
+      () => json({standings: [], hasMore: false, nextToken: null}),
+      () => json({fixtures: [], hasMore: false, nextToken: null}),
+      () => json({points: []})
+    );
+    const league = new Heir({fetch: api.fetch}).league("nacl");
+    const from = "2026-12-07T00:00:00Z";
+    const weeks = await league.schedules({from, pageSize: 5, page: 2});
+    expect((await weeks.next())?.body.page).toBe(3);
+    expect((await league.members({freeAgent: false, page: 0})).members).toEqual([]);
+    await league.results({season: 0, order: "asc", rosterId: "r", page: 1});
+    await league.tournaments({status: "scheduled", page: 4});
+    await league.leaderboard({metric: "stat", stat: "goals"});
+    await league.standings({season: 1});
+    await league.fixtures({status: "all", week: "2026-12-07", order: "desc", rosterId: "r"});
+    await league.playerRatingHistory("steam", "one/a", {gamemode: "custom:mode"});
+    expect(api.requests.slice(1).map(request => Object.fromEntries(new URL(request.url).searchParams))).toEqual([
+      {from, pageSize: "5", nextToken: "token"}, {freeAgent: "false", page: "0"},
+      {season: "0", order: "asc", rosterId: "r", page: "1"}, {status: "scheduled", page: "4"},
+      {metric: "stat", stat: "goals"}, {season: "1"}, {status: "all", week: "2026-12-07", order: "desc", rosterId: "r"},
+      {gamemode: "custom:mode"}
+    ]);
+    expect(api.requests[8]!.url).toContain("/steam/one%2Fa/rating-history");
+  });
+
+  it("continues a previous Season's standings by page number when the API has no cursor", async () => {
+    const api = fakeApi(
+      () => json({standings: [{name:"A"}], page:0, pageSize:1, nextToken:null, hasMore:true}),
+      () => json({standings: [{name:"B"}], page:1, pageSize:1, nextToken:null, hasMore:false})
+    );
+    const first = await new Heir({fetch:api.fetch}).league("nacl").standings({season:1,pageSize:1});
+    expect(first.hasMore).toBe(true);
+    expect(first.nextToken).toBeNull();
+    const next = await first.next();
+    expect(next?.items[0]?.name).toBe("B");
+    expect(await next?.next()).toBeNull();
+    expect(Object.fromEntries(new URL(api.requests[1]!.url).searchParams)).toEqual({season:"1",pageSize:"1",page:"1"});
+  });
+
+  it("preserves the PATCH body and generated key across retries and starts a fresh change for the next call", async () => {
+    const changed = () => json({fixtureId: "f"}, {headers: {"cache-control": "max-age=60"}});
+    const api = fakeApi(() => error(503, "busy", "Busy", {"retry-after": "0"}), changed, changed, changed);
+    const league = new Heir({fetch: api.fetch, apiKey: "test-key"}).league("nacl");
+    const headers = {"IDEMPOTENCY-KEY": "ignored-key", authorization: "ignored", "Content-Type": "text/plain", "X-Source": "test"};
+    await league.updateFixture("f", {streamUrl: null}, {headers});
+    await league.updateFixture("f", {streamUrl: null}, {headers});
+    await league.cancelFixture("f", {headers, idempotencyKey: "cancel-0001"});
+    const keys = api.requests.map(r => r.headers.get("idempotency-key"));
+    expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(keys[0]).toBe(keys[1]);
+    expect(keys[2]).not.toBe(keys[1]);
+    expect(keys[3]).toBe("cancel-0001");
+    for (const request of api.requests.slice(0, 3)) {
+      expect(request.method).toBe("PATCH");
+      expect(request.headers.get("content-type")).toBe("application/json");
+      expect(request.headers.get("authorization")).toBe("Bearer test-key");
+      expect(request.headers.get("x-source")).toBe("test");
+      expect(await request.json()).toEqual({streamUrl: null});
+    }
+    expect(api.requests[3]!.method).toBe("DELETE");
+    expect(api.requests[3]!.body).toBeNull();
+    expect(api.requests[3]!.headers.has("content-type")).toBe(false);
+  });
+
+  it("refuses unsupported dry runs and invalid League write keys before calling fetch", async () => {
+    const api = fakeApi();
+    const league = new Heir({fetch: api.fetch}).league("nacl");
+    // @ts-expect-error League writes have no dry run, even when other SDK writes do.
+    await expect(league.cancelFixture("id", {dryRun: true})).rejects.toMatchObject({name:"HeirInputError"});
+    for (const idempotencyKey of ["short", "invalid key", "x".repeat(201)]) {
+      await expect(league.cancelFixture("id", {idempotencyKey})).rejects.toMatchObject({name:"HeirInputError"});
+    }
+    expect(api.calls()).toBe(0);
+  });
+
+  it("returns a queued change, polls without cache, and preserves the failure message and original body", async () => {
+    const queued = {id: "job", status: "queued", result: null, error: null, statusUrl: "/changes/job"};
+    const failed = {...queued, status: "failed", statusUrl: null, error: "Already played."};
+    const waiting = () => json(queued, {status: 202, headers: {"cache-control":"max-age=60"}});
+    const api = fakeApi(waiting, waiting, () => json(failed, {status: 400}));
+    const league = new Heir({fetch: api.fetch}).league("nacl");
+    const job = await league.reportFixtureResult("fixture", {winnerRosterId: "roster", winnerScore: 2, loserScore: 1});
+    expect(job.status).toBe("queued");
+    expect((await league.change(job.id)).status).toBe("queued");
+    await expect(league.change(job.id)).rejects.toMatchObject({name:"HeirApiError", status:400, code:"failed", message:"Already played.", body:failed});
+    expect(api.calls()).toBe(3);
+  });
+
+  it("only accepts JSON arrays of objects on exports and always fetches a fresh copy", async () => {
+    const api = fakeApi(() => json([{n:1}], {headers: {"cache-control": "public,max-age=60"}}),
+      () => json([]), () => json({}), () => json([null]), () => json([]));
+    const league = new Heir({fetch:api.fetch}).league("nacl");
+    expect(await league.exportData("tournament-results", {tournamentId:"cup"})).toEqual([{n:1}]);
+    expect(await league.exportData("tournament-results", {tournamentId:"cup"})).toEqual([]);
+    expect(Object.fromEntries(new URL(api.requests[0]!.url).searchParams)).toEqual({tournamentId:"cup",format:"json"});
+    await expect(league.exportData("teams")).rejects.toMatchObject({name:"HeirProtocolError"});
+    await expect(league.exportData("teams")).rejects.toMatchObject({name:"HeirProtocolError"});
+    await expect(league.config()).rejects.toMatchObject({name:"HeirProtocolError"});
   });
 });
 

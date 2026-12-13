@@ -87,6 +87,14 @@ class HeirAPIError(HeirError):
             if isinstance(body, dict) and isinstance(body.get("error"), str) and isinstance(body.get("message"), str)
             else None
         )
+        if (
+            response.status_code == 400
+            and envelope is None
+            and isinstance(body, dict)
+            and body.get("status") == "failed"
+            and isinstance(body.get("error"), str)
+        ):
+            envelope = {"error": "failed", "message": body["error"]}
         raw_issues = envelope.get("issues") if envelope else None
         issues = (
             [

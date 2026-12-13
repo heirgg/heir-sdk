@@ -74,10 +74,17 @@ func newAPIError(response *http.Response, body []byte) *APIError {
 	apiErr := &APIError{StatusCode: response.StatusCode, Code: "unknown", Header: response.Header, Body: body, RetryAfter: retryAfter, retryAfterValid: retryAfterValid}
 	var envelope struct {
 		Error   string     `json:"error"`
+		Status  string     `json:"status"`
 		Message string     `json:"message"`
 		Issues  []APIIssue `json:"issues"`
 	}
-	if json.Unmarshal(body, &envelope) == nil && envelope.Error != "" && envelope.Message != "" {
+	if json.Unmarshal(body, &envelope) != nil {
+		apiErr.Message = fmt.Sprintf("The API answered %d %s.", response.StatusCode, http.StatusText(response.StatusCode))
+		return apiErr
+	}
+	if envelope.Status == "failed" && envelope.Error != "" {
+		apiErr.Code, apiErr.Message = "failed", envelope.Error
+	} else if envelope.Error != "" && envelope.Message != "" {
 		apiErr.Code, apiErr.Message, apiErr.Issues = envelope.Error, envelope.Message, envelope.Issues
 	} else {
 		apiErr.Message = fmt.Sprintf("The API answered %d %s.", response.StatusCode, http.StatusText(response.StatusCode))
