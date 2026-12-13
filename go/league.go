@@ -188,7 +188,8 @@ func (l *League) Standings(ctx context.Context, query *StandingsQuery, options .
 	return page, nil
 }
 
-// Fixtures reads fixtures in scheduled-time order: scheduled by default, or played or cancelled by Status.
+// Fixtures reads fixtures in scheduled-time order. With no Status, week/date filters
+// include all statuses; otherwise only scheduled fixtures are returned.
 func (l *League) Fixtures(ctx context.Context, query *FixturesQuery, options ...RequestOption) (*Page[Fixture, *FixturesResponse], error) {
 	q := valueOf(query)
 	values := listValues("", "", q.Page, q.PageSize, q.NextToken)

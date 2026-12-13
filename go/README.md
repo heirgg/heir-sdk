@@ -69,7 +69,7 @@ A nil query means the API's defaults.
 
 Use `Schedules` to page by week. `Results`, `Members`, and `Tournaments` expose numbered pages. Read a bracket with `TournamentMatches`. Use `ExportData` with a read-scoped key to retrieve JSON rows.
 
-A write-scoped key can call `CreateFixture`, `UpdateFixture`, `ClearFixtureStream`, `CancelFixture`, `ReportFixtureResult`, and `AddTournamentParticipant`. These requests change League data. The client generates a key per call. Supply `WithIdempotencyKey` with the same value when retrying an uncertain request. Follow a queued response with `Change` using its ID. A refusal returns an API error. League writes reject `DryRun()`.
+A write-scoped key can call `CreateFixture`, `UpdateFixture`, `ClearFixtureStream`, `CancelFixture`, `ReportFixtureResult`, and `AddTournamentParticipant`. These requests change League data. The client generates a key per call. Supply `WithIdempotencyKey` with the same value when retrying an uncertain request. Follow a queued response with `Change` using its ID. A refusal returns an API error. League writes reject `DryRun()` and explicitly empty or invalid idempotency keys before sending (`*ConfigError`, field `idempotencyKey`). Keys must contain 8–200 letters, digits, underscores, periods, colons or hyphens.
 
 ## Submit stats
 

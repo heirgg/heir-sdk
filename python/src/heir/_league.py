@@ -370,7 +370,11 @@ class League(_LeagueCalls):
         next_token: str | None = None,
         options: RequestOptions | None = None,
     ) -> Page[Fixture, FixturesResponse]:
-        """Fixtures in scheduled-time order: scheduled by default, or played or cancelled with ``status``."""
+        """Fixtures in scheduled-time order.
+
+        Without ``status``, week/date filters include all statuses; otherwise
+        only scheduled fixtures are returned.
+        """
         body = self._client._send(
             self._get(
                 "/fixtures",

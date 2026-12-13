@@ -3,6 +3,7 @@ package heir
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -61,5 +62,49 @@ func TestHistoricalStandings(t *testing.T) {
 	}
 	if q := h.api.requests[1].URL.Query(); q.Get("page") != "1" || q.Get("season") != "3" || q.Has("nextToken") {
 		t.Fatalf("query %v", q)
+	}
+}
+
+func TestLeagueChangeIdempotencyKeyOptions(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name    string
+		options []RequestOption
+		valid   bool
+		key     string
+	}{
+		{name: "omitted", valid: true},
+		{name: "empty", options: []RequestOption{WithIdempotencyKey("")}},
+		{name: "too short", options: []RequestOption{WithIdempotencyKey("short")}},
+		{name: "invalid characters", options: []RequestOption{WithIdempotencyKey("invalid key")}},
+		{name: "too long", options: []RequestOption{WithIdempotencyKey(strings.Repeat("a", 201))}},
+		{name: "minimum", options: []RequestOption{WithIdempotencyKey("abcdefgh")}, valid: true, key: "abcdefgh"},
+		{name: "all allowed characters", options: []RequestOption{WithIdempotencyKey("AZaz09_.:-")}, valid: true, key: "AZaz09_.:-"},
+		{name: "maximum", options: []RequestOption{WithIdempotencyKey(strings.Repeat("a", 200))}, valid: true, key: strings.Repeat("a", 200)},
+		{name: "last option empty", options: []RequestOption{WithIdempotencyKey("valid-key"), WithIdempotencyKey("")}},
+		{name: "last option valid", options: []RequestOption{WithIdempotencyKey(""), WithIdempotencyKey("valid-key")}, valid: true, key: "valid-key"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			h := newHarness([]step{respond(200, `{"fixtureId":"fixture"}`), respond(200, `{"fixtureId":"fixture"}`)})
+			for attempt := 0; attempt < 2; attempt++ {
+				_, err := h.Client.League("example").CancelFixture(context.Background(), "fixture", tc.options...)
+				if !tc.valid {
+					var config *ConfigError
+					if !errors.As(err, &config) || config.Field != "idempotencyKey" || h.api.calls() != 0 {
+						t.Fatalf("error=%v calls=%d", err, h.api.calls())
+					}
+					continue
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				key := h.api.requests[attempt].Header.Get("Idempotency-Key")
+				if !leagueChangeKey.MatchString(key) || (tc.key != "" && key != tc.key) {
+					t.Fatalf("unexpected key %q", key)
+				}
+			}
+		})
 	}
 }

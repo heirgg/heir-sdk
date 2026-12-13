@@ -1,7 +1,7 @@
 ---
 title: "Go source reference"
 description: "Every exported Go SDK declaration, model field, enum constant, and method, generated from the SDK source."
-sdkSourceHash: "d8bb6d537314c6b363c42de3ab293ba20340cb81e5184c89068d8b0c68f1938d"
+sdkSourceHash: "edf91a97e720067a68622257b9e88d4dff11705efc92d9cce4841b980f26456f"
 ---
 
 This reference is generated from the SDK's root Go package and includes every exported declaration. It omits implementation bodies and private fields. For installation and complete workflows, start with [Go SDK](/sdk/go).
@@ -38,7 +38,7 @@ DryRun checks a stat tracking write without storing anything: the answer says wh
 func DryRun() RequestOption
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/client.go#L169).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/client.go#L175).
 
 ### NewClient
 
@@ -71,7 +71,7 @@ NoCache asks the API even when a fresh cached answer exists.
 func NoCache() RequestOption
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/client.go#L172).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/client.go#L178).
 
 ### WithAPIKey
 
@@ -115,18 +115,18 @@ WithHeader adds a header to one call. Calls with custom headers bypass the cache
 func WithHeader(name, value string) RequestOption
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/client.go#L176).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/client.go#L182).
 
 ### WithIdempotencyKey
 
-WithIdempotencyKey sets a stat tracking write's Idempotency-Key: your own value unique to this request. The client generates one per call, so its own retries never write twice; set it yourself when your code may send the same request again later, so the API answers as it did the first time.
+WithIdempotencyKey sets a League or stat tracking write's Idempotency-Key: your own value unique to this request. The client generates one per call, so its own retries never write twice; set it yourself when your code may send the same request again later, so the API answers as it did the first time. League writes reject an explicitly empty or invalid key before sending. Stat tracking writes use a generated fallback for an empty key.
 
 
 ```go
 func WithIdempotencyKey(key string) RequestOption
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/client.go#L164).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/client.go#L167).
 
 ### WithMaxRetries
 
@@ -3102,7 +3102,7 @@ CheckEligibility checks up to 100 game accounts against a fixture and one of its
 func (l *League) CheckEligibility(ctx context.Context, request EligibilityRequest, options ...RequestOption) (*EligibilityResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L232).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L233).
 
 #### League.ClearFixtureStream
 
@@ -3124,7 +3124,7 @@ Config reads the League's game credentials, active gamemodes, rating categories,
 func (l *League) Config(ctx context.Context, options ...RequestOption) (*LeagueConfigResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L226).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L227).
 
 #### League.CreateFixture
 
@@ -3166,18 +3166,18 @@ Fixture reads one fixture: its Rosters, time, status, stream link and recorded r
 func (l *League) Fixture(ctx context.Context, id string, options ...RequestOption) (*FixtureResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L216).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L217).
 
 #### League.Fixtures
 
-Fixtures reads fixtures in scheduled-time order: scheduled by default, or played or cancelled by Status.
+Fixtures reads fixtures in scheduled-time order. With no Status, week/date filters include all statuses; otherwise only scheduled fixtures are returned.
 
 
 ```go
 func (l *League) Fixtures(ctx context.Context, query *FixturesQuery, options ...RequestOption) (*Page[Fixture, *FixturesResponse], error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L192).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L193).
 
 #### League.Honours
 
@@ -3202,7 +3202,7 @@ Inventories reads the same for up to 100 game accounts at once, such as everyone
 func (l *League) Inventories(ctx context.Context, credential string, request InventoryBatchRequest, options ...RequestOption) (*InventoryBatchResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L246).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L247).
 
 #### League.Inventory
 
@@ -3213,7 +3213,7 @@ Inventory reads the items one game account's owner holds in the League's shop ri
 func (l *League) Inventory(ctx context.Context, credential, identifier string, query *InventoryQuery, options ...RequestOption) (*InventoryResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L237).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L238).
 
 #### League.Items
 
@@ -3224,7 +3224,7 @@ Items reads every item the League's shop knows, and the kinds of game account it
 func (l *League) Items(ctx context.Context, options ...RequestOption) (*LeagueItemsResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L251).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L252).
 
 #### League.Leaderboard
 
@@ -3271,7 +3271,7 @@ Match reads an official result or approved recording by UUID.
 func (l *League) Match(ctx context.Context, id string, options ...RequestOption) (*MatchResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L221).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L222).
 
 #### League.Members
 

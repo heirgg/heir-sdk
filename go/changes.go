@@ -26,7 +26,7 @@ func leagueWrite[T any](
 	if opts.dryRun {
 		return nil, &ConfigError{Field: "dryRun", Message: "League changes do not support a dry run"}
 	}
-	if opts.idempotencyKey == "" {
+	if !opts.idempotencyKeySet {
 		options = append(append([]RequestOption{}, options...), WithIdempotencyKey(NewIdempotencyKey()))
 	} else if !leagueChangeKey.MatchString(opts.idempotencyKey) {
 		return nil, &ConfigError{Field: "idempotencyKey", Message: "invalid League Idempotency-Key"}
