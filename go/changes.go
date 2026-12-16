@@ -354,7 +354,8 @@ func (l *League) TournamentMatches(
 	)
 }
 
-// TournamentStandings reads the group standings.
+// TournamentStandings reads standings by stage and group.
+// Keep optional exact points and tiebreaks as decimal strings.
 func (l *League) TournamentStandings(
 	ctx context.Context,
 	id string,
@@ -467,6 +468,8 @@ func (l *League) ExportData(
 
 // ReportFixtureResult reports a result or forfeit. Poll Change while queued.
 // Requires write scope. Reuse WithIdempotencyKey when retrying the same change.
+// For played results, copy any Fixture assignment into a scorecard in side order.
+// The key must cover each Game.
 func (l *League) ReportFixtureResult(
 	ctx context.Context,
 	id string,

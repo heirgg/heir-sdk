@@ -1,19 +1,24 @@
 # heir-sdk
 
-The official Python client for the [Heir public API](https://api.heir.gg/public/v1/openapi.json): League players, ratings, rosters, schedules, results, inventory, fixture eligibility, and stat submission. Requires Python 3.10 or later. Includes synchronous and asynchronous clients with typed Pydantic models.
+The official Python client for the [Heir public API](https://docs.heir.gg/api): League players, ratings, rosters, schedules, results, inventory, fixture eligibility, and stat submission. Requires Python 3.10 or later. Includes synchronous and asynchronous clients with typed Pydantic models.
 
 ```bash
 pip install heir-sdk
 ```
 
+These examples follow the SDK source snapshot. Check the package version before installing from a registry.
+
 ## Read a League
 
-Public reads need no key. The unauthenticated limit is 120 requests per minute per address across Leagues.
+For an existing integration, check that `HEIR_API_KEY` is present before startup. Run `client.league(ref).config()` with the issuing League’s vanity name or ID to verify access. Confirm the required scopes separately.
+
+Every request requires a League developer key. An Organizer creates it under **Settings → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401.
 
 ```python
+import os
 from heir import Heir
 
-with Heir() as client:
+with Heir(api_key=os.environ["HEIR_API_KEY"]) as client:
     league = client.league("nacl")  # vanity name or Discord server ID
     answer = league.player("mordhau", "A1B2C3D4E5F67890")
     if answer.player:
@@ -70,13 +75,14 @@ Both clients expose the same operations. Await each method on the asynchronous c
 `AsyncHeir` exposes the same operations, awaited. Use `async for` for pages. The SDK tests both asyncio and Trio; install Trio separately if it is your application's backend.
 
 ```python
+import os
 import asyncio
 
 from heir import AsyncHeir
 
 
 async def main() -> None:
-    async with AsyncHeir() as client:
+    async with AsyncHeir(api_key=os.environ["HEIR_API_KEY"]) as client:
         page = await client.league("nacl").rosters()
         async for roster in page:
             print(roster.name)
@@ -132,9 +138,17 @@ The SDK retries 429 and 503 responses up to `max_retries` times (default 2). Rea
 ## Configuration, caching, and lifetime
 
 ```python
+import os
 from heir import Heir, RequestOptions
 
-with Heir(timeout=30.0, max_retries=2, max_retry_delay=30.0, cache=True, user_agent="my-server/1.0") as client:
+with Heir(
+    api_key=os.environ["HEIR_API_KEY"],
+    timeout=30.0,
+    max_retries=2,
+    max_retry_delay=30.0,
+    cache=True,
+    user_agent="my-server/1.0",
+) as client:
     answer = client.league("nacl").player("mordhau", "A1B2C3D4E5F67890", options=RequestOptions(no_cache=True))
     print(answer.player)
 ```

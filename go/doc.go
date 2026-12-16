@@ -5,8 +5,8 @@
 //	nacl := client.League("nacl")
 //	answer, err := nacl.Player(ctx, "mordhau", "A1B2C3D4E5F67890", nil)
 //
-// Reads work without a key. Eligibility checks and stat submission need the League's developer key. The types in
-// types_*.gen.go are generated from the API's OpenAPI documents in ../spec by `go generate`.
+// Each call requires a key issued by the requested League. Use WithAPIKey.
+// The types in types_*.gen.go are generated from the OpenAPI documents by go generate.
 package heir
 
 //go:generate go run -C internal/gen .

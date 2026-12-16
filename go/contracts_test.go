@@ -3,14 +3,32 @@ package heir
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 )
 
-func TestSharedOperationContracts(t *testing.T) {
+type contractFixtures struct {
+	Cases []struct {
+		OperationID  string          `json:"operationId"`
+		Method       string          `json:"method"`
+		Path         string          `json:"path"`
+		RequestBody  json.RawMessage `json:"requestBody"`
+		ResponseBody json.RawMessage `json:"responseBody"`
+	} `json:"cases"`
+	Scoring struct {
+		Forbidden      json.RawMessage `json:"forbidden"`
+		Missing        json.RawMessage `json:"missing"`
+		CorrectedAward MatchAward      `json:"correctedAward"`
+	} `json:"scoring"`
+}
+
+func readContractFixtures(t *testing.T) contractFixtures {
+	t.Helper()
 	raw, err := os.ReadFile("../tests/contracts.json")
 	if os.IsNotExist(err) {
 		t.Skip("shared fixtures are available in the repository checkout")
@@ -18,18 +36,15 @@ func TestSharedOperationContracts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var fixtures struct {
-		Cases []struct {
-			OperationID  string          `json:"operationId"`
-			Method       string          `json:"method"`
-			Path         string          `json:"path"`
-			RequestBody  json.RawMessage `json:"requestBody"`
-			ResponseBody json.RawMessage `json:"responseBody"`
-		} `json:"cases"`
-	}
+	var fixtures contractFixtures
 	if err := json.Unmarshal(raw, &fixtures); err != nil {
 		t.Fatal(err)
 	}
+	return fixtures
+}
+
+func TestSharedOperationContracts(t *testing.T) {
+	fixtures := readContractFixtures(t)
 	ctx := context.Background()
 	const credential, identifier, id = "mordhau", "A1B2C3D4E5F67890", "9f6d2a70-0000-4000-8000-000000000000"
 	type invoke func(*testing.T, *Client, json.RawMessage) (any, error)
@@ -203,6 +218,70 @@ func TestSharedOperationContracts(t *testing.T) {
 	}
 }
 
+func TestMixedFixtureReport(t *testing.T) {
+	t.Parallel()
+	fixtures := readContractFixtures(t)
+	var request, queued, original json.RawMessage
+	for _, fixture := range fixtures.Cases {
+		switch fixture.OperationID {
+		case "reportLeagueFixtureResult":
+			request, queued = fixture.RequestBody, fixture.ResponseBody
+		case "getLeagueMatch":
+			original = fixture.ResponseBody
+		}
+	}
+	report := contractBody[FixtureResultRequest](t, request)
+	summary := report
+	summary.Scorecard = nil
+	corrected := contractBody[MatchResponse](t, original)
+	corrected.Match.Award = &fixtures.Scoring.CorrectedAward
+	after, err := json.Marshal(corrected)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := newHarness([]step{
+		respond(403, string(fixtures.Scoring.Forbidden)),
+		respond(400, string(fixtures.Scoring.Missing)),
+		respond(503, "{}"),
+		respond(202, string(queued)),
+		respond(200, string(original)),
+		respond(200, string(after)),
+	}, WithAPIKey("contract-key"))
+	ctx := context.Background()
+	league := h.League("nacl")
+	const id = "9f6d2a70-0000-4000-8000-000000000000"
+	_, err = league.ReportFixtureResult(ctx, id, report)
+	var refusal *APIError
+	if !errors.As(err, &refusal) || refusal.StatusCode != 403 || refusal.Code != "forbidden" {
+		t.Fatalf("expected gamemode permission error, got %v", err)
+	}
+	_, err = league.ReportFixtureResult(ctx, id, summary)
+	if !errors.As(err, &refusal) || refusal.StatusCode != 400 || refusal.Code != "failed" {
+		t.Fatalf("expected missing scorecard error, got %v", err)
+	}
+	job, err := league.ReportFixtureResult(
+		ctx,
+		id,
+		report,
+		WithIdempotencyKey("mixed-week-1"),
+	)
+	if err != nil || job.Status != ChangeResponseStatusQueued || h.api.calls() != 4 {
+		t.Fatalf("queued report=%v err=%v attempts=%d", job, err, h.api.calls())
+	}
+	for i := 2; i < 4; i++ {
+		if h.api.requests[i].Header.Get("Idempotency-Key") != "mixed-week-1" {
+			t.Fatal("retry changed the scorecard key")
+		}
+		assertContractJSON(t, []byte(h.api.bodies[i]), request)
+	}
+	for _, want := range [][]string{{"24", "9"}, {"24", "8"}} {
+		answer, err := league.Match(ctx, id)
+		if err != nil || answer.Match.Award == nil || !slices.Equal(answer.Match.Award.Points, want) {
+			t.Fatalf("expected current points %v, got %v err=%v", want, answer, err)
+		}
+	}
+}
+
 func contractBody[T any](t *testing.T, raw json.RawMessage) T {
 	t.Helper()
 	var body T
@@ -349,5 +428,47 @@ func TestLeagueReadsKeepTeamRatingRulesAndGamemodeTeamMMRs(t *testing.T) {
 	}
 	if encoded, err := json.Marshal(rosters.Rosters[0]); err != nil || strings.Contains(string(encoded), "gamemodeTeamMmrs") {
 		t.Fatalf("absent gamemodeTeamMmrs encoded: %s %v", encoded, err)
+	}
+}
+
+// TestOfficialMatchReplay uses the same synthetic PostgreSQL responses as TypeScript and Python.
+func TestOfficialMatchReplay(t *testing.T) {
+	data, err := os.ReadFile("../tests/scoring-replay.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rows []json.RawMessage
+	if err := json.Unmarshal(data, &rows); err != nil {
+		t.Fatal(err)
+	}
+	want := [][]string{nil, {"24", "9"}, nil, {"9", "24"}, {"10", "4"}, {"17.1", "12"}}
+	if len(rows) != len(want) {
+		t.Fatalf("got %d official reads", len(rows))
+	}
+	for i, row := range rows {
+		value := contractBody[MatchResponse](t, row)
+		t.Run(value.Match.ID+"-"+value.Match.Status, func(t *testing.T) {
+			h := newHarness([]step{respond(200, string(row))}, WithAPIKey("contract-key"))
+			reply, err := h.Client.League("nacl").Match(context.Background(), value.Match.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			match := reply.Match
+			if (match.Status == "voided") != (i == 2) || !slices.Equal(match.AwardSides, value.Match.AwardSides) {
+				t.Fatalf("unexpected official result %+v", match)
+			}
+			if want[i] == nil {
+				if match.Award != nil {
+					t.Fatal("absent points became an award")
+				}
+				return
+			}
+			if match.Award == nil || !slices.Equal(match.Award.Points, want[i]) {
+				t.Fatalf("want %v, got %+v", want[i], match.Award)
+			}
+			if i == 4 && match.Award.Reason != "ruling" {
+				t.Fatal("missing administrative outcome")
+			}
+		})
 	}
 }

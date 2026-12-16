@@ -1,0 +1,289 @@
+[
+  {
+    "match": {
+      "id": "9f6d2a70-0000-4000-8000-000000000001",
+      "kind": "official",
+      "status": "approved",
+      "playedAt": "2030-06-04T00:25:00.000Z",
+      "officialMatchId": "9f6d2a70-0000-4000-8000-000000000001",
+      "result": {
+        "winnerRosterId": "9f6d2a70-0000-4000-8000-000000000002",
+        "loserRosterId": "9f6d2a70-0000-4000-8000-000000000003",
+        "winnerScore": 2,
+        "loserScore": 1
+      },
+      "ratingStatus": "not-rated",
+      "games": [
+        {
+          "gamemode": "DM",
+          "players": []
+        },
+        {
+          "gamemode": "SKM",
+          "players": []
+        },
+        {
+          "gamemode": "HPT",
+          "players": []
+        },
+        {
+          "gamemode": "SKM",
+          "players": []
+        }
+      ]
+    }
+  },
+  {
+    "match": {
+      "award": {
+        "status": "complete",
+        "winnerId": "9f6d2a70-0000-4000-8000-000000000004",
+        "score": [
+          2,
+          1
+        ],
+        "points": [
+          "24",
+          "9"
+        ],
+        "reason": "played",
+        "breakdown": {
+          "match": [
+            "3",
+            "0"
+          ],
+          "gameWins": [
+            "4",
+            "2"
+          ],
+          "units": [
+            "14",
+            "7"
+          ],
+          "bonus": [
+            "3",
+            "0"
+          ],
+          "withheld": null
+        }
+      },
+      "awardSides": [
+        "9f6d2a70-0000-4000-8000-000000000004",
+        "9f6d2a70-0000-4000-8000-000000000005"
+      ],
+      "pointsSeason": 1,
+      "id": "9f6d2a70-0000-4000-8000-000000000006",
+      "kind": "official",
+      "status": "approved",
+      "playedAt": "2026-12-16T00:48:19.343Z",
+      "officialMatchId": "9f6d2a70-0000-4000-8000-000000000006",
+      "result": {
+        "winnerRosterId": "9f6d2a70-0000-4000-8000-000000000004",
+        "loserRosterId": "9f6d2a70-0000-4000-8000-000000000005",
+        "winnerScore": 2,
+        "loserScore": 1
+      },
+      "ratingStatus": "not-rated",
+      "games": []
+    }
+  },
+  {
+    "match": {
+      "id": "9f6d2a70-0000-4000-8000-000000000006",
+      "kind": "official",
+      "status": "voided",
+      "playedAt": "2026-12-16T00:48:19.343Z",
+      "officialMatchId": "9f6d2a70-0000-4000-8000-000000000006",
+      "result": {
+        "winnerRosterId": "9f6d2a70-0000-4000-8000-000000000004",
+        "loserRosterId": "9f6d2a70-0000-4000-8000-000000000005",
+        "winnerScore": 2,
+        "loserScore": 1
+      },
+      "ratingStatus": "not-rated",
+      "games": []
+    }
+  },
+  {
+    "match": {
+      "award": {
+        "status": "complete",
+        "winnerId": "9f6d2a70-0000-4000-8000-000000000005",
+        "score": [
+          1,
+          2
+        ],
+        "points": [
+          "9",
+          "24"
+        ],
+        "reason": "played",
+        "breakdown": {
+          "match": [
+            "0",
+            "3"
+          ],
+          "gameWins": [
+            "2",
+            "4"
+          ],
+          "units": [
+            "7",
+            "14"
+          ],
+          "bonus": [
+            "0",
+            "3"
+          ],
+          "withheld": null
+        }
+      },
+      "awardSides": [
+        "9f6d2a70-0000-4000-8000-000000000004",
+        "9f6d2a70-0000-4000-8000-000000000005"
+      ],
+      "pointsSeason": 1,
+      "id": "9f6d2a70-0000-4000-8000-000000000007",
+      "kind": "official",
+      "status": "approved",
+      "playedAt": "2026-12-16T00:48:19.643Z",
+      "officialMatchId": "9f6d2a70-0000-4000-8000-000000000007",
+      "result": {
+        "winnerRosterId": "9f6d2a70-0000-4000-8000-000000000005",
+        "loserRosterId": "9f6d2a70-0000-4000-8000-000000000004",
+        "winnerScore": 2,
+        "loserScore": 1
+      },
+      "ratingStatus": "not-rated",
+      "games": []
+    }
+  },
+  {
+    "match": {
+      "award": {
+        "status": "complete",
+        "winnerId": "9f6d2a70-0000-4000-8000-000000000005",
+        "score": [
+          1,
+          0
+        ],
+        "points": [
+          "10",
+          "4"
+        ],
+        "reason": "ruling",
+        "breakdown": {
+          "match": [
+            "1",
+            "1"
+          ],
+          "gameWins": [
+            "2",
+            "0"
+          ],
+          "units": [
+            "7",
+            "3"
+          ],
+          "bonus": [
+            "0",
+            "0"
+          ],
+          "withheld": "Administrative outcome"
+        }
+      },
+      "awardSides": [
+        "9f6d2a70-0000-4000-8000-000000000004",
+        "9f6d2a70-0000-4000-8000-000000000005"
+      ],
+      "pointsSeason": 1,
+      "id": "9f6d2a70-0000-4000-8000-000000000008",
+      "kind": "official",
+      "status": "approved",
+      "playedAt": "2026-12-16T00:48:20.042Z",
+      "officialMatchId": "9f6d2a70-0000-4000-8000-000000000008",
+      "result": {
+        "winnerRosterId": "9f6d2a70-0000-4000-8000-000000000005",
+        "loserRosterId": "9f6d2a70-0000-4000-8000-000000000004",
+        "winnerScore": 0,
+        "loserScore": 1
+      },
+      "ratingStatus": "not-rated",
+      "games": []
+    }
+  },
+  {
+    "match": {
+      "award": {
+        "status": "complete",
+        "winnerId": "9f6d2a70-0000-4000-8000-000000000009",
+        "score": [
+          1,
+          0
+        ],
+        "points": [
+          "17.1",
+          "12"
+        ],
+        "reason": "played",
+        "breakdown": {
+          "match": [
+            "3",
+            "0"
+          ],
+          "gameWins": [
+            "1.1",
+            "0"
+          ],
+          "units": [
+            "13",
+            "12"
+          ],
+          "bonus": [
+            "0",
+            "0"
+          ],
+          "withheld": null
+        }
+      },
+      "awardSides": [
+        "9f6d2a70-0000-4000-8000-000000000009",
+        "9f6d2a70-0000-4000-8000-000000000010"
+      ],
+      "pointsSeason": 1,
+      "id": "9f6d2a70-0000-4000-8000-000000000011",
+      "kind": "official",
+      "status": "approved",
+      "playedAt": "2026-12-16T00:47:21.212Z",
+      "officialMatchId": "9f6d2a70-0000-4000-8000-000000000011",
+      "result": {
+        "winnerRosterId": "9f6d2a70-0000-4000-8000-000000000009",
+        "loserRosterId": "9f6d2a70-0000-4000-8000-000000000010",
+        "winnerScore": 1,
+        "loserScore": 0
+      },
+      "ratingStatus": "not-rated",
+      "games": [
+        {
+          "gamemode": "custom:9f6d2a70-0000-4000-8000-000000000012",
+          "players": [
+            {
+              "identifier": "E9272F43EA3A41B3",
+              "displayName": "E9272F43EA3A41B3",
+              "stats": {
+                "kills": 1
+              }
+            },
+            {
+              "identifier": "9CBCAD5108054174",
+              "displayName": "9CBCAD5108054174",
+              "stats": {
+                "kills": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

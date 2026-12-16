@@ -150,7 +150,7 @@ export interface paths {
         };
         /**
          * Season standings
-         * @description Read current-season Roster standings in the League's standings order, standingsOrder in its config: Season record by default, or Team MMR, or results won. Rows arrive in that order and position is the place in it. Changing the order starts a new snapshot straight away, and a nextToken from before the change returns 400 invalid-next-token. Pass season for a past Season's final standings as they were kept when it ended. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description The optional standingsPoints is an exact decimal string. Read current-season Roster standings in the League’s standings order, standingsOrder in its config: Season record by default, or Team MMR, or results won. Rows arrive in that order and position is the place in it. Changing the order starts a new snapshot straight away, and a nextToken from before the change returns 400 invalid-next-token. Pass season for a past Season's final standings as they were kept when it ended. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["getLeagueStandings"];
         put?: never;
@@ -176,7 +176,7 @@ export interface paths {
         put?: never;
         /**
          * Add a fixture
-         * @description Add a fixture between two of the League's Rosters to a published schedule week, on a day and slot of that week, as the schedule editor does. Answers 201 with the new fixtureId.
+         * @description Add a fixture between two of the League's Rosters to a published schedule week, on a day and slot of that week, as the schedule editor does. Leave gamemodeRotation out to inherit the published week. An override needs permission for every Game. A Custom default must already be approved for Season points. Returns the new fixtureId.
          */
         post: operations["createLeagueFixture"];
         delete?: never;
@@ -418,7 +418,7 @@ export interface paths {
         };
         /**
          * Tournament standings
-         * @description Read a tournament's group or round-robin tables. Empty for a bracket with no group stage.
+         * @description Read standings by stage and group. Standard points govern Swiss pairing. Use exactPoints for Custom scoring and cutOrder to identify the qualification basis.
          */
         get: operations["getLeagueTournamentStandings"];
         put?: never;
@@ -458,7 +458,7 @@ export interface paths {
         };
         /**
          * One fixture
-         * @description Read a fixture's Rosters, time, status, stream link and recorded result.
+         * @description Read a Fixture’s Rosters, time, status, stream and result. A published Game rotation includes its frozen assignment. Custom defaults also include the official award once recorded.
          */
         get: operations["getLeagueFixture"];
         put?: never;
@@ -568,7 +568,7 @@ export interface paths {
         put?: never;
         /**
          * Record a fixture's result
-         * @description Record a fixture's official result, or a forfeit with forfeitedRosterId. It runs as the app's own report does: standings, ratings, predictions and announcements follow. Usually completes at once; otherwise poll statusUrl.
+         * @description Record a fixture's official result, or a forfeit with forfeitedRosterId. When the Fixture has an assignment, copy its ID, ordered sides, Game references, gamemodes and units. Send scores in that side order. The server checks the winner and calculates Season points for Custom defaults. Staff review stays on the web. Poll statusUrl if queued.
          */
         post: operations["reportLeagueFixtureResult"];
         delete?: never;
@@ -790,7 +790,7 @@ export interface webhooks {
         put?: never;
         /**
          * result.recorded
-         * @description An official result was recorded: matchId (read it with the match read), fixtureId, playedAt, winner, loser, scores, forfeit.
+         * @description An official result was recorded: matchId, fixtureId, playedAt, winner, loser, scores and forfeit. Read the Match by matchId for its current status and any standings award.
          */
         post: operations["webhook_result_recorded"];
         delete?: never;
@@ -830,7 +830,7 @@ export interface webhooks {
         put?: never;
         /**
          * tournament.match.reported
-         * @description A tournament match got a result: tournamentId, matchId, participants, bracketComplete.
+         * @description A tournament match got a result: tournamentId, matchId, resultRevision, participants and bracketComplete. Use the tournament Matches read to retrieve the current result.
          */
         post: operations["webhook_tournament_match_reported"];
         delete?: never;
@@ -1182,6 +1182,8 @@ export interface components {
                 rosterId: string;
                 name: string;
                 position: number;
+                /** @description Exact Season total. Absent until this Roster has a counted award. */
+                standingsPoints?: string;
                 wins: number;
                 losses: number;
                 roundsWon: number;
@@ -1199,6 +1201,8 @@ export interface components {
             snapshotExpiresAt: string;
         };
         Fixture: {
+            assignment?: components["schemas"]["MatchAssignmentView"];
+            award?: components["schemas"]["MatchAward"];
             /** Format: uuid */
             id: string;
             code: string | null;
@@ -1241,6 +1245,10 @@ export interface components {
         };
         MatchResponse: {
             match: {
+                award?: components["schemas"]["MatchAward"];
+                /** @description Roster IDs in the exact order used by the award and breakdown. */
+                awardSides?: string[];
+                pointsSeason?: number;
                 /** Format: uuid */
                 id: string;
                 /** @enum {string} */
@@ -1291,6 +1299,7 @@ export interface components {
             gamemodes: {
                 key: string;
                 name: string;
+                rules?: components["schemas"]["GamemodeScoringRules"];
                 /** @description Visible ranked Player stats for this gamemode. Send gamemode, metric=stat and the stat key. Counters sum and gauges average measured values. */
                 leaderboardStats?: {
                     key: string;
@@ -1348,6 +1357,7 @@ export interface components {
             }[];
         };
         ScheduleWeek: {
+            gamemodeRotation?: components["schemas"]["GamemodeRotation"];
             /** @description The day the week starts (YYYY-MM-DD). Pass it to fixtures as `week`. */
             week: string;
             regions: string[];
@@ -1367,6 +1377,10 @@ export interface components {
             nextToken: string | null;
         };
         Result: {
+            award?: components["schemas"]["MatchAward"];
+            /** @description Roster IDs in the exact order used by the award and breakdown. */
+            awardSides?: string[];
+            pointsSeason?: number;
             /**
              * Format: uuid
              * @description The result's id. Pass it to the match read for its maps and stats.
@@ -1557,6 +1571,7 @@ export interface components {
                 completedAt: string | null;
                 champion: string | null;
                 prizePool: unknown | null;
+                stageRotations?: components["schemas"]["StageRotation"][];
                 description: string | null;
                 rulesMd: string | null;
                 /** @description Up to 5 one-line key rules players acknowledge, apart from the long rules. */
@@ -1584,6 +1599,8 @@ export interface components {
             }[];
         };
         FixtureCreateRequest: {
+            /** @description Override this week’s Game order. A Custom default must already be approved for Season points. */
+            gamemodeRotation?: components["schemas"]["GamemodeRotation"];
             /**
              * Format: date
              * @description The schedule week to add it to (a week from schedules).
@@ -1605,6 +1622,8 @@ export interface components {
             streamUrl?: string | null;
         };
         FixtureResultRequest: {
+            /** @description Required for a played result when the Fixture has an assignment. Copy its ID, sides and ordered Game references. */
+            scorecard?: components["schemas"]["MatchScorecard"];
             /** Format: uuid */
             winnerRosterId: string;
             winnerScore: number;
@@ -1642,6 +1661,9 @@ export interface components {
         };
         TournamentMatchesResponse: {
             matches: {
+                stageId?: string;
+                assignment?: components["schemas"]["MatchAssignmentView"];
+                award?: components["schemas"]["MatchAward"];
                 /** @description The match within the tournament. */
                 id: string;
                 stage: string | null;
@@ -1662,7 +1684,14 @@ export interface components {
         TournamentStandingsResponse: {
             groups: {
                 name: string;
+                stageId?: string;
+                group?: string;
+                /** @enum {string} */
+                cutOrder?: "standard" | "custom";
                 standings: {
+                    exactPoints?: string;
+                    exactBuchholz?: string;
+                    exactSonnebornBerger?: string;
                     participantId: string;
                     name: string;
                     position: number;
@@ -1682,6 +1711,87 @@ export interface components {
                 name: string;
                 placement: number;
             }[];
+        };
+        GamemodeRotation: {
+            defaultGamemode: string;
+            winsNeeded: number;
+            games?: {
+                gamemode?: string;
+                countsMargin?: boolean;
+            }[];
+        };
+        MatchScorecard: {
+            id: string;
+            sides: string[];
+            games: {
+                ref: string;
+                gamemode: string;
+                /** @enum {string} */
+                unit: "rounds" | "ticks" | "points";
+                scores: number[] | null;
+            }[];
+        };
+        /** @description The published Game order for a tournament stage. Use the Match assignment for reporting references. */
+        StageRotation: {
+            stageId: string;
+            defaultGamemode: string;
+            bestOf: number;
+            games: {
+                gamemode: string;
+                /** @enum {string} */
+                unit: "rounds" | "ticks" | "points";
+                name: string;
+                countsMargin: boolean;
+                allowRuling: boolean;
+                target: number | null;
+                limit: number | null;
+                lead: number;
+            }[];
+        };
+        MatchAssignmentView: {
+            id: string;
+            sides: string[];
+            defaultGamemode: string;
+            winsNeeded: number;
+            games: {
+                ref: string;
+                gamemode: string;
+                /** @enum {string} */
+                unit: "rounds" | "ticks" | "points";
+                name: string;
+                countsMargin: boolean;
+                allowRuling: boolean;
+                target: number | null;
+                limit: number | null;
+                lead: number;
+            }[];
+        };
+        MatchAward: {
+            /** @constant */
+            status: "complete";
+            winnerId: string;
+            score: number[];
+            points: string[];
+            /** @enum {string} */
+            reason: "played" | "bye" | "forfeit" | "ruling";
+            breakdown: {
+                match: string[];
+                gameWins: string[];
+                units: string[];
+                bonus: string[];
+                withheld: string | null;
+            };
+        };
+        GamemodeScoringRules: {
+            /** @enum {string} */
+            scoreUnit?: "rounds" | "ticks" | "points";
+            target?: number | null;
+            limit?: number | null;
+            lead?: number;
+            roundsToWin?: number | null;
+            allowRuling?: boolean;
+            /** @enum {string} */
+            scoring: "standard" | "custom";
         };
     };
     responses: never;
@@ -4914,8 +5024,8 @@ export interface operations {
             200: {
                 headers: {
                     /**
-                     * @description Answers may be cached for 60 seconds.
-                     * @example public, max-age=60, stale-while-revalidate=60
+                     * @description Revalidate private responses with their ETag.
+                     * @example private, no-cache
                      */
                     "Cache-Control"?: string;
                     /** @description Send it back as `If-None-Match` to get `304 Not Modified` when nothing changed. */
@@ -4964,7 +5074,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description The Authorization header is not a valid League developer key. Send a valid key, or no Authorization header to read without one. */
+            /** @description A valid League developer key is required. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -4973,7 +5083,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "unauthorized",
-                     *       "message": "Send a valid League developer key as Authorization: Bearer <key>, or send no Authorization header."
+                     *       "message": "Send a valid League developer key as Authorization: Bearer <key>."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -4988,7 +5098,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "forbidden",
-                     *       "message": "This key belongs to another League. Send it only to its own League, or send no key."
+                     *       "message": "This key belongs to another League."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5009,7 +5119,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Too many requests in the last minute: 120 from one address without a key, or the key's plan allowance with one. Wait and try again; cache answers for a minute instead of asking on every event. */
+            /** @description The key exceeded its per-minute allowance. Wait before retrying. */
             429: {
                 headers: {
                     /**
@@ -5023,7 +5133,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "rate-limited",
-                     *       "message": "Requests without a key are limited to 120 a minute from one address. Try again in a minute, or send a League developer key."
+                     *       "message": "This API key may make 120 reads a minute. Try again in a minute."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5110,7 +5220,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description The Authorization header is not a valid League developer key. Send a valid key, or no Authorization header to read without one. */
+            /** @description A valid League developer key is required. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -5119,7 +5229,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "unauthorized",
-                     *       "message": "Send a valid League developer key as Authorization: Bearer <key>, or send no Authorization header."
+                     *       "message": "Send a valid League developer key as Authorization: Bearer <key>."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5134,7 +5244,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "forbidden",
-                     *       "message": "This key belongs to another League. Send it only to its own League, or send no key."
+                     *       "message": "This key belongs to another League."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5155,7 +5265,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Too many requests in the last minute: 120 from one address without a key, or the key's plan allowance with one. Wait and try again; cache answers for a minute instead of asking on every event. */
+            /** @description The key exceeded its per-minute allowance. Wait before retrying. */
             429: {
                 headers: {
                     /**
@@ -5169,7 +5279,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "rate-limited",
-                     *       "message": "Requests without a key are limited to 120 a minute from one address. Try again in a minute, or send a League developer key."
+                     *       "message": "This API key may make 120 reads a minute. Try again in a minute."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5196,8 +5306,8 @@ export interface operations {
             200: {
                 headers: {
                     /**
-                     * @description Answers may be cached for 60 seconds.
-                     * @example public, max-age=60, stale-while-revalidate=60
+                     * @description Revalidate private responses with their ETag.
+                     * @example private, no-cache
                      */
                     "Cache-Control"?: string;
                     /** @description Send it back as `If-None-Match` to get `304 Not Modified` when nothing changed. */
@@ -5236,7 +5346,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The Authorization header is not a valid League developer key. Send a valid key, or no Authorization header to read without one. */
+            /** @description A valid League developer key is required. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -5245,7 +5355,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "unauthorized",
-                     *       "message": "Send a valid League developer key as Authorization: Bearer <key>, or send no Authorization header."
+                     *       "message": "Send a valid League developer key as Authorization: Bearer <key>."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5260,7 +5370,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "forbidden",
-                     *       "message": "This key belongs to another League. Send it only to its own League, or send no key."
+                     *       "message": "This key belongs to another League."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5281,7 +5391,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Too many requests in the last minute: 120 from one address without a key, or the key's plan allowance with one. Wait and try again; cache answers for a minute instead of asking on every event. */
+            /** @description The key exceeded its per-minute allowance. Wait before retrying. */
             429: {
                 headers: {
                     /**
@@ -5295,7 +5405,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "rate-limited",
-                     *       "message": "Requests without a key are limited to 120 a minute from one address. Try again in a minute, or send a League developer key."
+                     *       "message": "This API key may make 120 reads a minute. Try again in a minute."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];

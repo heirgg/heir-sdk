@@ -4,8 +4,14 @@ User-visible changes are recorded here before release. TypeScript, Python, and G
 
 ## Unreleased
 
+### Changed
+
+- Every developer API call now requires a League-issued bearer key, including reads. Pass it with `apiKey` in TypeScript, `api_key` in Python or `WithAPIKey` in Go. Existing key permissions still apply.
+
 ### Added
 
+- Tournament details can include each published stage’s ordered Games, default gamemode and series length before participants are assigned. Read `stageRotations` in TypeScript, `stage_rotations` in Python or `StageRotations` in Go.
+- TypeScript, Python and Go support mixed gamemode rotations and Fixture scorecards. Optional scoring rules, assignments, awards, Season points and exact tournament standings are available on existing reads. Older responses can omit these fields.
 - League configuration includes optional ranked stats for each gamemode, with the field key, display name, direction and aggregation. Stat leaderboards accept a gamemode and category together. Leaderboard responses can identify the resolved gamemode.
 - Stat submissions can select a compatible gamemode with `modeKey`. Completed Games can report field size, finish status, clock evidence and voided Rounds.
 

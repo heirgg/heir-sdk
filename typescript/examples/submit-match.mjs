@@ -2,7 +2,7 @@ import {client, inputFile, live, submit} from "./support.mjs";
 
 const supplied = inputFile();
 if (live && submit && !supplied) throw new Error("Submitting real stats requires --file completed-match.json containing your actual match.");
-const heir = client({keyRequired: true});
+const heir = client();
 const catalog = await heir.stats.gamemodes();
 console.log("Available gamemodes:", catalog.gamemodes.map(mode => ({key: mode.key, stats: mode.stats.map(stat => stat.key)})));
 // The catalog template is directly assignable to HeirMatchFile in TypeScript. Copy it before filling it in.

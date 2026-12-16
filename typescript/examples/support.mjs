@@ -16,10 +16,10 @@ export function inputFile() {
   return JSON.parse(readFileSync(process.argv[index + 1], "utf8"));
 }
 
-export function client({keyRequired = false} = {}) {
+export function client() {
   if (live) {
     if (!process.env.HEIR_BASE_URL) throw new Error("Set HEIR_BASE_URL explicitly before using --live.");
-    if (keyRequired && !process.env.HEIR_API_KEY) throw new Error("Set HEIR_API_KEY on the server before this example contacts the API.");
+    if (!process.env.HEIR_API_KEY?.trim()) throw new Error("Set HEIR_API_KEY on the server before this example contacts the API.");
     return new Heir({baseUrl: process.env.HEIR_BASE_URL, apiKey: process.env.HEIR_API_KEY});
   }
   console.log("Offline fixture mode; no requests leave this process.");

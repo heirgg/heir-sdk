@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Any, Dict, Literal
 
 from heir.models._base import HeirModel
+from heir.models.public import GamemodeScoringRules
 from pydantic import AwareDatetime, ConfigDict, Field
 
 
@@ -324,6 +325,11 @@ class HeirMatchMap(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
+    game_ref: str | None = Field(
+        None,
+        alias="gameRef",
+        description="When the Fixture has an assignment, copy this Game’s ref from it. Supply the exact score and winning side.",
+    )
     clock_evidence: Literal["observed", "inferred"] | None = Field(
         None, alias="clockEvidence"
     )
@@ -417,6 +423,7 @@ class Gamemode(HeirModel):
     builtin: bool
     played_by: Literal["team", "individual"] = Field(..., alias="playedBy")
     rounds: bool
+    rules: GamemodeScoringRules | None = None
     decided_by: Literal["winner", "placement", "none"] = Field(..., alias="decidedBy")
     version: int
     stats: list[GamemodeStat]
