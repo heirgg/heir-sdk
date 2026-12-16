@@ -14,12 +14,12 @@ The repository is preparing its first public release. Registry publishing and pu
 
 ## Read a League
 
-Public reads need no developer key. After the TypeScript package is published, install it with `npm install @heirgg/sdk` and read a player:
+Every request requires a League developer key. An Organizer creates it under **Settings → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401. After the TypeScript package is published, install it with `npm install @heirgg/sdk` and read a player:
 
 ```typescript
 import {Heir} from "@heirgg/sdk";
 
-const client = new Heir();
+const client = new Heir({apiKey: process.env.HEIR_API_KEY});
 const league = client.league("nacl");
 const {player} = await league.player("mordhau", "A1B2C3D4E5F67890");
 

@@ -5024,8 +5024,8 @@ export interface operations {
             200: {
                 headers: {
                     /**
-                     * @description Answers may be cached for 60 seconds.
-                     * @example public, max-age=60, stale-while-revalidate=60
+                     * @description Revalidate private responses with their ETag.
+                     * @example private, no-cache
                      */
                     "Cache-Control"?: string;
                     /** @description Send it back as `If-None-Match` to get `304 Not Modified` when nothing changed. */
@@ -5074,7 +5074,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description The Authorization header is not a valid League developer key. Send a valid key, or no Authorization header to read without one. */
+            /** @description A valid League developer key is required. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -5083,7 +5083,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "unauthorized",
-                     *       "message": "Send a valid League developer key as Authorization: Bearer <key>, or send no Authorization header."
+                     *       "message": "Send a valid League developer key as Authorization: Bearer <key>."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5098,7 +5098,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "forbidden",
-                     *       "message": "This key belongs to another League. Send it only to its own League, or send no key."
+                     *       "message": "This key belongs to another League."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5119,7 +5119,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Too many requests in the last minute: 120 from one address without a key, or the key's plan allowance with one. Wait and try again; cache answers for a minute instead of asking on every event. */
+            /** @description The key exceeded its per-minute allowance. Wait before retrying. */
             429: {
                 headers: {
                     /**
@@ -5133,7 +5133,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "rate-limited",
-                     *       "message": "Requests without a key are limited to 120 a minute from one address. Try again in a minute, or send a League developer key."
+                     *       "message": "This API key may make 120 reads a minute. Try again in a minute."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5220,7 +5220,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description The Authorization header is not a valid League developer key. Send a valid key, or no Authorization header to read without one. */
+            /** @description A valid League developer key is required. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -5229,7 +5229,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "unauthorized",
-                     *       "message": "Send a valid League developer key as Authorization: Bearer <key>, or send no Authorization header."
+                     *       "message": "Send a valid League developer key as Authorization: Bearer <key>."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5244,7 +5244,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "forbidden",
-                     *       "message": "This key belongs to another League. Send it only to its own League, or send no key."
+                     *       "message": "This key belongs to another League."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5265,7 +5265,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Too many requests in the last minute: 120 from one address without a key, or the key's plan allowance with one. Wait and try again; cache answers for a minute instead of asking on every event. */
+            /** @description The key exceeded its per-minute allowance. Wait before retrying. */
             429: {
                 headers: {
                     /**
@@ -5279,7 +5279,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "rate-limited",
-                     *       "message": "Requests without a key are limited to 120 a minute from one address. Try again in a minute, or send a League developer key."
+                     *       "message": "This API key may make 120 reads a minute. Try again in a minute."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5306,8 +5306,8 @@ export interface operations {
             200: {
                 headers: {
                     /**
-                     * @description Answers may be cached for 60 seconds.
-                     * @example public, max-age=60, stale-while-revalidate=60
+                     * @description Revalidate private responses with their ETag.
+                     * @example private, no-cache
                      */
                     "Cache-Control"?: string;
                     /** @description Send it back as `If-None-Match` to get `304 Not Modified` when nothing changed. */
@@ -5346,7 +5346,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The Authorization header is not a valid League developer key. Send a valid key, or no Authorization header to read without one. */
+            /** @description A valid League developer key is required. */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -5355,7 +5355,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "unauthorized",
-                     *       "message": "Send a valid League developer key as Authorization: Bearer <key>, or send no Authorization header."
+                     *       "message": "Send a valid League developer key as Authorization: Bearer <key>."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5370,7 +5370,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "forbidden",
-                     *       "message": "This key belongs to another League. Send it only to its own League, or send no key."
+                     *       "message": "This key belongs to another League."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];
@@ -5391,7 +5391,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Too many requests in the last minute: 120 from one address without a key, or the key's plan allowance with one. Wait and try again; cache answers for a minute instead of asking on every event. */
+            /** @description The key exceeded its per-minute allowance. Wait before retrying. */
             429: {
                 headers: {
                     /**
@@ -5405,7 +5405,7 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": "rate-limited",
-                     *       "message": "Requests without a key are limited to 120 a minute from one address. Try again in a minute, or send a League developer key."
+                     *       "message": "This API key may make 120 reads a minute. Try again in a minute."
                      *     }
                      */
                     "application/json": components["schemas"]["Error"];

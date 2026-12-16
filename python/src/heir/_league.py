@@ -138,9 +138,8 @@ class _LeagueCalls:
 class League(_LeagueCalls):
     """One League's reads, exports and changes.
 
-    Public reads need no key. With the League's own developer key they draw on
-    the plan's allowance instead of the per-address limit. Get one from ``Heir.league("nacl")``, by vanity name or
-    Discord server ID.
+    All requests need this League's developer key and use its plan allowance.
+    Get a League from ``Heir.league("nacl")`` by vanity name or Discord server ID.
     """
 
     def __init__(self, client: Heir, ref: str) -> None:

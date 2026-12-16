@@ -1,7 +1,7 @@
 ---
 title: "Go source reference"
 description: "Every exported Go SDK declaration, model field, enum constant, and method, generated from the SDK source."
-sdkSourceHash: "7eb5d2f4fa6cacba0b729251fd3d0d3b0862c7b0e5b74cfa60455b8be3677bf1"
+sdkSourceHash: "5f30296a4537c7763adb0e68bdd6ebc5216791227b57256b9b8bdca93cadf61c"
 ---
 
 This reference is generated from the SDK's root Go package and includes every exported declaration. It omits implementation bodies and private fields. For installation and complete workflows, start with [Go SDK](/sdk/go).
@@ -16,7 +16,7 @@ nacl := client.League("nacl")
 answer, err := nacl.Player(ctx, "mordhau", "A1B2C3D4E5F67890", nil)
 ```
 
-Reads work without a key. Eligibility checks and stat submission need the League's developer key. The types in types\_\*.gen.go are generated from the API's OpenAPI documents in ../spec by `go generate`.
+Each call requires a key issued by the requested League. Use WithAPIKey. The types in types\_\*.gen.go are generated from the OpenAPI documents by go generate.
 
 
 ## Contents
@@ -75,7 +75,7 @@ func NoCache() RequestOption
 
 ### WithAPIKey
 
-WithAPIKey sets a League developer key, from the League's Settings, Developer, API keys. Without one, League reads work at 120 requests a minute per address. Call from your server: never put a key in a game client or browser.
+WithAPIKey supplies the League developer key required for all requests. Keep it on the server. Missing or invalid keys receive HTTP 401.
 
 
 ```go
@@ -3256,7 +3256,7 @@ func (e LeaderboardStatDirection) Valid() bool
 
 ### League
 
-League groups public reads, exports and changes for one League. Public reads need no key and are cached for a minute as the API asks; with the League's own developer key they draw on the plan's allowance instead of the per-address limit. Get one from Client.League.
+League groups reads, exports and changes for the League that issued the client's key. Get one from Client.League. Every request uses the key's plan allowance.
 
 
 ```go
@@ -3266,7 +3266,7 @@ type League struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L87).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L86).
 
 #### League.AddTournamentParticipant
 
@@ -3323,7 +3323,7 @@ CheckEligibility checks up to 100 game accounts against a fixture and one of its
 func (l *League) CheckEligibility(ctx context.Context, request EligibilityRequest, options ...RequestOption) (*EligibilityResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L233).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L232).
 
 #### League.ClearFixtureStream
 
@@ -3345,7 +3345,7 @@ Config reads the League's game credentials, active gamemodes, rating categories,
 func (l *League) Config(ctx context.Context, options ...RequestOption) (*LeagueConfigResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L227).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L226).
 
 #### League.CreateFixture
 
@@ -3387,7 +3387,7 @@ Fixture reads one fixture: its Rosters, time, status, stream link and recorded r
 func (l *League) Fixture(ctx context.Context, id string, options ...RequestOption) (*FixtureResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L217).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L216).
 
 #### League.Fixtures
 
@@ -3398,7 +3398,7 @@ Fixtures reads fixtures in scheduled-time order. With no Status, week/date filte
 func (l *League) Fixtures(ctx context.Context, query *FixturesQuery, options ...RequestOption) (*Page[Fixture, *FixturesResponse], error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L193).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L192).
 
 #### League.Honours
 
@@ -3423,7 +3423,7 @@ Inventories reads the same for up to 100 game accounts at once, such as everyone
 func (l *League) Inventories(ctx context.Context, credential string, request InventoryBatchRequest, options ...RequestOption) (*InventoryBatchResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L247).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L246).
 
 #### League.Inventory
 
@@ -3434,7 +3434,7 @@ Inventory reads the items one game account's owner holds in the League's shop ri
 func (l *League) Inventory(ctx context.Context, credential, identifier string, query *InventoryQuery, options ...RequestOption) (*InventoryResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L238).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L237).
 
 #### League.Items
 
@@ -3445,7 +3445,7 @@ Items reads every item the League's shop knows, and the kinds of game account it
 func (l *League) Items(ctx context.Context, options ...RequestOption) (*LeagueItemsResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L252).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L251).
 
 #### League.Leaderboard
 
@@ -3456,7 +3456,7 @@ Leaderboard reads current Members ordered by MMR, Heir Rating, wins or losses. I
 func (l *League) Leaderboard(ctx context.Context, query *LeaderboardQuery, options ...RequestOption) (*Page[LeaderboardEntry, *LeaderboardResponse], error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L142).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L141).
 
 #### League.Live
 
@@ -3481,7 +3481,7 @@ LookupPlayers reads up to 100 game accounts at once, each answered in order, inc
 func (l *League) LookupPlayers(ctx context.Context, request PlayerLookupRequest, options ...RequestOption) (*PlayerLookupResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L102).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L101).
 
 #### League.Match
 
@@ -3492,7 +3492,7 @@ Match reads an official result or approved recording by UUID.
 func (l *League) Match(ctx context.Context, id string, options ...RequestOption) (*MatchResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L222).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L221).
 
 #### League.Members
 
@@ -3518,7 +3518,7 @@ Player reads one current Member by linked game account, for nameplates and playe
 func (l *League) Player(ctx context.Context, credential, identifier string, query *PlayerQuery, options ...RequestOption) (*PlayerResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L97).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L96).
 
 #### League.PlayerMatches
 
@@ -3529,7 +3529,7 @@ PlayerMatches reads the Player's rated results and MMR changes, newest first.
 func (l *League) PlayerMatches(ctx context.Context, credential, identifier string, query *PlayerMatchesQuery, options ...RequestOption) (*Page[PlayerMatch, *PlayerMatchesResponse], error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L112).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L111).
 
 #### League.PlayerRatingHistory
 
@@ -3557,7 +3557,7 @@ PlayerStats reads the Player's League win/loss record and stored performance tot
 func (l *League) PlayerStats(ctx context.Context, credential, identifier string, query *PlayerQuery, options ...RequestOption) (*PlayerStatsResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L107).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L106).
 
 #### League.ReportFixtureResult
 
@@ -3599,7 +3599,7 @@ Roster reads one active Roster and its seated Members.
 func (l *League) Roster(ctx context.Context, id string, query *RosterQuery, options ...RequestOption) (*RosterResponse, error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L136).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L135).
 
 #### League.Rosters
 
@@ -3610,7 +3610,7 @@ Rosters reads the active Rosters with their Team tags, logos, captain and Team M
 func (l *League) Rosters(ctx context.Context, query *RostersQuery, options ...RequestOption) (*Page[Roster, *RostersResponse], error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L124).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L123).
 
 #### League.Schedules
 
@@ -3650,7 +3650,7 @@ Standings reads the requested Season. Historical standings continue by page numb
 func (l *League) Standings(ctx context.Context, query *StandingsQuery, options ...RequestOption) (*Page[Standing, *StandingsResponse], error)
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L161).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/league.go#L160).
 
 #### League.Tournament
 

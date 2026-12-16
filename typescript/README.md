@@ -10,12 +10,12 @@ npm install @heirgg/sdk
 
 ## Read a League
 
-Public display reads need no key. Without one, each address may make 120 requests a minute across every League.
+Every request requires a League developer key. An Organizer creates it under **Settings → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401.
 
 ```ts
 import {Heir} from "@heirgg/sdk";
 
-const heir = new Heir();
+const heir = new Heir({apiKey: process.env.HEIR_API_KEY});
 const nacl = heir.league("nacl"); // vanity name or Discord server ID
 
 const {player} = await nacl.player("mordhau", "A1B2C3D4E5F67890");
@@ -139,7 +139,7 @@ The SDK retries a 429 or 503 up to `maxRetries` times (default 2), waiting as `R
 
 ```ts
 new Heir({
-  apiKey,                 // a League developer key; leave out to read without one
+  apiKey,                 // a League developer key; required on every request
   baseUrl,                // default https://api.heir.gg
   fetch,                  // your own fetch (proxy, agent, tests)
   maxRetries: 2,

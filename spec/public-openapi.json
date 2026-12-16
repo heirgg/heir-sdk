@@ -4,7 +4,7 @@
     "title": "Heir public API",
     "version": "1.0.0",
     "summary": "Read League players, ratings, competition and inventory, and check fixture eligibility.",
-    "description": "Read-only calls for connected servers, overlays and other tools. League display reads need no key and work on every plan. Eligibility checks require a League developer key and its gamemode grant.\n\nWithout a key, each address may make 120 League and inventory reads a minute, across every League. To read more, send the League's developer key as `Authorization: Bearer <key>` from your server: reads are then limited per key by the League's plan (Free 120, Pro 600, Ultimate 1,800, Enterprise 6,000 or as agreed), wherever the key is called from. A key reads only its own League. Never put a key in a game client or browser.\n\nInventory calls require Pro or above and an open shop. League display reads require an active League. Everything returned by keyless reads is already public on the League's pages.\n\n- **Players are named by game account**, such as a PlayFab ID, never by Discord ID. A Player of a Members-only League has no game account, so match detail gives them a null `identifier`.\n- **Identifiers come back as you sent them, with their canonical form beside them.** Player reads, lookups and eligibility checks echo each `identifier` exactly as sent and add `canonicalIdentifier`, the credential's canonical form (a PlayFab ID in capitals, an Epic name in lower case, a Steam profile URL as its SteamID64). Match detail names Players in that canonical form, so join on `canonicalIdentifier`.\n- **An empty list means there is nothing to show**: the player holds nothing, or has not linked that game account to Heir. The API does not say which.\n- **An item belongs to the player.** A player who left the League, or was banned from it, is still answered with the items they hold.\n- **Match on an item's `key`.** A key never changes once a member holds the item; names and images can.\n- **Answers are cached for a minute**, so a purchase can take that long to appear.\n- **Fields are only ever added** within `/public/v1`. Ignore fields you do not know.\n\n**What a key may do.** An Organizer chooses it when making the key: `stats` submits matches and checks eligibility; `read` adds Discord IDs to Member and Roster reads and downloads the League's data exports; `write` makes changes (fixtures, results, tournament entries) as the Organizer who made the key, checked and recorded as theirs, and stops working if they no longer run the League. Every change needs an `Idempotency-Key` header: retry with the same one and the change is made once.\n\n**Webhooks.** Webhooks come with Ultimate and Enterprise. Organizers can send the League's events to their own https addresses from League settings, Developer. Each delivery is a POST of `{id, type, createdAt, leagueId, data}` with `Heir-Event`, `Heir-Delivery` and `Heir-Signature: t=<unix>,v1=<hex>` headers, where `v1` is the HMAC-SHA256 of `<t>.<body>` with the webhook's secret. Answer with any 2xx within 10 seconds; anything else is retried, 30 seconds apart and doubling up to 6 hours, for 12 tries in all (about 14 hours), and a webhook that fails 50 times in a row is paused. Events usually arrive within a minute; use `id` to ignore a repeat. On a lower plan a League keeps its webhooks and can still remove them, but nothing is sent to them, events queued before are dropped, and nothing that happened meanwhile is sent after an upgrade."
+    "description": "Read-only calls for connected servers, overlays and other tools. Every request requires an active developer key issued by the requested League. Eligibility checks require a League developer key and its gamemode grant.\n\nSend `Authorization: Bearer <key>` from your server. Reads are limited per key by the League's plan (Free 120, Pro 600, Ultimate 1,800, Enterprise 6,000 or as agreed), wherever the key is called from. A key reads only its own League. Never put a key in a game client or browser.\n\nInventory calls require an open shop and inventory access. League display reads require an active League. Only keys with the read scope can retrieve private fields.\n\n- **Players are named by game account**, such as a PlayFab ID, never by Discord ID. A Player of a Members-only League has no game account, so match detail gives them a null `identifier`.\n- **Identifiers come back as you sent them, with their canonical form beside them.** Player reads, lookups and eligibility checks echo each `identifier` exactly as sent and add `canonicalIdentifier`, the credential's canonical form (a PlayFab ID in capitals, an Epic name in lower case, a Steam profile URL as its SteamID64). Match detail names Players in that canonical form, so join on `canonicalIdentifier`.\n- **An empty list means there is nothing to show**: the player holds nothing, or has not linked that game account to Heir. The API does not say which.\n- **An item belongs to the player.** A player who left the League, or was banned from it, is still answered with the items they hold.\n- **Match on an item's `key`.** A key never changes once a member holds the item; names and images can.\n- **Revalidate private responses** with the same developer key and the ETag when supplied.\n- **Fields are only ever added** within `/public/v1`. Ignore fields you do not know.\n\n**What a key may do.** An Organizer chooses it when making the key: `stats` submits matches and checks eligibility; `read` adds Discord IDs to Member and Roster reads and downloads the League's data exports; `write` makes changes (fixtures, results, tournament entries) as the Organizer who made the key, checked and recorded as theirs, and stops working if they no longer run the League. Every change needs an `Idempotency-Key` header: retry with the same one and the change is made once.\n\n**Webhooks.** Webhooks come with Ultimate and Enterprise. Organizers can send the League's events to their own https addresses from League settings, Developer. Each delivery is a POST of `{id, type, createdAt, leagueId, data}` with `Heir-Event`, `Heir-Delivery` and `Heir-Signature: t=<unix>,v1=<hex>` headers, where `v1` is the HMAC-SHA256 of `<t>.<body>` with the webhook's secret. Answer with any 2xx within 10 seconds; anything else is retried, 30 seconds apart and doubling up to 6 hours, for 12 tries in all (about 14 hours), and a webhook that fails 50 times in a row is paused. Events usually arrive within a minute; use `id` to ignore a repeat. On a lower plan a League keeps its webhooks and can still remove them, but nothing is sent to them, events queued before are dropped, and nothing that happened meanwhile is sent after an upgrade."
   },
   "servers": [
     {
@@ -47,7 +47,6 @@
         "summary": "One player's ratings",
         "description": "Read a current Member by linked game ID for nameplates and player cards. Unknown, unlinked, transferred and departed identities return player: null. MMR and the 0–100 Heir Rating are separate; each carries its actual scope and provisional flag.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -203,7 +202,6 @@
         "summary": "Many players' ratings",
         "description": "Look up up to 100 game IDs in one request. Each input has an ordered result, including duplicates and unavailable identities. Keep SteamID64 values as strings. Category and gamemode belong in the body. No data is written.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -343,7 +341,6 @@
         "summary": "Player statistics",
         "description": "Read the Player's League win/loss record and stored numeric performance totals for the selected scope. The record is the overall League record, regardless of scope. For a named gamemode, totals use its visible leaderboard stats, including a League formula's underlying measurements. Totals are null when unavailable.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -499,7 +496,6 @@
         "summary": "Player rated match history",
         "description": "Read paginated rated results and their MMR changes, newest first. This is rating history: results without an MMR event are not included. sourceKey identifies the rated source; matchId is null for sources without an official fixture result. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -703,7 +699,6 @@
         "summary": "League Rosters",
         "description": "Read active Rosters with their Team tags, logos, captain and Team MMR for the selected scope. Where the League's config gives teamMmrSource roster, Team MMR is the Roster's own rating and casual has none; with teamMmrByGamemode on, gamemodeTeamMmrs lists each gamemode's. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -888,7 +883,6 @@
         "summary": "Roster and members",
         "description": "Read one active Roster, its Team MMR as in the Roster list, and the Players holding a Seat, with their Priority and game account; reserves lists the Team's other Players (reserve or blocked), and is absent for a hidden Team. discordUserId is included only for a developer key with the read scope.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -1034,7 +1028,6 @@
         "summary": "Player leaderboard",
         "description": "Read current Members ordered by MMR, Heir Rating, wins, losses or a stat. For metric=stat, use a key in the config's leaderboardStats or pass gamemode and a key in that mode's leaderboardStats. Mode counters sum and gauges average measured values, sorted by the declared direction with shared places for ties. A stat leaderboard can combine a gamemode with a category. Missing values are excluded and provisional ratings are marked. Wins and losses only accept the overall category. For heirRating under a League formula, cohort gives the comparison population and its minimum. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -1246,7 +1239,6 @@
         "summary": "Season standings",
         "description": "The optional standingsPoints is an exact decimal string. Read current-season Roster standings in the League’s standings order, standingsOrder in its config: Season record by default, or Team MMR, or results won. Rows arrive in that order and position is the place in it. Changing the order starts a new snapshot straight away, and a nextToken from before the change returns 400 invalid-next-token. Pass season for a past Season's final standings as they were kept when it ended. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -1417,7 +1409,6 @@
         "summary": "League fixtures",
         "description": "Read fixtures in scheduled-time order, oldest first (order=desc for newest first). Defaults to scheduled; filter by played, cancelled or all. Narrow to a time window with from and to, to one schedule week with week (from schedules), or to one Roster with rosterId; a time filter or a week lists every status unless status says otherwise. Each fixture names its week, server location, day and slot. Pagination is zero-based. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -1764,7 +1755,6 @@
         "summary": "Schedule weeks",
         "description": "Read the League's published schedule weeks, newest first, with how many fixtures each has and how many were played or cancelled. Pass a week's week value to fixtures to list it. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -1945,7 +1935,6 @@
         "summary": "Results",
         "description": "Read the League's official results, newest first (order=asc for oldest first): League fixtures, tournament matches and results reported on their own. Filter by from and to, a Roster with rosterId, or a Season with season. Each result links its fixture or tournament; read its maps and stats with the match read. Pagination is zero-based with page; hasMore says whether another page follows.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -2128,7 +2117,6 @@
         "summary": "Seasons",
         "description": "Read the League's Seasons with when each started and ended, current first. Pass a number as season to standings or results.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -2241,7 +2229,6 @@
         "summary": "Members and Free Agents",
         "description": "Read the League's Players by name with their Roster, MMR, Heir Rating and record. freeAgent=true lists only Free Agents (no Seat), freeAgent=false only seated Players; lookingForTeam marks a Free Agent with a public Looking for a Team listing. discordUserId is included only for a developer key with the read scope.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -2384,7 +2371,6 @@
         "summary": "Live now",
         "description": "Read what is being played now: the newest match a Connected server or API key is sending, and a fixture with a stream link in its play window. Both are null when nothing is live.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -2497,7 +2483,6 @@
         "summary": "Honours",
         "description": "Read each past Season's champions and the winners of the League's 50 most recent completed tournaments.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -2610,7 +2595,6 @@
         "summary": "Player Heir Rating history",
         "description": "Read a Player's Heir Rating by day while the League's Heir Rating has history (status ready). Choose a gamemode with gamemode. Unknown or departed identities return status unavailable and no points.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -2752,7 +2736,6 @@
         "summary": "Tournaments",
         "description": "Read the League's tournaments, newest first: those under way, finished and open for sign-ups. A draft with sign-ups closed is not shown. status=scheduled lists those not finished, played those complete, cancelled those cancelled; from and to filter by start time. Pagination is zero-based with page.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -2917,7 +2900,6 @@
         "summary": "One tournament",
         "description": "Read a tournament's details: status, format, gamemode, sign-up and start times, description, rules and champion.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -3039,7 +3021,6 @@
         "summary": "Tournament participants",
         "description": "Read a tournament's field with each entry's seed, Roster, Team tag and logo, check-in and Players, then its waitlist and entries dropped at check-in (status).",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -3301,7 +3282,6 @@
         "summary": "Tournament matches",
         "description": "Read a tournament's bracket and group matches in play order: stage, group, round, sides with scores, status, time, stream link and winner.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -3423,7 +3403,6 @@
         "summary": "Tournament standings",
         "description": "Read standings by stage and group. Standard points govern Swiss pairing. Use exactPoints for Custom scoring and cutOrder to identify the qualification basis.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -3545,7 +3524,6 @@
         "summary": "Tournament placements",
         "description": "Read a finished tournament's final placements, 1 first. Empty until it is complete.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -3667,7 +3645,6 @@
         "summary": "One fixture",
         "description": "Read a Fixture’s Rosters, time, status, stream and result. A published Game rotation includes its frozen assignment. Custom defaults also include the official award once recorded.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -4039,7 +4016,6 @@
         "summary": "Match result",
         "description": "Read an official result or approved tracked/custom recording by UUID. Pending and rejected recordings are not public. Stat history follows the League's retention allowance. ratingStatus is rated when an MMR event exists, otherwise not-rated; not-rated does not imply a processing failure. Official results return the score, and the per-map Player stats of the approved tracked matches and recordings that settled them; tracked matches and recordings return per-map Player stats. Players are named by canonical identifier, and by their Heir name while they are a Member of the League. Built-in gamemode stats are named by counter, custom gamemode stats by stat key.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -4161,7 +4137,6 @@
         "summary": "League integration config",
         "description": "Discover game credentials, active gamemodes and their leaderboard stats, rating categories, rank definitions, batch limits and the League's team rating rules: where Team MMR comes from, whether Rosters have a Team MMR per gamemode, the standings order, placement matches and the starting MMR. Rank definitions follow the League's current plan and customization settings.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -4819,7 +4794,6 @@
           "Inventory"
         ],
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -4876,11 +4850,11 @@
             "description": "The player's held items. An empty list is a normal answer.",
             "headers": {
               "Cache-Control": {
-                "description": "Answers may be cached for 60 seconds.",
+                "description": "Revalidate private responses with their ETag.",
                 "schema": {
                   "type": "string"
                 },
-                "example": "public, max-age=60, stale-while-revalidate=60"
+                "example": "private, no-cache"
               },
               "ETag": {
                 "description": "Send it back as `If-None-Match` to get `304 Not Modified` when nothing changed.",
@@ -4929,7 +4903,7 @@
             }
           },
           "401": {
-            "description": "The Authorization header is not a valid League developer key. Send a valid key, or no Authorization header to read without one.",
+            "description": "A valid League developer key is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4937,7 +4911,7 @@
                 },
                 "example": {
                   "error": "unauthorized",
-                  "message": "Send a valid League developer key as Authorization: Bearer <key>, or send no Authorization header."
+                  "message": "Send a valid League developer key as Authorization: Bearer <key>."
                 }
               }
             }
@@ -4951,7 +4925,7 @@
                 },
                 "example": {
                   "error": "forbidden",
-                  "message": "This key belongs to another League. Send it only to its own League, or send no key."
+                  "message": "This key belongs to another League."
                 }
               }
             }
@@ -4971,7 +4945,7 @@
             }
           },
           "429": {
-            "description": "Too many requests in the last minute: 120 from one address without a key, or the key's plan allowance with one. Wait and try again; cache answers for a minute instead of asking on every event.",
+            "description": "The key exceeded its per-minute allowance. Wait before retrying.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -4988,7 +4962,7 @@
                 },
                 "example": {
                   "error": "rate-limited",
-                  "message": "Requests without a key are limited to 120 a minute from one address. Try again in a minute, or send a League developer key."
+                  "message": "This API key may make 120 reads a minute. Try again in a minute."
                 }
               }
             }
@@ -5003,7 +4977,6 @@
           "Inventory"
         ],
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -5096,7 +5069,7 @@
             }
           },
           "401": {
-            "description": "The Authorization header is not a valid League developer key. Send a valid key, or no Authorization header to read without one.",
+            "description": "A valid League developer key is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5104,7 +5077,7 @@
                 },
                 "example": {
                   "error": "unauthorized",
-                  "message": "Send a valid League developer key as Authorization: Bearer <key>, or send no Authorization header."
+                  "message": "Send a valid League developer key as Authorization: Bearer <key>."
                 }
               }
             }
@@ -5118,7 +5091,7 @@
                 },
                 "example": {
                   "error": "forbidden",
-                  "message": "This key belongs to another League. Send it only to its own League, or send no key."
+                  "message": "This key belongs to another League."
                 }
               }
             }
@@ -5138,7 +5111,7 @@
             }
           },
           "429": {
-            "description": "Too many requests in the last minute: 120 from one address without a key, or the key's plan allowance with one. Wait and try again; cache answers for a minute instead of asking on every event.",
+            "description": "The key exceeded its per-minute allowance. Wait before retrying.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -5155,7 +5128,7 @@
                 },
                 "example": {
                   "error": "rate-limited",
-                  "message": "Requests without a key are limited to 120 a minute from one address. Try again in a minute, or send a League developer key."
+                  "message": "This API key may make 120 reads a minute. Try again in a minute."
                 }
               }
             }
@@ -5170,7 +5143,6 @@
           "Inventory"
         ],
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -5195,11 +5167,11 @@
             "description": "The League's items and accepted credentials.",
             "headers": {
               "Cache-Control": {
-                "description": "Answers may be cached for 60 seconds.",
+                "description": "Revalidate private responses with their ETag.",
                 "schema": {
                   "type": "string"
                 },
-                "example": "public, max-age=60, stale-while-revalidate=60"
+                "example": "private, no-cache"
               },
               "ETag": {
                 "description": "Send it back as `If-None-Match` to get `304 Not Modified` when nothing changed.",
@@ -5239,7 +5211,7 @@
             "description": "Nothing changed since the `ETag` you sent."
           },
           "401": {
-            "description": "The Authorization header is not a valid League developer key. Send a valid key, or no Authorization header to read without one.",
+            "description": "A valid League developer key is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5247,7 +5219,7 @@
                 },
                 "example": {
                   "error": "unauthorized",
-                  "message": "Send a valid League developer key as Authorization: Bearer <key>, or send no Authorization header."
+                  "message": "Send a valid League developer key as Authorization: Bearer <key>."
                 }
               }
             }
@@ -5261,7 +5233,7 @@
                 },
                 "example": {
                   "error": "forbidden",
-                  "message": "This key belongs to another League. Send it only to its own League, or send no key."
+                  "message": "This key belongs to another League."
                 }
               }
             }
@@ -5281,7 +5253,7 @@
             }
           },
           "429": {
-            "description": "Too many requests in the last minute: 120 from one address without a key, or the key's plan allowance with one. Wait and try again; cache answers for a minute instead of asking on every event.",
+            "description": "The key exceeded its per-minute allowance. Wait before retrying.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -5298,7 +5270,7 @@
                 },
                 "example": {
                   "error": "rate-limited",
-                  "message": "Requests without a key are limited to 120 a minute from one address. Try again in a minute, or send a League developer key."
+                  "message": "This API key may make 120 reads a minute. Try again in a minute."
                 }
               }
             }
@@ -5312,7 +5284,7 @@
       "developerKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "An active League developer key. Required for eligibility, scoped to the requested gamemode. Optional on reads of its own League, where it replaces the per-address limit with the plan's allowance."
+        "description": "A developer key from League Settings → Developer. Eligibility requires the stats scope and a gamemode grant."
       }
     },
     "schemas": {

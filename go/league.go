@@ -81,9 +81,8 @@ type InventoryQuery struct {
 	Item string
 }
 
-// League groups public reads, exports and changes for one League. Public reads need
-// no key and are cached for a minute as the API asks; with the League's own developer key they draw on the plan's
-// allowance instead of the per-address limit. Get one from Client.League.
+// League groups reads, exports and changes for the League that issued the client's key.
+// Get one from Client.League. Every request uses the key's plan allowance.
 type League struct {
 	// Ref is the League as it was named: its vanity name or Discord server ID.
 	Ref string

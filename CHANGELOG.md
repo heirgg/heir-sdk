@@ -4,6 +4,10 @@ User-visible changes are recorded here before release. TypeScript, Python, and G
 
 ## Unreleased
 
+### Changed
+
+- Every developer API call now requires a League-issued bearer key, including reads. Pass it with `apiKey` in TypeScript, `api_key` in Python or `WithAPIKey` in Go. Existing key permissions still apply.
+
 ### Added
 
 - Tournament details can include each published stage’s ordered Games, default gamemode and series length before participants are assigned. Read `stageRotations` in TypeScript, `stage_rotations` in Python or `StageRotations` in Go.

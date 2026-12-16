@@ -12,10 +12,10 @@ import heir "github.com/heirgg/heir-sdk/go"
 
 ## Read a League
 
-Reads need no key. Without one, each address may make 120 requests a minute across every League.
+Every request requires a League developer key. An Organizer creates it under **Settings → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401.
 
 ```go
-client := heir.NewClient()
+client := heir.NewClient(heir.WithAPIKey(os.Getenv("HEIR_API_KEY")))
 nacl := client.League("nacl") // vanity name or Discord server ID
 
 answer, err := nacl.Player(ctx, "mordhau", "A1B2C3D4E5F67890", nil)
@@ -33,7 +33,7 @@ A nullable field is a pointer: `answer.Player` is nil for an identity Heir does 
 
 ## Use a developer key
 
-A League Organizer creates a developer key under the League's Settings, Developer. With it, reads of that League draw on the plan's allowance instead of the per-address limit, eligibility checks work, and stat submission is available. Call from your server. Never put a key in a game client or a browser.
+A League Organizer creates a developer key under the League's Settings, Developer. With it, reads of that League draw on the plan's allowance for each key, eligibility checks work, and stat submission is available. Call from your server. Never put a key in a game client or a browser.
 
 ```go
 client := heir.NewClient(heir.WithAPIKey(os.Getenv("HEIR_API_KEY")))
@@ -143,7 +143,7 @@ Timeouts are reported with `ConnectionError.Timeout` and are not automatically r
 
 ```go
 heir.NewClient(
-	heir.WithAPIKey(key),                  // a League developer key; leave out to read without one
+	heir.WithAPIKey(key),                  // a League developer key; required on every request
 	heir.WithBaseURL("https://api.heir.gg"),
 	heir.WithHTTPClient(httpClient),       // your own transport, proxy or fake
 	heir.WithMaxRetries(2),
@@ -166,7 +166,7 @@ From this directory, read a player with the example game-server integration:
 go run ./examples/player -league nacl -credential mordhau -id YOUR_PLAYER_ID
 ```
 
-Set `HEIR_API_KEY` in your server environment to authenticate, or omit it for an anonymous read. The example applies a deadline to the full request and prints the player response as JSON. Tests compile the command without contacting the API.
+Set `HEIR_API_KEY` in your server environment to authenticate. The example applies a deadline to the full request and prints the player response as JSON. Tests compile the command without contacting the API.
 
 ## Developing
 

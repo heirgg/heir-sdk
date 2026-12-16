@@ -21,7 +21,7 @@ export interface LeagueWriteOptions extends RequestOptions {
 
 /**
  * One League's public data, exports and Organizer changes. Get one from `heir.league("nacl")` by vanity name or
- * Discord server ID. Public display reads need no key. Exports and writes require the appropriate developer key scope.
+ * Discord server ID. All reads require this League's developer key. Exports and writes require the appropriate developer key scope.
  */
 export class League {
   private readonly base: string;
