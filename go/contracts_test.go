@@ -248,7 +248,7 @@ func TestMixedFixtureReport(t *testing.T) {
 		respond(200, string(after)),
 	}, WithAPIKey("contract-key"))
 	ctx := context.Background()
-	league := h.Client.League("nacl")
+	league := h.League("nacl")
 	const id = "9f6d2a70-0000-4000-8000-000000000000"
 	_, err = league.ReportFixtureResult(ctx, id, report)
 	var refusal *APIError
