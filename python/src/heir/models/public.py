@@ -512,6 +512,20 @@ class SeasonsResponseSeasonsItem(HeirModel):
     current: bool
 
 
+class StageGame(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    gamemode: str
+    unit: Literal["rounds", "ticks", "points"]
+    name: str
+    counts_margin: bool = Field(..., alias="countsMargin")
+    allow_ruling: bool = Field(..., alias="allowRuling")
+    target: int | None
+    limit: int | None
+    lead: int
+
+
 class Standing(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -910,6 +924,20 @@ class MatchScorecard(HeirModel):
     games: list[ScorecardGame]
 
 
+class StageRotation(HeirModel):
+    """
+    The published Game order for a tournament stage. Use the Match assignment for reporting references.
+    """
+
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    stage_id: str = Field(..., alias="stageId")
+    default_gamemode: str = Field(..., alias="defaultGamemode")
+    best_of: int = Field(..., alias="bestOf")
+    games: list[StageGame]
+
+
 class MatchAssignmentView(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -1049,6 +1077,7 @@ class TournamentResponseTournament(HeirModel):
     completed_at: str | None = Field(..., alias="completedAt")
     champion: str | None
     prize_pool: Any = Field(..., alias="prizePool")
+    stage_rotations: list[StageRotation] | None = Field(None, alias="stageRotations")
     description: str | None
     rules_md: str | None = Field(..., alias="rulesMd")
     key_rules: list[str] = Field(

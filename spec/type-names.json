@@ -44,6 +44,8 @@
   "LeagueItemsResponse.credentials[]": "LeagueCredential",
   "LeagueItemsResponse.items[]": "LeagueItem",
   "LeagueItemsResponse.items[].lasts": "ItemLasts",
+  "StageRotation.games[]": "StageGame",
+  "StageRotation.games[].unit": "ScoreUnit",
   "MatchAssignmentView.games[]": "AssignedGame",
   "MatchAssignmentView.games[].unit": "ScoreUnit",
   "MatchEntryReceipt.kind": "ReceiptKind",

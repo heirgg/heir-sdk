@@ -8275,6 +8275,12 @@
                   }
                 ]
               },
+              "stageRotations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/StageRotation"
+                }
+              },
               "description": {
                 "type": [
                   "string",
@@ -9023,6 +9029,100 @@
           "games"
         ],
         "additionalProperties": false
+      },
+      "StageRotation": {
+        "type": "object",
+        "properties": {
+          "stageId": {
+            "type": "string"
+          },
+          "defaultGamemode": {
+            "type": "string"
+          },
+          "bestOf": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "gamemode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "rounds",
+                    "ticks",
+                    "points"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "countsMargin": {
+                  "type": "boolean"
+                },
+                "allowRuling": {
+                  "type": "boolean"
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "limit": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lead": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "gamemode",
+                "unit",
+                "name",
+                "countsMargin",
+                "allowRuling",
+                "target",
+                "limit",
+                "lead"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "stageId",
+          "defaultGamemode",
+          "bestOf",
+          "games"
+        ],
+        "additionalProperties": false,
+        "description": "The published Game order for a tournament stage. Use the Match assignment for reporting references."
       },
       "MatchAssignmentView": {
         "type": "object",

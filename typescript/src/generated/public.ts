@@ -1571,6 +1571,7 @@ export interface components {
                 completedAt: string | null;
                 champion: string | null;
                 prizePool: unknown | null;
+                stageRotations?: components["schemas"]["StageRotation"][];
                 description: string | null;
                 rulesMd: string | null;
                 /** @description Up to 5 one-line key rules players acknowledge, apart from the long rules. */
@@ -1728,6 +1729,23 @@ export interface components {
                 /** @enum {string} */
                 unit: "rounds" | "ticks" | "points";
                 scores: number[] | null;
+            }[];
+        };
+        /** @description The published Game order for a tournament stage. Use the Match assignment for reporting references. */
+        StageRotation: {
+            stageId: string;
+            defaultGamemode: string;
+            bestOf: number;
+            games: {
+                gamemode: string;
+                /** @enum {string} */
+                unit: "rounds" | "ticks" | "points";
+                name: string;
+                countsMargin: boolean;
+                allowRuling: boolean;
+                target: number | null;
+                limit: number | null;
+                lead: number;
             }[];
         };
         MatchAssignmentView: {

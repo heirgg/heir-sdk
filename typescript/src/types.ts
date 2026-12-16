@@ -19,6 +19,8 @@ export type Fixture = PublicSchema<"Fixture">;
 /** Published scoring policy and the per-Game evidence required to report a mixed Match. */
 export type GamemodeScoringRules = PublicSchema<"GamemodeScoringRules">;
 export type GamemodeRotation = PublicSchema<"GamemodeRotation">;
+export type StageRotation = PublicSchema<"StageRotation">;
+export type StageGame = StageRotation["games"][number];
 export type MatchAssignmentView = PublicSchema<"MatchAssignmentView">;
 export type MatchScorecard = PublicSchema<"MatchScorecard">;
 export type MatchAward = PublicSchema<"MatchAward">;

@@ -984,7 +984,63 @@
           "rulesMd": null,
           "keyRules": [],
           "bestOf": 3,
-          "format": "Single elimination"
+          "format": "swiss then double",
+          "stageRotations": [
+            {
+              "stageId": "swiss",
+              "defaultGamemode": "SKM",
+              "bestOf": 3,
+              "games": [
+                {
+                  "gamemode": "SKM",
+                  "unit": "rounds",
+                  "name": "Skirmish",
+                  "countsMargin": true,
+                  "allowRuling": false,
+                  "target": 7,
+                  "limit": 7,
+                  "lead": 1
+                },
+                {
+                  "gamemode": "HPT",
+                  "unit": "ticks",
+                  "name": "Hardpoint",
+                  "countsMargin": false,
+                  "allowRuling": false,
+                  "target": 150,
+                  "limit": 150,
+                  "lead": 1
+                },
+                {
+                  "gamemode": "SKM",
+                  "unit": "rounds",
+                  "name": "Skirmish",
+                  "countsMargin": true,
+                  "allowRuling": false,
+                  "target": 7,
+                  "limit": 7,
+                  "lead": 1
+                }
+              ]
+            },
+            {
+              "stageId": "finals",
+              "defaultGamemode": "SKM",
+              "bestOf": 1,
+              "games": [
+                {
+                  "gamemode": "SKM",
+                  "unit": "rounds",
+                  "name": "Skirmish",
+                  "countsMargin": true,
+                  "allowRuling": false,
+                  "target": 7,
+                  "limit": 7,
+                  "lead": 1
+                }
+              ]
+            }
+          ]
         }
       }
     },

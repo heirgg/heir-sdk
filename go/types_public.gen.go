@@ -1820,6 +1820,26 @@ type SeasonsResponseSeasonsItem struct {
 	StartedAt *string `json:"startedAt"`
 }
 
+// StageGame defines model for StageGame.
+type StageGame struct {
+	AllowRuling  bool      `json:"allowRuling"`
+	CountsMargin bool      `json:"countsMargin"`
+	Gamemode     string    `json:"gamemode"`
+	Lead         int64     `json:"lead"`
+	Limit        *int64    `json:"limit"`
+	Name         string    `json:"name"`
+	Target       *int64    `json:"target"`
+	Unit         ScoreUnit `json:"unit"`
+}
+
+// StageRotation The published Game order for a tournament stage. Use the Match assignment for reporting references.
+type StageRotation struct {
+	BestOf          int64       `json:"bestOf"`
+	DefaultGamemode string      `json:"defaultGamemode"`
+	Games           []StageGame `json:"games"`
+	StageID         string      `json:"stageId"`
+}
+
 // Standing defines model for Standing.
 type Standing struct {
 	Losses      int64  `json:"losses"`
@@ -2000,6 +2020,7 @@ type TournamentResponseTournament struct {
 	RegistrationOpensAt  *string                                     `json:"registrationOpensAt"`
 	RulesMd              *string                                     `json:"rulesMd"`
 	SideSize             *int64                                      `json:"sideSize"`
+	StageRotations       []StageRotation                             `json:"stageRotations,omitempty"`
 	StartedAt            *string                                     `json:"startedAt"`
 	StartsAt             *string                                     `json:"startsAt"`
 

@@ -1,7 +1,7 @@
 ---
 title: Python SDK reference
 description: Complete source-generated exports, signatures, attributes, and model fields.
-sdkSourceHash: "b8d3f4ac8afd340a51166d867da8fb691c89726ce92032ee1c797e1816369c61"
+sdkSourceHash: "e88c790f1518d88efa5599587856770cee5ce9ebed7e495afc97b2b22316ed13"
 ---
 
 This reference is generated from Python source without importing Pydantic or the SDK. It describes the current source checkout. See [installation](/sdk/python) for package availability.
@@ -150,6 +150,8 @@ from heir import (
     ScorecardGame,
     SeasonsResponse,
     SeasonsResponseSeasonsItem,
+    StageGame,
+    StageRotation,
     Standing,
     StandingsResponse,
     StatCounter,
@@ -3866,6 +3868,38 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `ended_at` | `endedAt` | `str \| None` | `required` | yes |
 | `current` | `current` | `bool` | `required` | no |
 
+### StageGame
+
+Import: `from heir import StageGame` or `from heir.models import StageGame`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `gamemode` | `gamemode` | `str` | `required` | no |
+| `unit` | `unit` | `Literal["rounds", "ticks", "points"]` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+| `counts_margin` | `countsMargin` | `bool` | `required` | no |
+| `allow_ruling` | `allowRuling` | `bool` | `required` | no |
+| `target` | `target` | `int \| None` | `required` | yes |
+| `limit` | `limit` | `int \| None` | `required` | yes |
+| `lead` | `lead` | `int` | `required` | no |
+
+### StageRotation
+
+Import: `from heir import StageRotation` or `from heir.models import StageRotation`.
+
+The published Game order for a tournament stage. Use the Match assignment for reporting references.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `stage_id` | `stageId` | `str` | `required` | no |
+| `default_gamemode` | `defaultGamemode` | `str` | `required` | no |
+| `best_of` | `bestOf` | `int` | `required` | no |
+| `games` | `games` | `list[StageGame]` | `required` | no |
+
 ### Standing
 
 Import: `from heir import Standing` or `from heir.models import Standing`.
@@ -4134,6 +4168,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `completed_at` | `completedAt` | `str \| None` | `required` | yes |
 | `champion` | `champion` | `str \| None` | `required` | yes |
 | `prize_pool` | `prizePool` | `Any` | `required` | no |
+| `stage_rotations` | `stageRotations` | `list[StageRotation] \| None` | `None` | yes |
 | `description` | `description` | `str \| None` | `required` | yes |
 | `rules_md` | `rulesMd` | `str \| None` | `required` | yes |
 | `key_rules` | `keyRules` | `list[str]` | `required` | no |
