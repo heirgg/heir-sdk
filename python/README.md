@@ -1,12 +1,16 @@
 # heir-sdk
 
-The official Python client for the [Heir public API](https://api.heir.gg/public/v1/openapi.json): League players, ratings, rosters, schedules, results, inventory, fixture eligibility, and stat submission. Requires Python 3.10 or later. Includes synchronous and asynchronous clients with typed Pydantic models.
+The official Python client for the [Heir public API](https://docs.heir.gg/api): League players, ratings, rosters, schedules, results, inventory, fixture eligibility, and stat submission. Requires Python 3.10 or later. Includes synchronous and asynchronous clients with typed Pydantic models.
 
 ```bash
 pip install heir-sdk
 ```
 
+These examples follow the SDK source snapshot. Check the package version before installing from a registry.
+
 ## Read a League
+
+For an existing integration, check that `HEIR_API_KEY` is present before startup. Run `client.league(ref).config()` with the issuing League’s vanity name or ID to verify access. Confirm the required scopes separately.
 
 Every request requires a League developer key. An Organizer creates it under **Settings → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401.
 

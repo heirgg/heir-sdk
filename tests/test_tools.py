@@ -24,6 +24,7 @@ def load(name):
 
 sync = load("sync-spec")
 contracts = load("check-contracts")
+access = load("check-league-access")
 release = load("release")
 published = load("check-published")
 
@@ -71,6 +72,50 @@ class ToolTests(unittest.TestCase):
             sync.synchronize(source, root=self.root)
         sync.synchronize(source, allow_dirty=True, root=self.root)
         self.assertTrue(sync.check_snapshot(self.root)["uncommittedSource"])
+
+    def test_every_operation_requires_a_key(self):
+        for file in ("public-openapi.json", "stat-submission-openapi.json"):
+            path = self.root / "spec" / file
+            original = path.read_text()
+            for field in ("security", "responses"):
+                doc = json.loads(original)
+                op = next(iter(next(iter(doc["paths"].values())).values()))
+                op[field] = [] if field == "security" else {}
+                path.write_text(json.dumps(doc))
+                with self.assertRaisesRegex(ValueError, "League key"):
+                    contracts.check(self.root)
+            path.write_text(original)
+
+    def test_source_guides_are_available_without_a_registry_or_held_site_section(self):
+        text = (ROOT / "README.md").read_text()
+        self.assertNotIn("docs.heir.gg/sdk", text)
+        for lang in ("typescript", "python", "go"):
+            for target in (f"{lang}/README.md", f"docs/reference/{lang}.mdx"):
+                self.assertIn(f"]({target})", text)
+                self.assertTrue((ROOT / target).is_file())
+        self.assertNotIn("heir.NewClient()", (ROOT / "go/example_test.go").read_text())
+
+    def test_access_preflight_uses_only_the_requested_read_and_never_prints_the_secret(self):
+        env = {"HEIR_LEAGUE": "example", "HEIR_API_KEY": "heir_sk_" + "a" * 43}
+        connect = unittest.mock.Mock()
+        self.assertEqual(access.check(env, connect=connect)[0], 0)
+        self.assertNotEqual(access.check({}, live=True, connect=connect)[0], 0)
+        self.assertNotEqual(access.check(dict(env, HEIR_LEAGUE="../"), True, connect)[0], 0)
+        self.assertNotEqual(access.check(dict(env, HEIR_API_KEY="heir_sk_ABC123"), True, connect)[0], 0)
+        connect.assert_not_called()
+        for code in (200, 302, 401, 403, 404, 429, 503):
+            connect.reset_mock()
+            response = connect.return_value.getresponse.return_value
+            response.status = code
+            response.read.return_value = b'{"id":"1","name":"synthetic"}'
+            status, message = access.check(env, True, connect)
+            self.assertEqual(status == 0, code == 200)
+            self.assertNotIn(env["HEIR_API_KEY"], message)
+            connect.assert_called_once_with("api.heir.gg", timeout=10)
+            connect.return_value.request.assert_called_once_with(
+                "GET", "/public/v1/leagues/example/config",
+                headers={"Authorization": "Bearer " + env["HEIR_API_KEY"], "Accept": "application/json"})
+            connect.return_value.close.assert_called_once()
 
     def test_all_operations_are_required(self):
         path = self.root / "tests/contracts.json"

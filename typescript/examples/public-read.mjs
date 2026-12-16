@@ -1,6 +1,6 @@
 import {client, leagueRef, identity} from "./support.mjs";
 
-const league = client({keyRequired: true}).league(leagueRef);
+const league = client().league(leagueRef);
 // A signal bounds the entire operation, including retries. timeoutMs bounds each individual attempt.
 const options = {signal: AbortSignal.timeout(10_000)};
 const {player} = await league.player("mordhau", process.env.HEIR_PLAYER_ID ?? identity, {}, options);

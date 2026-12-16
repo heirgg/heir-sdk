@@ -3,7 +3,7 @@ import {client, fixture, inputFile, live, submit} from "./support.mjs";
 const supplied = inputFile();
 if (live && !supplied) throw new Error("Supply --file tracking.json with matchId, startedAt, and games containing your actual units/results.");
 const journal = supplied ?? fixture("uploadMatch").requestBody;
-const heir = client({keyRequired: true});
+const heir = client();
 const schemas = await heir.stats.schemas();
 console.log("Tracking schemas:", schemas.schemas.map(schema => ({schemaRef: schema.schemaRef, counters: schema.counters})));
 const begin = {matchId: journal.matchId, startedAt: journal.startedAt};

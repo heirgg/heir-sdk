@@ -49,7 +49,7 @@ func ExampleMatchScorecard() {
 
 func ExampleClient_League() {
 	ctx := context.Background()
-	client := heir.NewClient()
+	client := heir.NewClient(heir.WithAPIKey(os.Getenv("HEIR_API_KEY")))
 	nacl := client.League("nacl")
 
 	answer, err := nacl.Player(ctx, "mordhau", "A1B2C3D4E5F67890", &heir.PlayerQuery{Category: heir.CategoryCompetitive})
@@ -67,7 +67,7 @@ func ExampleClient_League() {
 
 func ExamplePage_All() {
 	ctx := context.Background()
-	nacl := heir.NewClient().League("nacl")
+	nacl := heir.NewClient(heir.WithAPIKey(os.Getenv("HEIR_API_KEY"))).League("nacl")
 	first, err := nacl.Rosters(ctx, &heir.RostersQuery{Category: heir.CategoryCompetitive, PageSize: 50})
 	if err != nil {
 		return

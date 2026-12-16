@@ -22,6 +22,8 @@ def check(root=ROOT):
                 if method not in {"get", "post", "put", "patch", "delete", "head", "options"}:
                     continue
                 identifier = operation["operationId"]
+                if operation.get("security") != [{"developerKey": []}] or "401" not in operation["responses"]:
+                    raise ValueError(f"Missing League key requirement or 401 response for {identifier}")
                 if identifier in operations:
                     raise ValueError(f"Duplicate operationId in specs: {identifier}")
                 operations[identifier] = (method.upper(), path)

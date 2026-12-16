@@ -22,6 +22,10 @@ func main() {
 		os.Exit(2)
 	}
 	client := heir.NewClient(heir.WithAPIKey(os.Getenv("HEIR_API_KEY")), heir.WithUserAgent("player-example/1.0"))
+	if !client.Authenticated() {
+		fmt.Fprintln(os.Stderr, "Set HEIR_API_KEY on the server before using this example.")
+		os.Exit(2)
+	}
 	if err := client.Validate(); err != nil {
 		fail(err)
 	}

@@ -1,6 +1,6 @@
 # heir (Go)
 
-The official Go client for the [Heir public API](https://api.heir.gg/public/v1/openapi.json): League players, ratings, Rosters, schedules, results and shop inventory, fixture eligibility checks, and stat submission. Go 1.23 or later, no dependencies beyond the standard library. Every type is generated from the API's own OpenAPI document.
+The official Go client for the [Heir public API](https://docs.heir.gg/api): League players, ratings, Rosters, schedules, results and shop inventory, fixture eligibility checks, and stat submission. Go 1.23 or later, no dependencies beyond the standard library. Every type is generated from the API's own OpenAPI document.
 
 ```bash
 go get github.com/heirgg/heir-sdk/go
@@ -10,7 +10,11 @@ go get github.com/heirgg/heir-sdk/go
 import heir "github.com/heirgg/heir-sdk/go"
 ```
 
+These examples follow the SDK source snapshot. Check the package version before installing from a registry.
+
 ## Read a League
+
+For an existing integration, check that `HEIR_API_KEY` is present before startup. Run `client.League(ref).Config(ctx)` with the issuing League’s vanity name or ID to verify access. Confirm the required scopes separately.
 
 Every request requires a League developer key. An Organizer creates it under **Settings → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401.
 
