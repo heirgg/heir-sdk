@@ -1503,6 +1503,12 @@
       "HeirMatchMap": {
         "type": "object",
         "properties": {
+          "gameRef": {
+            "description": "When the Fixture has an assignment, copy this Game’s ref from it. Supply the exact score and winning side.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
           "clockEvidence": {
             "type": "string",
             "enum": [
@@ -1956,6 +1962,9 @@
                 },
                 "rounds": {
                   "type": "boolean"
+                },
+                "rules": {
+                  "$ref": "#/components/schemas/GamemodeScoringRules"
                 },
                 "decidedBy": {
                   "type": "string",
@@ -2778,6 +2787,74 @@
           "created",
           "status",
           "heldForReview"
+        ],
+        "additionalProperties": false
+      },
+      "GamemodeScoringRules": {
+        "type": "object",
+        "properties": {
+          "scoreUnit": {
+            "type": "string",
+            "enum": [
+              "rounds",
+              "ticks",
+              "points"
+            ]
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lead": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000
+          },
+          "roundsToWin": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allowRuling": {
+            "type": "boolean"
+          },
+          "scoring": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "custom"
+            ]
+          }
+        },
+        "required": [
+          "scoring"
         ],
         "additionalProperties": false
       }

@@ -20,7 +20,12 @@ try {
   writeFileSync(join(temporary, "package.json"), JSON.stringify({private: true}));
   // The tarball has no runtime dependencies. Installation is offline and runs no lifecycle scripts.
   runNpm(["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", "--cache", join(temporary, "cache"), join(temporary, packed.filename)]);
-  const source = 'import {Heir, HeirInputError, type HeirMatchFile} from "@heirgg/sdk";\nconst client = new Heir();\nconst file: HeirMatchFile = {format:"heir-match-v1", startedAt:"2026-10-30T12:00:00Z", maps:[]};\nvoid [client, file, HeirInputError];\n';
+  const source = `import {Heir, HeirInputError, type HeirMatchFile, type FixtureResultRequest, type MatchScorecard} from "@heirgg/sdk";
+const client = new Heir();
+const file: HeirMatchFile = {format:"heir-match-v1", startedAt:"2026-10-30T12:00:00Z", maps:[]};
+const scorecard: MatchScorecard = {id:"match", sides:["a","b"], games:[{ref:"game-1",gamemode:"SKM",unit:"rounds",scores:[7,4]}]};
+const report: FixtureResultRequest = {winnerRosterId:"a", winnerScore:1, loserScore:0, scorecard};
+void [client, file, report, HeirInputError];`;
   writeFileSync(join(temporary, "consumer.cts"), source);
   writeFileSync(join(temporary, "consumer.mts"), source);
   if (!runtimeOnly) {

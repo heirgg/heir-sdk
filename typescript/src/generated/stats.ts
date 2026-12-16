@@ -187,6 +187,8 @@ export interface components {
             version?: number;
         };
         HeirMatchMap: {
+            /** @description When the Fixture has an assignment, copy this Game’s ref from it. Supply the exact score and winning side. */
+            gameRef?: string;
             /** @enum {string} */
             clockEvidence?: "observed" | "inferred";
             gamemode?: components["schemas"]["HeirMatchGamemode"];
@@ -295,6 +297,7 @@ export interface components {
                 /** @enum {string} */
                 playedBy: "team" | "individual";
                 rounds: boolean;
+                rules?: components["schemas"]["GamemodeScoringRules"];
                 /** @enum {string} */
                 decidedBy: "winner" | "placement" | "none";
                 version: number;
@@ -530,6 +533,17 @@ export interface components {
              * @constant
              */
             dryRun?: true;
+        };
+        GamemodeScoringRules: {
+            /** @enum {string} */
+            scoreUnit?: "rounds" | "ticks" | "points";
+            target?: number | null;
+            limit?: number | null;
+            lead?: number;
+            roundsToWin?: number | null;
+            allowRuling?: boolean;
+            /** @enum {string} */
+            scoring: "standard" | "custom";
         };
     };
     responses: never;

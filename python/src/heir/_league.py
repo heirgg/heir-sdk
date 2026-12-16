@@ -654,7 +654,7 @@ class League(_LeagueCalls):
         return self._client._send(self._get(f"/tournaments/{_segment(id)}/matches"), TournamentMatchesResponse, options)
 
     def tournament_standings(self, id: str, *, options: RequestOptions | None = None) -> TournamentStandingsResponse:
-        """Read tournament group standings."""
+        """Read standings by stage and group. Keep optional exact points and tiebreaks as decimal strings."""
         return self._client._send(
             self._get(f"/tournaments/{_segment(id)}/standings"), TournamentStandingsResponse, options
         )
@@ -733,6 +733,8 @@ class League(_LeagueCalls):
         """Report a result or forfeit. Poll change with the returned ID while queued.
 
         Requires write scope. Retain the same idempotency_key on retries.
+        For played results, copy any Fixture assignment into a scorecard in side order.
+        The key must cover each Game.
         """
         return self._client._send(
             self._write(
@@ -1250,7 +1252,7 @@ class AsyncLeague(_LeagueCalls):
     async def tournament_standings(
         self, id: str, *, options: RequestOptions | None = None
     ) -> TournamentStandingsResponse:
-        """Read tournament group standings."""
+        """Read standings by stage and group. Keep optional exact points and tiebreaks as decimal strings."""
         return await self._client._send(
             self._get(f"/tournaments/{_segment(id)}/standings"), TournamentStandingsResponse, options
         )
@@ -1331,6 +1333,8 @@ class AsyncLeague(_LeagueCalls):
         """Report a result or forfeit. Poll change with the returned ID while queued.
 
         Requires write scope. Retain the same idempotency_key on retries.
+        For played results, copy any Fixture assignment into a scorecard in side order.
+        The key must cover each Game.
         """
         return await self._client._send(
             self._write(

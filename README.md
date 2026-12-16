@@ -10,7 +10,7 @@ Official SDKs for reading and exporting League data, managing fixtures and tourn
 | Python | `heir-sdk`, imported as `heir` | Python 3.10+ | [Python](python/README.md) |
 | Go | `github.com/heirgg/heir-sdk/go` | Go 1.23+ | [Go](go/README.md) |
 
-The repository is preparing its first public release. Registry publishing and public repository access require release-owner setup. The current [contract provenance](spec/source.json) records a committed backend snapshot; release checks block publishing from an uncommitted one. Follow [local setup](CONTRIBUTING.md) to work from this checkout.
+The repository is preparing its first public release. Registry publishing and public repository access require release-owner setup. Check [contract provenance](spec/source.json) for the backend snapshot. Release checks block publishing from an uncommitted snapshot. Follow [local setup](CONTRIBUTING.md) to work from this checkout.
 
 ## Read a League
 
@@ -30,6 +30,14 @@ for await (const roster of await league.rosters()) {
 ```
 
 League reads cover players, ratings, rosters, standings, fixtures, match results, and shop inventory. An unlinked or departed player can produce a successful response with `player: null`.
+
+## Report a mixed Fixture
+
+The unreleased v6 SDKs support a published Fixture assignment with one default gamemode and per-Game overrides. For played results with an assignment, keep the assignment ID and side order. This applies to both Standard and Custom scoring. If the Fixture has no assignment, the usual summary still works. Send the played Games in order with each Game’s reference, gamemode, unit and score pair. Include the Match winner and Games won in the summary. The API key needs write scope and access to each Game’s gamemode. Keep the same idempotency key when retrying an unchanged report and poll a queued change before reading the award.
+
+The offline [TypeScript](typescript/examples/mixed-fixture.mjs), [Python](python/examples/mixed_fixture.py) and [Go](go/example_test.go) examples use Skirmish, Hardpoint and Skirmish. Each Game has a distinct reference. When submitting a complete match file for a Fixture with an assignment, copy each Game’s reference to `maps[].gameRef` and include its score and winning side.
+
+Read the current award after corrections. Its points and breakdown use the published side order. League results include `awardSides` for that order and `pointsSeason` for the Season receiving the points. Season totals and exact tournament points and tiebreaks are decimal strings. Keep their precision. Older responses can omit them, while `"0"` represents a counted zero.
 
 ## Authenticate and submit statistics
 

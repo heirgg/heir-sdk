@@ -9,8 +9,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def check(root=ROOT):
     operations = {}
+    shared = None
     for name in ("public-openapi.json", "stat-submission-openapi.json"):
         document = json.loads((root / "spec" / name).read_text())
+        # Go and Python import one copy of the shared gamemode discovery type.
+        rules = document["components"]["schemas"]["GamemodeScoringRules"]
+        if shared is not None and rules != shared:
+            raise ValueError("GamemodeScoringRules differs between public and stats discovery.")
+        shared = rules
         for path, methods in document["paths"].items():
             for method, operation in methods.items():
                 if method not in {"get", "post", "put", "patch", "delete", "head", "options"}:

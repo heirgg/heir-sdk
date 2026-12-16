@@ -1,7 +1,7 @@
 ---
 title: Python SDK reference
 description: Complete source-generated exports, signatures, attributes, and model fields.
-sdkSourceHash: "9d86b8331f3e977a78faa223ae69616b1ed716641a2824cac0a952598e25da26"
+sdkSourceHash: "b8d3f4ac8afd340a51166d867da8fb691c89726ce92032ee1c797e1816369c61"
 ---
 
 This reference is generated from Python source without importing Pydantic or the SDK. It describes the current source checkout. See [installation](/sdk/python) for package availability.
@@ -41,6 +41,7 @@ from heir import (
     new_idempotency_key,
     AppendUnitsRequest,
     AppendUnitsResponse,
+    AssignedGame,
     BeginMatchRequest,
     BeginMatchResponse,
     ChangeResponse,
@@ -63,6 +64,8 @@ from heir import (
     Gamemode,
     GamemodeCatalog,
     GamemodeIdentity,
+    GamemodeRotation,
+    GamemodeScoringRules,
     GamemodeStat,
     HeartbeatMatchResponse,
     HeirMatchFile,
@@ -98,11 +101,15 @@ from heir import (
     LiveResponseFixture,
     LiveResponseSession,
     Match,
+    MatchAssignmentView,
+    MatchAward,
+    MatchAwardBreakdown,
     MatchEntryReceipt,
     MatchGame,
     MatchGamePlayer,
     MatchResponse,
     MatchResult,
+    MatchScorecard,
     MatchTemplate,
     MatchTemplateRoster,
     MatchTemplateRosters,
@@ -136,9 +143,11 @@ from heir import (
     RosterResponse,
     RosterResponseReservesItem,
     RostersResponse,
+    RotationGame,
     RoundUnit,
     ScheduleWeek,
     SchedulesResponse,
+    ScorecardGame,
     SeasonsResponse,
     SeasonsResponseSeasonsItem,
     Standing,
@@ -820,7 +829,7 @@ async def AsyncLeague.tournament_standings(id: str, *, options: RequestOptions |
 
 Returns: `TournamentStandingsResponse`.
 
-Read tournament group standings.
+Read standings by stage and group. Keep optional exact points and tiebreaks as decimal strings.
 
 See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
 
@@ -1923,7 +1932,7 @@ def League.tournament_standings(id: str, *, options: RequestOptions | None = Non
 
 Returns: `TournamentStandingsResponse`.
 
-Read tournament group standings.
+Read standings by stage and group. Keep optional exact points and tiebreaks as decimal strings.
 
 See [League operations](/sdk/python/league) for behavior, examples, errors, and the HTTP route.
 
@@ -2354,6 +2363,24 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `replayed` | `replayed` | `bool \| None` | `None` | yes |
 | `dry_run` | `dryRun` | `bool \| None` | `None` | yes |
 
+### AssignedGame
+
+Import: `from heir import AssignedGame` or `from heir.models import AssignedGame`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `ref` | `ref` | `str` | `required` | no |
+| `gamemode` | `gamemode` | `str` | `required` | no |
+| `unit` | `unit` | `Literal["rounds", "ticks", "points"]` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
+| `counts_margin` | `countsMargin` | `bool` | `required` | no |
+| `allow_ruling` | `allowRuling` | `bool` | `required` | no |
+| `target` | `target` | `int \| None` | `required` | yes |
+| `limit` | `limit` | `int \| None` | `required` | yes |
+| `lead` | `lead` | `int` | `required` | no |
+
 ### BeginMatchRequest
 
 Import: `from heir import BeginMatchRequest` or `from heir.models import BeginMatchRequest`.
@@ -2466,6 +2493,8 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
+| `assignment` | `assignment` | `MatchAssignmentView \| None` | `None` | yes |
+| `award` | `award` | `MatchAward \| None` | `None` | yes |
 | `id` | `id` | `str` | `required` | no |
 | `code` | `code` | `str \| None` | `required` | yes |
 | `roster_a` | `rosterA` | `FixtureRoster` | `required` | no |
@@ -2503,6 +2532,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
+| `gamemode_rotation` | `gamemodeRotation` | `GamemodeRotation \| None` | `None` | yes |
 | `week` | `week` | `date` | `required` | no |
 | `roster_a_id` | `rosterAId` | `str` | `required` | no |
 | `roster_b_id` | `rosterBId` | `str` | `required` | no |
@@ -2527,6 +2557,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
+| `scorecard` | `scorecard` | `MatchScorecard \| None` | `None` | yes |
 | `winner_roster_id` | `winnerRosterId` | `str` | `required` | no |
 | `winner_score` | `winnerScore` | `int` | `required` | no |
 | `loser_score` | `loserScore` | `int` | `required` | no |
@@ -2627,6 +2658,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `builtin` | `builtin` | `bool` | `required` | no |
 | `played_by` | `playedBy` | `Literal["team", "individual"]` | `required` | no |
 | `rounds` | `rounds` | `bool` | `required` | no |
+| `rules` | `rules` | `GamemodeScoringRules \| None` | `None` | yes |
 | `decided_by` | `decidedBy` | `Literal["winner", "placement", "none"]` | `required` | no |
 | `version` | `version` | `int` | `required` | no |
 | `stats` | `stats` | `list[GamemodeStat]` | `required` | no |
@@ -2655,6 +2687,34 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `credential` | `credential` | `str` | `required` | no |
 | `label` | `label` | `str` | `required` | no |
 | `pattern` | `pattern` | `str` | `required` | no |
+
+### GamemodeRotation
+
+Import: `from heir import GamemodeRotation` or `from heir.models import GamemodeRotation`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `default_gamemode` | `defaultGamemode` | `str` | `required` | no |
+| `wins_needed` | `winsNeeded` | `int` | `required` | no |
+| `games` | `games` | `list[RotationGame] \| None` | `None` | yes |
+
+### GamemodeScoringRules
+
+Import: `from heir import GamemodeScoringRules` or `from heir.models import GamemodeScoringRules`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `score_unit` | `scoreUnit` | `Literal["rounds", "ticks", "points"] \| None` | `None` | yes |
+| `target` | `target` | `int \| None` | `None` | yes |
+| `limit` | `limit` | `int \| None` | `None` | yes |
+| `lead` | `lead` | `int \| None` | `None` | yes |
+| `rounds_to_win` | `roundsToWin` | `int \| None` | `None` | yes |
+| `allow_ruling` | `allowRuling` | `bool \| None` | `None` | yes |
+| `scoring` | `scoring` | `Literal["standard", "custom"]` | `required` | no |
 
 ### GamemodeStat
 
@@ -2731,6 +2791,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
+| `game_ref` | `gameRef` | `str \| None` | `None` | yes |
 | `clock_evidence` | `clockEvidence` | `Literal["observed", "inferred"] \| None` | `None` | yes |
 | `gamemode` | `gamemode` | `HeirMatchGamemode \| None` | `None` | yes |
 | `map` | `map` | `str \| None` | `None` | yes |
@@ -3044,6 +3105,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | --- | --- | --- | --- | --- |
 | `key` | `key` | `str` | `required` | no |
 | `name` | `name` | `str` | `required` | no |
+| `rules` | `rules` | `GamemodeScoringRules \| None` | `None` | yes |
 | `leaderboard_stats` | `leaderboardStats` | `list[LeagueLeaderboardStat] \| None` | `None` | yes |
 
 ### LeagueItem
@@ -3132,6 +3194,9 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
+| `award` | `award` | `MatchAward \| None` | `None` | yes |
+| `award_sides` | `awardSides` | `list[str] \| None` | `None` | yes |
+| `points_season` | `pointsSeason` | `int \| None` | `None` | yes |
 | `id` | `id` | `str` | `required` | no |
 | `kind` | `kind` | `Literal["official", "tracked", "recording"]` | `required` | no |
 | `status` | `status` | `str` | `required` | no |
@@ -3140,6 +3205,49 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `result` | `result` | `MatchResult \| None` | `required` | yes |
 | `rating_status` | `ratingStatus` | `Literal["rated", "not-rated"]` | `required` | no |
 | `games` | `games` | `list[MatchGame]` | `required` | no |
+
+### MatchAssignmentView
+
+Import: `from heir import MatchAssignmentView` or `from heir.models import MatchAssignmentView`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `sides` | `sides` | `list[str]` | `required` | no |
+| `default_gamemode` | `defaultGamemode` | `str` | `required` | no |
+| `wins_needed` | `winsNeeded` | `int` | `required` | no |
+| `games` | `games` | `list[AssignedGame]` | `required` | no |
+
+### MatchAward
+
+Import: `from heir import MatchAward` or `from heir.models import MatchAward`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `status` | `status` | `Literal["complete"]` | `required` | no |
+| `winner_id` | `winnerId` | `str` | `required` | no |
+| `score` | `score` | `list[int]` | `required` | no |
+| `points` | `points` | `list[str]` | `required` | no |
+| `reason` | `reason` | `Literal["played", "bye", "forfeit", "ruling"]` | `required` | no |
+| `breakdown` | `breakdown` | `MatchAwardBreakdown` | `required` | no |
+
+### MatchAwardBreakdown
+
+Import: `from heir import MatchAwardBreakdown` or `from heir.models import MatchAwardBreakdown`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `match` | `match` | `list[str]` | `required` | no |
+| `game_wins` | `gameWins` | `list[str]` | `required` | no |
+| `units` | `units` | `list[str]` | `required` | no |
+| `bonus` | `bonus` | `list[str]` | `required` | no |
+| `withheld` | `withheld` | `str \| None` | `required` | yes |
 
 ### MatchEntryReceipt
 
@@ -3201,6 +3309,18 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `loser_roster_id` | `loserRosterId` | `str` | `required` | no |
 | `winner_score` | `winnerScore` | `int` | `required` | no |
 | `loser_score` | `loserScore` | `int` | `required` | no |
+
+### MatchScorecard
+
+Import: `from heir import MatchScorecard` or `from heir.models import MatchScorecard`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `sides` | `sides` | `list[str]` | `required` | no |
+| `games` | `games` | `list[ScorecardGame]` | `required` | no |
 
 ### MatchTemplate
 
@@ -3495,6 +3615,9 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
+| `award` | `award` | `MatchAward \| None` | `None` | yes |
+| `award_sides` | `awardSides` | `list[str] \| None` | `None` | yes |
+| `points_season` | `pointsSeason` | `int \| None` | `None` | yes |
 | `id` | `id` | `str` | `required` | no |
 | `played_at` | `playedAt` | `str` | `required` | no |
 | `season` | `season` | `int \| None` | `required` | yes |
@@ -3652,6 +3775,17 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `has_more` | `hasMore` | `bool` | `required` | no |
 | `next_token` | `nextToken` | `str \| None` | `required` | yes |
 
+### RotationGame
+
+Import: `from heir import RotationGame` or `from heir.models import RotationGame`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `gamemode` | `gamemode` | `str \| None` | `None` | yes |
+| `counts_margin` | `countsMargin` | `bool \| None` | `None` | yes |
+
 ### RoundUnit
 
 Import: `from heir import RoundUnit` or `from heir.models import RoundUnit`.
@@ -3673,6 +3807,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
+| `gamemode_rotation` | `gamemodeRotation` | `GamemodeRotation \| None` | `None` | yes |
 | `week` | `week` | `str` | `required` | no |
 | `regions` | `regions` | `list[str]` | `required` | no |
 | `fixtures` | `fixtures` | `int` | `required` | no |
@@ -3694,6 +3829,19 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `page_size` | `pageSize` | `int` | `required` | no |
 | `has_more` | `hasMore` | `bool` | `required` | no |
 | `next_token` | `nextToken` | `str \| None` | `required` | yes |
+
+### ScorecardGame
+
+Import: `from heir import ScorecardGame` or `from heir.models import ScorecardGame`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `ref` | `ref` | `str` | `required` | no |
+| `gamemode` | `gamemode` | `str` | `required` | no |
+| `unit` | `unit` | `Literal["rounds", "ticks", "points"]` | `required` | no |
+| `scores` | `scores` | `list[int] \| None` | `required` | yes |
 
 ### SeasonsResponse
 
@@ -3729,6 +3877,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `roster_id` | `rosterId` | `str` | `required` | no |
 | `name` | `name` | `str` | `required` | no |
 | `position` | `position` | `int` | `required` | no |
+| `standings_points` | `standingsPoints` | `str \| None` | `None` | yes |
 | `wins` | `wins` | `int` | `required` | no |
 | `losses` | `losses` | `int` | `required` | no |
 | `rounds_won` | `roundsWon` | `int` | `required` | no |
@@ -3853,6 +4002,9 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
+| `stage_id` | `stageId` | `str \| None` | `None` | yes |
+| `assignment` | `assignment` | `MatchAssignmentView \| None` | `None` | yes |
+| `award` | `award` | `MatchAward \| None` | `None` | yes |
 | `id` | `id` | `str` | `required` | no |
 | `stage` | `stage` | `str \| None` | `required` | yes |
 | `group` | `group` | `str \| None` | `required` | yes |
@@ -4018,6 +4170,9 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
 | `name` | `name` | `str` | `required` | no |
+| `stage_id` | `stageId` | `str \| None` | `None` | yes |
+| `group` | `group` | `str \| None` | `None` | yes |
+| `cut_order` | `cutOrder` | `Literal["standard", "custom"] \| None` | `None` | yes |
 | `standings` | `standings` | `list[TournamentStandingsResponseGroupsItemStandingsItem]` | `required` | no |
 
 ### TournamentStandingsResponseGroupsItemStandingsItem
@@ -4028,6 +4183,9 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
+| `exact_points` | `exactPoints` | `str \| None` | `None` | yes |
+| `exact_buchholz` | `exactBuchholz` | `str \| None` | `None` | yes |
+| `exact_sonneborn_berger` | `exactSonnebornBerger` | `str \| None` | `None` | yes |
 | `participant_id` | `participantId` | `str` | `required` | no |
 | `name` | `name` | `str` | `required` | no |
 | `position` | `position` | `int` | `required` | no |

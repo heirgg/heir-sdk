@@ -10,7 +10,42 @@ import (
 	heir "github.com/heirgg/heir-sdk/go"
 )
 
-// The examples compile with the tests, so the README's usage cannot drift from the API. They do not run.
+// Only examples with expected output run. Examples that use live clients compile without making requests.
+
+func ExampleMatchScorecard() {
+	// In an integration, read Fixture.Assignment from League.Fixture.
+	// A played result with an assignment requires each Game's published reference.
+	assignment := heir.MatchAssignmentView{
+		ID: "mixed-week-1", Sides: []string{"north", "south"}, WinsNeeded: 2, DefaultGamemode: "SKM",
+		Games: []heir.AssignedGame{
+			{Ref: "mixed-game-1", Gamemode: "SKM", Unit: heir.ScoreUnitRounds},
+			{Ref: "mixed-game-2", Gamemode: "HPT", Unit: heir.ScoreUnitTicks},
+			{Ref: "mixed-game-3", Gamemode: "SKM", Unit: heir.ScoreUnitRounds},
+		},
+	}
+	scores := map[string][]int64{"mixed-game-1": {7, 3}, "mixed-game-2": {90, 150}, "mixed-game-3": {7, 4}}
+	card := heir.MatchScorecard{ID: assignment.ID, Sides: assignment.Sides}
+	for _, game := range assignment.Games {
+		pair, ok := scores[game.Ref]
+		if !ok {
+			return
+		}
+		card.Games = append(card.Games, heir.ScorecardGame{
+			Ref: game.Ref, Gamemode: game.Gamemode, Unit: game.Unit, Scores: pair,
+		})
+	}
+	// Pass this request to League.ReportFixtureResult with a stable idempotency key.
+	report := heir.FixtureResultRequest{
+		WinnerRosterID: assignment.Sides[0], WinnerScore: 2, LoserScore: 1, Scorecard: &card,
+	}
+	for _, game := range report.Scorecard.Games {
+		fmt.Println(game.Ref, game.Gamemode, game.Scores)
+	}
+	// Output:
+	// mixed-game-1 SKM [7 3]
+	// mixed-game-2 HPT [90 150]
+	// mixed-game-3 SKM [7 4]
+}
 
 func ExampleClient_League() {
 	ctx := context.Background()

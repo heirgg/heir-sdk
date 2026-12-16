@@ -80,6 +80,14 @@ class ToolTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "coverage"):
             contracts.check(self.root)
 
+    def test_shared_scoring_rules_are_identical(self):
+        path = self.root / "spec/stat-submission-openapi.json"
+        document = json.loads(path.read_text())
+        document["components"]["schemas"]["GamemodeScoringRules"]["required"] = []
+        path.write_text(json.dumps(document))
+        with self.assertRaisesRegex(ValueError, "GamemodeScoringRules"):
+            contracts.check(self.root)
+
     def test_wrong_method_is_rejected(self):
         path = self.root / "tests/contracts.json"
         document = json.loads(path.read_text())

@@ -16,6 +16,17 @@ export type Player = PublicSchema<"Player">;
 export type Rank = PublicSchema<"Rank">;
 export type Roster = PublicSchema<"Roster">;
 export type Fixture = PublicSchema<"Fixture">;
+/** Published scoring policy and the per-Game evidence required to report a mixed Match. */
+export type GamemodeScoringRules = PublicSchema<"GamemodeScoringRules">;
+export type GamemodeRotation = PublicSchema<"GamemodeRotation">;
+export type MatchAssignmentView = PublicSchema<"MatchAssignmentView">;
+export type MatchScorecard = PublicSchema<"MatchScorecard">;
+export type MatchAward = PublicSchema<"MatchAward">;
+export type RotationGame = NonNullable<GamemodeRotation["games"]>[number];
+export type AssignedGame = MatchAssignmentView["games"][number];
+export type ScorecardGame = MatchScorecard["games"][number];
+export type ScoreUnit = AssignedGame["unit"];
+export type MatchAwardBreakdown = MatchAward["breakdown"];
 export type PlayerResponse = PublicSchema<"PlayerResponse">;
 export type PlayerLookupRequest = PublicSchema<"PlayerLookupRequest">;
 export type PlayerLookupResponse = PublicSchema<"PlayerLookupResponse">;

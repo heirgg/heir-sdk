@@ -1,10 +1,10 @@
 {
   "description": "Backend contract snapshot; hashes identify the exact input. This does not assert deployment parity.",
-  "backendRevision": "599fc095228de2bdbd69d4d5d09a085e09ec5d78",
+  "backendRevision": "3cb55bdc9ffa17eff98ef95c1e618056d6adb858",
   "uncommittedSource": false,
   "sha256": {
-    "public-openapi.json": "7d1d4df8f0212c68e5df7d9c3bb5a87d4d9b0730132dc0af67facdc945dc2dbd",
-    "stat-submission-openapi.json": "0beea914c369d45668db998f4a90b7156dbe81b6f70066d2bbef5ce855374cda",
+    "public-openapi.json": "64ab99add1939976bd2c4a87ff58e1ac6c747958b016ff4162219a81ae12aa38",
+    "stat-submission-openapi.json": "43f11e9bfe120f6b3527dcaa84f3f08d29ba88deeb7db7596541f0146af4bebc",
     "builtin-gamemodes.json": "a4901fe1aa745cc9e89960976174f0b5298c70712b187eff2292266198fda53a",
     "stat-schemas.json": "f72e5a9aaf565ca3f1722960c078c5866854d4b2607426fccb941b7b102c0654"
   }
