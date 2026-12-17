@@ -533,6 +533,34 @@ class Standing(HeirModel):
     roster_id: str = Field(..., alias="rosterId")
     name: str
     position: int
+    region: str | None = Field(None, description="Region at Season entry.")
+    region_position: int | None = Field(
+        None,
+        alias="regionPosition",
+        description="Official place within the region, including shared places.",
+    )
+    shared: bool | None = Field(
+        None, description="True when another Roster shares this League-wide place."
+    )
+    game_difference: int | None = Field(
+        None,
+        alias="gameDifference",
+        description="Games won minus Games lost in official Match results.",
+    )
+    point_difference: int | None = Field(
+        None,
+        alias="pointDifference",
+        description="Raw points scored minus conceded, or null when individual Game scores are missing.",
+    )
+    rank_explanation: str | None = Field(
+        None,
+        alias="rankExplanation",
+        description="Why this Roster holds its published place relative to its neighbors.",
+    )
+    qualification: str | None = Field(
+        None,
+        description="Published qualification status or projection. Shared places can require a separate decision.",
+    )
     standings_points: str | None = Field(
         None,
         alias="standingsPoints",
@@ -777,6 +805,16 @@ class StandingsResponse(HeirModel):
         populate_by_name=True,
     )
     season: int | None
+    studio_season_id: str | None = Field(
+        None,
+        alias="studioSeasonId",
+        description="Published League Studio Season behind this table. Absent for legacy standings.",
+    )
+    ranking_criteria: list[str] | None = Field(
+        None,
+        alias="rankingCriteria",
+        description="The published criteria in priority order. Display columns need not determine placement.",
+    )
     standings: list[Standing]
     page: int
     page_size: int = Field(..., alias="pageSize")
@@ -1209,7 +1247,7 @@ class LeagueConfigResponse(HeirModel):
     standings_order: Literal["record", "mmr", "wins"] | None = Field(
         None,
         alias="standingsOrder",
-        description="How standings rows are ordered: record (games played this Season, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).",
+        description="Default League order. Use rankingCriteria when present on a Studio standings response. Options are record (played, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).",
     )
     mmr_placement_matches: int | None = Field(
         None,

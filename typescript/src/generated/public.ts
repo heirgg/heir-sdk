@@ -150,7 +150,7 @@ export interface paths {
         };
         /**
          * Season standings
-         * @description The optional standingsPoints is an exact decimal string. Read current-season Roster standings in the League’s standings order, standingsOrder in its config: Season record by default, or Team MMR, or results won. Rows arrive in that order and position is the place in it. Changing the order starts a new snapshot straight away, and a nextToken from before the change returns 400 invalid-next-token. Pass season for a past Season's final standings as they were kept when it ended. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description Read the official Roster order. Position is the League-wide place and can be shared. A published Studio table supplies studioSeasonId and rankingCriteria. Otherwise use standingsOrder from League config. The optional standingsPoints is an exact decimal string. Changing the order invalidates earlier nextToken values with 400 invalid-next-token. Pass season for past standings. Studio archives preserve the qualifying table separately from playoff finishes. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["getLeagueStandings"];
         put?: never;
@@ -1177,11 +1177,32 @@ export interface components {
         };
         StandingsResponse: {
             season: number | null;
+            /**
+             * Format: uuid
+             * @description Published League Studio Season behind this table. Absent for legacy standings.
+             */
+            studioSeasonId?: string;
+            /** @description The published criteria in priority order. Display columns need not determine placement. */
+            rankingCriteria?: string[];
             standings: {
                 /** Format: uuid */
                 rosterId: string;
                 name: string;
                 position: number;
+                /** @description Region at Season entry. */
+                region?: string;
+                /** @description Official place within the region, including shared places. */
+                regionPosition?: number;
+                /** @description True when another Roster shares this League-wide place. */
+                shared?: boolean;
+                /** @description Games won minus Games lost in official Match results. */
+                gameDifference?: number;
+                /** @description Raw points scored minus conceded, or null when individual Game scores are missing. */
+                pointDifference?: number | null;
+                /** @description Why this Roster holds its published place relative to its neighbors. */
+                rankExplanation?: string;
+                /** @description Published qualification status or projection. Shared places can require a separate decision. */
+                qualification?: string;
                 /** @description Exact Season total. Absent until this Roster has a counted award. */
                 standingsPoints?: string;
                 wins: number;
@@ -1323,7 +1344,7 @@ export interface components {
             /** @description Where teamMmrSource is roster: whether each Roster also has a Team MMR per gamemode. Always false where teamMmrSource is players. */
             teamMmrByGamemode?: boolean;
             /**
-             * @description How standings rows are ordered: record (games played this Season, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).
+             * @description Default League order. Use rankingCriteria when present on a Studio standings response. Options are record (played, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).
              * @enum {string}
              */
             standingsOrder?: "record" | "mmr" | "wins";

@@ -423,6 +423,23 @@ func TestLeagueReadsKeepTeamRatingRulesAndGamemodeTeamMMRs(t *testing.T) {
 		t.Fatalf("roster=%+v", answer.Roster)
 	}
 	rosters := contractBody[RostersResponse](t, bodies["listLeagueRosters"])
+	standings := contractBody[StandingsResponse](t, bodies["getLeagueStandings"])
+	if standings.StudioSeasonID == nil || *standings.StudioSeasonID != "96ad3a20-7678-40dd-b694-cfea38015535" {
+		t.Fatal("missing Studio Season identifier")
+	}
+	second := standings.Standings[0]
+	if second.RegionPosition == nil || *second.RegionPosition != 1 {
+		t.Fatal("regional position changed")
+	}
+	if second.Shared == nil || *second.Shared {
+		t.Fatal("explicit false for shared place was lost")
+	}
+	if second.PointDifference == nil || *second.PointDifference != -12 {
+		t.Fatal("missing raw point difference")
+	}
+	if second.GameDifference == nil || *second.GameDifference != -2 {
+		t.Fatal("missing Game difference")
+	}
 	if rosters.Rosters[0].GamemodeTeamMMRs != nil {
 		t.Fatal("absent gamemodeTeamMmrs decoded as present")
 	}

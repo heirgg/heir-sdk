@@ -195,7 +195,15 @@ def test_league_reads_keep_team_rating_rules_and_gamemode_team_mmrs() -> None:
     assert roster.gamemode_team_mmrs == [RosterGamemodeTeamMmr(gamemode="example", team_mmr=1550, provisional=False)]
     assert answer("listLeagueRosters").body.rosters[0].gamemode_team_mmrs is None
     assert answer("listLeagueFixtures").body.fixtures[0].assignment is None
-    assert answer("getLeagueStandings").body.standings[0].standings_points == "0"
+    table = answer("getLeagueStandings").body
+    assert table.studio_season_id == "96ad3a20-7678-40dd-b694-cfea38015535"
+    assert table.ranking_criteria == ["Points", "Game difference"]
+    second = table.standings[0]
+    assert second.standings_points == "0"
+    assert (second.position, second.region, second.region_position, second.shared) == (2, "NA", 1, False)
+    assert (second.game_difference, second.point_difference) == (-2, -12)
+    assert second.rank_explanation == "Tempest leads Revival by 5 points."
+    assert second.qualification == "Outside the cut"
     swiss = answer("getLeagueTournamentStandings").groups[0]
     assert swiss.cut_order == "custom"
     row = swiss.standings[0]

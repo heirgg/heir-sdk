@@ -120,7 +120,14 @@ describe("League reads added after the first SDK release", () => {
 
   it("keeps old Fixtures unassigned and distinguishes exact zero points from omitted values", async () => {
     expect((await answer("listLeagueFixtures").fixtures()).body.fixtures[0]?.assignment).toBeUndefined();
-    expect((await answer("getLeagueStandings").standings()).body.standings[0]?.standingsPoints).toBe("0");
+    const table = (await answer("getLeagueStandings").standings()).body;
+    expect(table.studioSeasonId).toBe("96ad3a20-7678-40dd-b694-cfea38015535");
+    expect(table.rankingCriteria).toEqual(["Points", "Game difference"]);
+    expect(table.standings[0]).toMatchObject({
+      standingsPoints: "0", position: 2, region: "NA", regionPosition: 1, shared: false,
+      gameDifference: -2, pointDifference: -12, qualification: "Outside the cut",
+      rankExplanation: "Tempest leads Revival by 5 points."
+    });
     const [swiss] = (await answer("getLeagueTournamentStandings").tournamentStandings(id)).groups;
     expect(swiss?.cutOrder).toBe("custom");
     expect(swiss?.standings[0]).toMatchObject({

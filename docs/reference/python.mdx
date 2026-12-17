@@ -1,7 +1,7 @@
 ---
 title: Python SDK reference
 description: Complete source-generated exports, signatures, attributes, and model fields.
-sdkSourceHash: "1e0a1c2455255dd2a46aee11419cca18b7ad43af7a51f3877f544d6fd249ce2c"
+sdkSourceHash: "770016dd8e3ce20495792bee9c01c4a5caf31ad0326821bc791eaef9ad93a82c"
 ---
 
 This reference is generated from Python source without importing Pydantic or the SDK. It describes the current source checkout. See [installation](/sdk/python) for package availability.
@@ -3911,6 +3911,13 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `roster_id` | `rosterId` | `str` | `required` | no |
 | `name` | `name` | `str` | `required` | no |
 | `position` | `position` | `int` | `required` | no |
+| `region` | `region` | `str \| None` | `None` | yes |
+| `region_position` | `regionPosition` | `int \| None` | `None` | yes |
+| `shared` | `shared` | `bool \| None` | `None` | yes |
+| `game_difference` | `gameDifference` | `int \| None` | `None` | yes |
+| `point_difference` | `pointDifference` | `int \| None` | `None` | yes |
+| `rank_explanation` | `rankExplanation` | `str \| None` | `None` | yes |
+| `qualification` | `qualification` | `str \| None` | `None` | yes |
 | `standings_points` | `standingsPoints` | `str \| None` | `None` | yes |
 | `wins` | `wins` | `int` | `required` | no |
 | `losses` | `losses` | `int` | `required` | no |
@@ -3928,6 +3935,8 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
 | `season` | `season` | `int \| None` | `required` | yes |
+| `studio_season_id` | `studioSeasonId` | `str \| None` | `None` | yes |
+| `ranking_criteria` | `rankingCriteria` | `list[str] \| None` | `None` | yes |
 | `standings` | `standings` | `list[Standing]` | `required` | no |
 | `page` | `page` | `int` | `required` | no |
 | `page_size` | `pageSize` | `int` | `required` | no |
