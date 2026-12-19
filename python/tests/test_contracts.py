@@ -20,8 +20,19 @@ from heir import (
     Page,
     RosterGamemodeTeamMmr,
 )
+from heir.models import StatSchemaCatalog
 
 from .fake_api import FakeAPI, respond
+
+
+@pytest.mark.parametrize("limit", [None, 0, 1, 5, 25])
+def test_live_match_allowance(limit: int | None) -> None:
+    catalog = StatSchemaCatalog.model_validate(
+        {"game": "example", "liveSessions": limit, "requestsPerMinute": 120, "schemas": []}
+    )
+    assert catalog.live_sessions == limit
+    assert catalog.model_dump(by_alias=True)["liveSessions"] == limit
+
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACTS = json.loads((ROOT / "tests/contracts.json").read_text())

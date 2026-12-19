@@ -1,7 +1,7 @@
 ---
 title: "Go source reference"
 description: "Every exported Go SDK declaration, model field, enum constant, and method, generated from the SDK source."
-sdkSourceHash: "8c9808245bb5e125194df3fcf72fb560d2186896e082f9bb43b6c1594da35152"
+sdkSourceHash: "c405fed3bb0aef8c5de06fba57c6bc6fe479e72a28555de5aaab2d24c118c518"
 ---
 
 This reference is generated from the SDK's root Go package and includes every exported declaration. It omits implementation bodies and private fields. For installation and complete workflows, start with [Go SDK](/sdk/go).
@@ -5730,8 +5730,8 @@ type StatSchemaCatalog struct {
 	// Game The League's game.
 	Game string `json:"game"`
 
-	// LiveSessions How many tracked matches the League's plan allows open at once.
-	LiveSessions int64 `json:"liveSessions"`
+	// LiveSessions Concurrent live matches shared by connected servers and live API sessions. Each connected server reserves one slot. Null means unlimited.
+	LiveSessions *int64 `json:"liveSessions"`
 
 	// RequestsPerMinute How many requests this key may make a minute.
 	RequestsPerMinute int64 `json:"requestsPerMinute"`

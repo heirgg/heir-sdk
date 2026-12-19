@@ -380,10 +380,10 @@ class StatSchemaCatalog(HeirModel):
         populate_by_name=True,
     )
     game: str = Field(..., description="The League's game.")
-    live_sessions: int = Field(
+    live_sessions: int | None = Field(
         ...,
         alias="liveSessions",
-        description="How many tracked matches the League's plan allows open at once.",
+        description="Concurrent live matches shared by connected servers and live API sessions. Each connected server reserves one slot. Null means unlimited.",
     )
     requests_per_minute: int = Field(
         ...,

@@ -678,7 +678,7 @@
       "path": "/public/v1/stats/schemas",
       "responseBody": {
         "game": "example",
-        "liveSessions": 0,
+        "liveSessions": null,
         "requestsPerMinute": 0,
         "schemas": [
           {

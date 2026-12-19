@@ -10,7 +10,7 @@ export interface paths {
         };
         /**
          * One player's ratings
-         * @description Read a current Member by linked game ID for nameplates and player cards. Unknown, unlinked, transferred and departed identities return player: null. MMR and the 0–100 Heir Rating are separate; each carries its actual scope and provisional flag.
+         * @description Look up a current Member by linked game ID for a nameplate or Player card. Unknown, unlinked, transferred and departed identities return player: null. MMR and the 0 to 100 Heir Rating are separate; each carries its actual scope and provisional flag.
          */
         get: operations["getLeaguePlayer"];
         put?: never;
@@ -32,7 +32,7 @@ export interface paths {
         put?: never;
         /**
          * Many players' ratings
-         * @description Look up up to 100 game IDs in one request. Each input has an ordered result, including duplicates and unavailable identities. Keep SteamID64 values as strings. Category and gamemode belong in the body. No data is written.
+         * @description Look up as many as 100 game IDs in one request. Each input has an ordered result, including duplicates and unavailable identities. Keep SteamID64 values as strings. Category and gamemode belong in the body. No data is written.
          */
         post: operations["lookupLeaguePlayers"];
         delete?: never;
@@ -50,7 +50,7 @@ export interface paths {
         };
         /**
          * Player statistics
-         * @description Read the Player's League win/loss record and stored numeric performance totals for the selected scope. The record is the overall League record, regardless of scope. For a named gamemode, totals use its visible leaderboard stats, including a League formula's underlying measurements. Totals are null when unavailable.
+         * @description Check a Player's League record and performance totals for the selected scope. The record is the overall League record, regardless of scope. For a named gamemode, totals use its visible leaderboard stats, including a League formula's underlying measurements. Totals are null when unavailable.
          */
         get: operations["getLeaguePlayerStats"];
         put?: never;
@@ -70,7 +70,7 @@ export interface paths {
         };
         /**
          * Player rated match history
-         * @description Read paginated rated results and their MMR changes, newest first. This is rating history: results without an MMR event are not included. sourceKey identifies the rated source; matchId is null for sources without an official fixture result. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description Page through rated results and the MMR change for each Match, newest first. This is rating history: results without an MMR event are not included. sourceKey identifies the rated source; matchId is null for sources without an official fixture result. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["getLeaguePlayerMatches"];
         put?: never;
@@ -90,7 +90,7 @@ export interface paths {
         };
         /**
          * League Rosters
-         * @description Read active Rosters with their Team tags, logos, captain and Team MMR for the selected scope. Where the League's config gives teamMmrSource roster, Team MMR is the Roster's own rating and casual has none; with teamMmrByGamemode on, gamemodeTeamMmrs lists each gamemode's. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description List active Rosters with their Team tags, logos, Captains and Team MMR for the selected scope. Where the League's config gives teamMmrSource roster, Team MMR is the Roster's own rating and casual has none; with teamMmrByGamemode on, gamemodeTeamMmrs lists each gamemode's. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["listLeagueRosters"];
         put?: never;
@@ -110,7 +110,7 @@ export interface paths {
         };
         /**
          * Roster and members
-         * @description Read one active Roster, its Team MMR as in the Roster list, and the Players holding a Seat, with their Priority and game account; reserves lists the Team's other Players (reserve or blocked), and is absent for a hidden Team. discordUserId is included only for a developer key with the read scope.
+         * @description See who holds a Seat on an active Roster, each Player's Priority and game account, and the same Team MMR as in the Roster list. For public Teams, reserves also lists reserves and blocked Players. Hidden Teams omit that field. discordUserId is included only for a developer key with the read scope.
          */
         get: operations["getLeagueRoster"];
         put?: never;
@@ -130,7 +130,7 @@ export interface paths {
         };
         /**
          * Player leaderboard
-         * @description Read current Members ordered by MMR, Heir Rating, wins, losses or a stat. For metric=stat, use a key in the config's leaderboardStats or pass gamemode and a key in that mode's leaderboardStats. Mode counters sum and gauges average measured values, sorted by the declared direction with shared places for ties. A stat leaderboard can combine a gamemode with a category. Missing values are excluded and provisional ratings are marked. Wins and losses only accept the overall category. For heirRating under a League formula, cohort gives the comparison population and its minimum. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description Rank current Members by MMR, Heir Rating, wins, losses or a stat you choose. For metric=stat, use a key in the config's leaderboardStats or pass gamemode and a key in that mode's leaderboardStats. Mode counters sum and gauges average measured values, sorted by the declared direction with shared places for ties. A stat leaderboard can combine a gamemode with a category. Missing values are excluded and provisional ratings are marked. Wins and losses only accept the overall category. For heirRating under a League formula, cohort gives the comparison population and its minimum. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["getLeagueLeaderboard"];
         put?: never;
@@ -150,7 +150,7 @@ export interface paths {
         };
         /**
          * Season standings
-         * @description Read the official Roster order. Position is the League-wide place and can be shared. A published Studio table supplies studioSeasonId and rankingCriteria. Otherwise use standingsOrder from League config. The optional standingsPoints is an exact decimal string. Changing the order invalidates earlier nextToken values with 400 invalid-next-token. Pass season for past standings. Studio archives preserve the qualifying table separately from playoff finishes. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description Show Rosters in the League's official standings order. Position is the League-wide place and can be shared. A published Studio table supplies studioSeasonId and rankingCriteria. Otherwise use standingsOrder from League config. The optional standingsPoints is an exact decimal string. Changing the order invalidates earlier nextToken values with 400 invalid-next-token. Pass season for past standings. Studio archives preserve the qualifying table separately from playoff finishes. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["getLeagueStandings"];
         put?: never;
@@ -170,13 +170,13 @@ export interface paths {
         };
         /**
          * League fixtures
-         * @description Read fixtures in scheduled-time order, oldest first (order=desc for newest first). Defaults to scheduled; filter by played, cancelled or all. Narrow to a time window with from and to, to one schedule week with week (from schedules), or to one Roster with rosterId; a time filter or a week lists every status unless status says otherwise. Each fixture names its week, server location, day and slot. Pagination is zero-based. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description List fixtures by scheduled time, earliest first. Use order=desc for the latest first. Defaults to scheduled; filter by played, cancelled or all. Narrow to a time window with from and to, to one schedule week with week (from schedules), or to one Roster with rosterId; a time filter or a week lists every status unless status says otherwise. Each fixture names its week, server location, day and slot. Pagination is zero-based. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["listLeagueFixtures"];
         put?: never;
         /**
          * Add a fixture
-         * @description Add a fixture between two of the League's Rosters to a published schedule week, on a day and slot of that week, as the schedule editor does. Leave gamemodeRotation out to inherit the published week. An override needs permission for every Game. A Custom default must already be approved for Season points. Returns the new fixtureId.
+         * @description Schedule two Rosters in an available slot on a day in a published week. Leave gamemodeRotation out to inherit the published week. An override needs permission for every Game. A Custom default must already be approved for Season points. Returns the new fixtureId.
          */
         post: operations["createLeagueFixture"];
         delete?: never;
@@ -194,7 +194,7 @@ export interface paths {
         };
         /**
          * Schedule weeks
-         * @description Read the League's published schedule weeks, newest first, with how many fixtures each has and how many were played or cancelled. Pass a week's week value to fixtures to list it. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description List published weeks with the latest first. Each week includes the total number of fixtures and counts for played and cancelled fixtures. Pass a week's week value to fixtures to list it. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["listLeagueSchedules"];
         put?: never;
@@ -214,7 +214,7 @@ export interface paths {
         };
         /**
          * Results
-         * @description Read the League's official results, newest first (order=asc for oldest first): League fixtures, tournament matches and results reported on their own. Filter by from and to, a Roster with rosterId, or a Season with season. Each result links its fixture or tournament; read its maps and stats with the match read. Pagination is zero-based with page; hasMore says whether another page follows.
+         * @description List official results for League fixtures, tournament Matches and separately reported results. Use order=asc to start with the oldest result. The default is newest first. Filter by from and to, a Roster with rosterId, or a Season with season. Each result links its fixture or tournament; read its maps and stats with the match read. Pagination is zero-based with page; hasMore says whether another page follows.
          */
         get: operations["listLeagueResults"];
         put?: never;
@@ -234,7 +234,7 @@ export interface paths {
         };
         /**
          * Seasons
-         * @description Read the League's Seasons with when each started and ended, current first. Pass a number as season to standings or results.
+         * @description List Season start and end dates, starting with the current Season. Pass a number as season to standings or results.
          */
         get: operations["listLeagueSeasons"];
         put?: never;
@@ -254,7 +254,7 @@ export interface paths {
         };
         /**
          * Members and Free Agents
-         * @description Read the League's Players by name with their Roster, MMR, Heir Rating and record. freeAgent=true lists only Free Agents (no Seat), freeAgent=false only seated Players; lookingForTeam marks a Free Agent with a public Looking for a Team listing. discordUserId is included only for a developer key with the read scope.
+         * @description Find Players by name and see their Roster, MMR, Heir Rating and record. freeAgent=true lists only Free Agents (no Seat), freeAgent=false only seated Players; lookingForTeam marks a Free Agent with a public Looking for a Team listing. discordUserId is included only for a developer key with the read scope.
          */
         get: operations["listLeagueMembers"];
         put?: never;
@@ -274,7 +274,7 @@ export interface paths {
         };
         /**
          * Live now
-         * @description Read what is being played now: the newest match a Connected server or API key is sending, and a fixture with a stream link in its play window. Both are null when nothing is live.
+         * @description Find the latest Match reported by a Connected server or API key and any fixture streaming during its play window. Both are null when nothing is live.
          */
         get: operations["getLeagueLive"];
         put?: never;
@@ -294,7 +294,7 @@ export interface paths {
         };
         /**
          * Honours
-         * @description Read each past Season's champions and the winners of the League's 50 most recent completed tournaments.
+         * @description Find past Season champions and the winners of the last 50 completed tournaments.
          */
         get: operations["getLeagueHonours"];
         put?: never;
@@ -314,7 +314,7 @@ export interface paths {
         };
         /**
          * Player Heir Rating history
-         * @description Read a Player's Heir Rating by day while the League's Heir Rating has history (status ready). Choose a gamemode with gamemode. Unknown or departed identities return status unavailable and no points.
+         * @description Get a Player's daily Heir Rating when the League has rating history (status ready). Choose a gamemode with gamemode. Unknown or departed identities return status unavailable and no points.
          */
         get: operations["getLeaguePlayerRatingHistory"];
         put?: never;
@@ -334,7 +334,7 @@ export interface paths {
         };
         /**
          * Tournaments
-         * @description Read the League's tournaments, newest first: those under way, finished and open for sign-ups. A draft with sign-ups closed is not shown. status=scheduled lists those not finished, played those complete, cancelled those cancelled; from and to filter by start time. Pagination is zero-based with page.
+         * @description List open, ongoing and completed tournaments, newest first. A draft with sign-ups closed is not shown. status=scheduled lists those not finished, played those complete, cancelled those cancelled; from and to filter by start time. Pagination is zero-based with page.
          */
         get: operations["listLeagueTournaments"];
         put?: never;
@@ -354,7 +354,7 @@ export interface paths {
         };
         /**
          * One tournament
-         * @description Read a tournament's details: status, format, gamemode, sign-up and start times, description, rules and champion.
+         * @description Check a tournament's status, format, gamemode, registration and start times, description, rules and champion.
          */
         get: operations["getLeagueTournament"];
         put?: never;
@@ -374,13 +374,13 @@ export interface paths {
         };
         /**
          * Tournament participants
-         * @description Read a tournament's field with each entry's seed, Roster, Team tag and logo, check-in and Players, then its waitlist and entries dropped at check-in (status).
+         * @description Check each entry's seed, Roster, Team tag and logo, check-in and Players. The waitlist and entries dropped at check-in follow the field. Use status to tell them apart.
          */
         get: operations["listLeagueTournamentParticipants"];
         put?: never;
         /**
          * Enter a Roster in a tournament
-         * @description Enter one of the League's Rosters in a tournament that has not started, as an Organizer adds one from its field.
+         * @description Enter a Roster from this League before the tournament starts.
          */
         post: operations["addLeagueTournamentParticipant"];
         delete?: never;
@@ -398,7 +398,7 @@ export interface paths {
         };
         /**
          * Tournament matches
-         * @description Read a tournament's bracket and group matches in play order: stage, group, round, sides with scores, status, time, stream link and winner.
+         * @description List bracket and group Matches in play order. Each entry includes the stage, group, round, sides, scores, status, time, stream link and winner.
          */
         get: operations["listLeagueTournamentMatches"];
         put?: never;
@@ -418,7 +418,7 @@ export interface paths {
         };
         /**
          * Tournament standings
-         * @description Read standings by stage and group. Standard points govern Swiss pairing. Use exactPoints for Custom scoring and cutOrder to identify the qualification basis.
+         * @description Compare standings within each tournament stage and group. Standard points govern Swiss pairing. Use exactPoints for Custom scoring and cutOrder to identify the qualification basis.
          */
         get: operations["getLeagueTournamentStandings"];
         put?: never;
@@ -438,7 +438,7 @@ export interface paths {
         };
         /**
          * Tournament placements
-         * @description Read a finished tournament's final placements, 1 first. Empty until it is complete.
+         * @description List final placements for a completed tournament, starting with the winner. Empty until it is complete.
          */
         get: operations["getLeagueTournamentPlacements"];
         put?: never;
@@ -458,21 +458,21 @@ export interface paths {
         };
         /**
          * One fixture
-         * @description Read a Fixture’s Rosters, time, status, stream and result. A published Game rotation includes its frozen assignment. Custom defaults also include the official award once recorded.
+         * @description Check the scheduled time, Rosters, status, stream and result of a single fixture. A published Game rotation includes its frozen assignment. Custom defaults also include the official award once recorded.
          */
         get: operations["getLeagueFixture"];
         put?: never;
         post?: never;
         /**
          * Cancel a fixture
-         * @description Take a scheduled fixture off its week. Its predictions are refunded and its Captains are told, as when an Organizer removes it.
+         * @description Remove a scheduled fixture from its week. Its predictions are refunded and its Captains are told, as when an Organizer removes it.
          */
         delete: operations["cancelLeagueFixture"];
         options?: never;
         head?: never;
         /**
          * Move a fixture or set its stream
-         * @description Move a scheduled fixture to another day and slot of its week (send both), set or clear its stream link, or both.
+         * @description Change the time, stream link or both for a scheduled fixture. To move it within its week, send both day and slot. You can also set or clear the stream link.
          */
         patch: operations["updateLeagueFixture"];
         trace?: never;
@@ -486,7 +486,7 @@ export interface paths {
         };
         /**
          * Match result
-         * @description Read an official result or approved tracked/custom recording by UUID. Pending and rejected recordings are not public. Stat history follows the League's retention allowance. ratingStatus is rated when an MMR event exists, otherwise not-rated; not-rated does not imply a processing failure. Official results return the score, and the per-map Player stats of the approved tracked matches and recordings that settled them; tracked matches and recordings return per-map Player stats. Players are named by canonical identifier, and by their Heir name while they are a Member of the League. Built-in gamemode stats are named by counter, custom gamemode stats by stat key.
+         * @description Find an official result or an approved tracking or custom recording by UUID. Pending and rejected recordings are not public. Stat history follows the League's retention allowance. ratingStatus is rated when an MMR event exists, otherwise not-rated; not-rated does not imply a processing failure. Official results return the score, and the per-map Player stats of the approved tracked matches and recordings that settled them; tracked matches and recordings return per-map Player stats. Players are named by canonical identifier, and by their Heir name while they are a Member of the League. Built-in gamemode stats are named by counter, custom gamemode stats by stat key.
          */
         get: operations["getLeagueMatch"];
         put?: never;
@@ -506,7 +506,7 @@ export interface paths {
         };
         /**
          * League integration config
-         * @description Discover game credentials, active gamemodes and their leaderboard stats, rating categories, rank definitions, batch limits and the League's team rating rules: where Team MMR comes from, whether Rosters have a Team MMR per gamemode, the standings order, placement matches and the starting MMR. Rank definitions follow the League's current plan and customization settings.
+         * @description Check which game accounts, gamemodes and leaderboard stats your League accepts. The response includes rating categories, rank definitions and batch limits. It also explains how the League calculates Team MMR, whether each Roster has MMR by gamemode, how standings are ordered, how many placement matches count and which MMR Players start with. Rank definitions reflect the League's current plan and settings.
          */
         get: operations["getLeagueConfig"];
         put?: never;
@@ -528,7 +528,7 @@ export interface paths {
         put?: never;
         /**
          * Check fixture eligibility
-         * @description Check up to 100 game IDs against a fixture and one of its Rosters using that League's developer key and a granted gamemode. Returns current membership, linked-identity, Roster, ban and block verdicts with machine-readable reasons, never moderation notes. This advisory check does not reserve seats or approve substitute exceptions. Call from your server; never expose the key in a game client or browser. Responses are not cached; API errors are not eligibility verdicts.
+         * @description Check up to 100 game IDs for a fixture and one of its Rosters. Use a League key with permission to submit stats for that gamemode. Returns current membership, linked-identity, Roster, ban and block verdicts with machine-readable reasons, never moderation notes. This advisory check does not reserve seats or approve substitute exceptions. Call from your server; never expose the key in a game client or browser. Responses are not cached; API errors are not eligibility verdicts.
          */
         post: operations["checkLeagueEligibility"];
         delete?: never;
@@ -546,7 +546,7 @@ export interface paths {
         };
         /**
          * Download a data export
-         * @description Download one of the League's data exports, the same file an Organizer downloads from League settings, as CSV (default) or JSON. Needs a developer key with the read scope and a plan with data export (Pro and above). The two Tournament datasets need tournamentId. A key may start 6 exports a minute.
+         * @description Download the same report an Organizer can get in League settings. Choose CSV (default) or JSON. Needs a developer key with the read scope and a plan with data export (Pro and above). The two Tournament datasets need tournamentId. A key may start 6 exports a minute.
          */
         get: operations["exportLeagueData"];
         put?: never;
@@ -568,7 +568,7 @@ export interface paths {
         put?: never;
         /**
          * Record a fixture's result
-         * @description Record a fixture's official result, or a forfeit with forfeitedRosterId. When the Fixture has an assignment, copy its ID, ordered sides, Game references, gamemodes and units. Send scores in that side order. The server checks the winner and calculates Season points for Custom defaults. Staff review stays on the web. Poll statusUrl if queued.
+         * @description Report the official score for a fixture or use forfeitedRosterId to record a forfeit. When the Fixture has an assignment, copy its ID, ordered sides, Game references, gamemodes and units. Send scores in that side order. The server checks the winner and calculates Season points for Custom defaults. Staff review stays on the web. Poll statusUrl if queued.
          */
         post: operations["reportLeagueFixtureResult"];
         delete?: never;
@@ -586,7 +586,7 @@ export interface paths {
         };
         /**
          * How a queued change ended
-         * @description Read a queued change's outcome by the id it answered with.
+         * @description Use the ID from a queued request to check whether the change has finished.
          */
         get: operations["getLeagueChange"];
         put?: never;
@@ -606,7 +606,7 @@ export interface paths {
         };
         /**
          * One player's items
-         * @description Returns the items one game account's owner holds in the League right now. Use it when a player joins your server.
+         * @description Check which items a Player owns in this League using their game account ID. Use it when a player joins your server.
          */
         get: operations["getPlayerInventory"];
         put?: never;
@@ -628,7 +628,7 @@ export interface paths {
         put?: never;
         /**
          * Many players' items
-         * @description Returns the same answer for up to 100 game accounts at once, such as everyone on a server. It reads and never writes; it is a POST only because a long list does not belong in a URL. This call is not cached.
+         * @description Check inventory for up to 100 game accounts in one request. It reads and never writes; it is a POST only because a long list does not belong in a URL. This call is not cached.
          */
         post: operations["getPlayersInventory"];
         delete?: never;
@@ -646,7 +646,7 @@ export interface paths {
         };
         /**
          * A League's items
-         * @description Returns every item the League's shop knows, so you can see which keys to expect, and the kinds of game account its inventory calls accept. Archived items and season awards are left out.
+         * @description List the items in the League shop, their keys and the account types accepted for inventory requests. Archived items and season awards are left out.
          */
         get: operations["getLeagueItems"];
         put?: never;
@@ -670,7 +670,7 @@ export interface webhooks {
         put?: never;
         /**
          * schedule.published
-         * @description A schedule week was published: week (YYYY-MM-DD) and how many fixtures it has.
+         * @description A week went live. Read week (YYYY-MM-DD) and the number of fixtures.
          */
         post: operations["webhook_schedule_published"];
         delete?: never;
@@ -690,7 +690,7 @@ export interface webhooks {
         put?: never;
         /**
          * fixture.created
-         * @description A fixture was added: fixtureId, rosterA, rosterB, day, slot, scheduledAt.
+         * @description A new fixture has a date and time. The event includes fixtureId, rosterA, rosterB, day, slot and scheduledAt.
          */
         post: operations["webhook_fixture_created"];
         delete?: never;
@@ -710,7 +710,7 @@ export interface webhooks {
         put?: never;
         /**
          * fixture.moved
-         * @description A fixture moved: fixtureId, its Rosters, day, slot, scheduledAt and previousScheduledAt.
+         * @description A fixture changed times. Compare scheduledAt with previousScheduledAt. The event also identifies the fixtureId, Rosters, day and slot.
          */
         post: operations["webhook_fixture_moved"];
         delete?: never;
@@ -730,7 +730,7 @@ export interface webhooks {
         put?: never;
         /**
          * fixture.cancelled
-         * @description A fixture was taken off its week: fixtureId, its Rosters and when it was to be played.
+         * @description The fixture was removed from the schedule. Use fixtureId to find it. The event includes the Rosters and original time.
          */
         post: operations["webhook_fixture_cancelled"];
         delete?: never;
@@ -750,7 +750,7 @@ export interface webhooks {
         put?: never;
         /**
          * fixture.stream
-         * @description A fixture's stream link was set or cleared: fixtureId, streamUrl.
+         * @description The stream link for fixtureId changed. Check streamUrl to see whether the link was set or cleared.
          */
         post: operations["webhook_fixture_stream"];
         delete?: never;
@@ -770,7 +770,7 @@ export interface webhooks {
         put?: never;
         /**
          * fixture.maps.set
-         * @description A fixture's maps were settled by its map veto or by staff: fixtureId, code, rosterA, rosterB, games (map, condition, pickedBy, how).
+         * @description Staff or a map veto determined the maps for a fixture. Use fixtureId, code, rosterA and rosterB to identify it. Each entry in games includes map, condition, pickedBy and how.
          */
         post: operations["webhook_fixture_maps_set"];
         delete?: never;
@@ -790,7 +790,7 @@ export interface webhooks {
         put?: never;
         /**
          * result.recorded
-         * @description An official result was recorded: matchId, fixtureId, playedAt, winner, loser, scores and forfeit. Read the Match by matchId for its current status and any standings award.
+         * @description An official result is available. The event includes matchId, fixtureId, playedAt, winner, loser, scores and forfeit. Look up matchId for the latest status and any standings points awarded.
          */
         post: operations["webhook_result_recorded"];
         delete?: never;
@@ -810,7 +810,7 @@ export interface webhooks {
         put?: never;
         /**
          * tournament.started
-         * @description A tournament started: tournamentId, name, participants.
+         * @description The tournament began. The event identifies the tournamentId, name and participants.
          */
         post: operations["webhook_tournament_started"];
         delete?: never;
@@ -830,7 +830,7 @@ export interface webhooks {
         put?: never;
         /**
          * tournament.match.reported
-         * @description A tournament match got a result: tournamentId, matchId, resultRevision, participants and bracketComplete. Use the tournament Matches read to retrieve the current result.
+         * @description A tournament Match has a new result. Check tournamentId, matchId, resultRevision, participants and bracketComplete. Read the tournament Matches for the current result.
          */
         post: operations["webhook_tournament_match_reported"];
         delete?: never;
@@ -850,7 +850,7 @@ export interface webhooks {
         put?: never;
         /**
          * tournament.match.maps.set
-         * @description A tournament match's maps were settled by its veto, by staff or by a draw: tournamentId, matchId, roomCode, games (map, condition, pickedBy, how).
+         * @description Staff, a veto or a draw determined the maps. The event includes tournamentId, matchId, roomCode and games. Each Game lists map, condition, pickedBy and how.
          */
         post: operations["webhook_tournament_match_maps_set"];
         delete?: never;
@@ -870,7 +870,7 @@ export interface webhooks {
         put?: never;
         /**
          * tournament.completed
-         * @description A tournament was finished: tournamentId, name, placements.
+         * @description The tournament ended. Read tournamentId, name and placements for the final order.
          */
         post: operations["webhook_tournament_completed"];
         delete?: never;
@@ -890,7 +890,7 @@ export interface webhooks {
         put?: never;
         /**
          * ratings.published
-         * @description Player MMR or the League's Heir Rating changed: rating (mmr or heirRating), how many values changed, publishedAt.
+         * @description Heir published new ratings. Check rating (mmr or heirRating), the number of updated values and publishedAt.
          */
         post: operations["webhook_ratings_published"];
         delete?: never;
@@ -910,7 +910,7 @@ export interface webhooks {
         put?: never;
         /**
          * ping
-         * @description The test an Organizer sends from settings.
+         * @description An Organizer sent a test delivery from League settings.
          */
         post: operations["webhook_ping"];
         delete?: never;
@@ -4573,6 +4573,42 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    /**
+                     * @example {
+                     *       "id": "11111111-1111-4111-8111-111111111111",
+                     *       "name": "Northern Clash",
+                     *       "gameKey": "mordhau",
+                     *       "season": 3,
+                     *       "credentials": [
+                     *         {
+                     *           "key": "mordhau",
+                     *           "label": "Mordhau",
+                     *           "idLabel": "PlayFab ID",
+                     *           "pattern": "^[A-Fa-f0-9]{14,16}$"
+                     *         }
+                     *       ],
+                     *       "categories": [
+                     *         "overall",
+                     *         "competitive",
+                     *         "casual"
+                     *       ],
+                     *       "gamemodes": [
+                     *         {
+                     *           "key": "custom:22222222-2222-4222-8222-222222222222",
+                     *           "name": "Doubles"
+                     *         }
+                     *       ],
+                     *       "ranks": null,
+                     *       "leaderboardMetrics": [
+                     *         "mmr",
+                     *         "heirRating",
+                     *         "wins",
+                     *         "losses",
+                     *         "stat"
+                     *       ],
+                     *       "batchMax": 100
+                     *     }
+                     */
                     "application/json": components["schemas"]["LeagueConfigResponse"];
                 };
             };

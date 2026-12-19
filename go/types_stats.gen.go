@@ -710,8 +710,8 @@ type StatSchemaCatalog struct {
 	// Game The League's game.
 	Game string `json:"game"`
 
-	// LiveSessions How many tracked matches the League's plan allows open at once.
-	LiveSessions int64 `json:"liveSessions"`
+	// LiveSessions Concurrent live matches shared by connected servers and live API sessions. Each connected server reserves one slot. Null means unlimited.
+	LiveSessions *int64 `json:"liveSessions"`
 
 	// RequestsPerMinute How many requests this key may make a minute.
 	RequestsPerMinute int64 `json:"requestsPerMinute"`

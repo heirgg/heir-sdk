@@ -6,6 +6,8 @@ User-visible changes are recorded here before release. TypeScript, Python, and G
 
 ### Changed
 
+- The tracking catalog now represents unlimited concurrent live Matches as `null`. Check for `null` in TypeScript, `None` in Python, and `nil` before dereferencing Go’s `LiveSessions`, which changed from `int64` to `*int64`. Connected servers and live API sessions share the allowance.
+
 - Every developer API call now requires a League-issued bearer key, including reads. Pass it with `apiKey` in TypeScript, `api_key` in Python or `WithAPIKey` in Go. Existing key permissions still apply.
 
 ### Added

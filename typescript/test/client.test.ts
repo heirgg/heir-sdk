@@ -27,6 +27,12 @@ afterEach(() => {
 });
 
 describe("requests", () => {
+  it.each([null, 0, 1, 5, 25])("preserves the live Match allowance %s", async liveSessions => {
+    const api = fakeApi(() => json({game: "example", liveSessions, requestsPerMinute: 120, schemas: []}));
+    const catalog = await new Heir({apiKey: "contract-test", fetch: api.fetch}).stats.schemas();
+    expect(catalog.liveSessions).toBe(liveSessions);
+  });
+
   it("builds the URL from the League, path and defined query parameters, and sends the key as a bearer token", async () => {
     const api = fakeApi(() => json(PLAYER));
     const heir = new Heir({apiKey: "key-1", fetch: api.fetch, userAgent: "my-server/2.0"});

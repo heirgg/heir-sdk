@@ -489,3 +489,28 @@ func TestOfficialMatchReplay(t *testing.T) {
 		})
 	}
 }
+
+func TestLiveMatchAllowance(t *testing.T) {
+	for _, tc := range []struct {
+		wire  string
+		value int64
+	}{
+		{"null", 0}, {"0", 0}, {"1", 1}, {"5", 5}, {"25", 25},
+	} {
+		t.Run(tc.wire, func(t *testing.T) {
+			var catalog StatSchemaCatalog
+			if err := json.Unmarshal([]byte(`{"liveSessions":`+tc.wire+`}`), &catalog); err != nil {
+				t.Fatal(err)
+			}
+			if tc.wire == "null" {
+				if catalog.LiveSessions != nil {
+					t.Fatal("expected nil for an unlimited League")
+				}
+				return
+			}
+			if catalog.LiveSessions == nil || *catalog.LiveSessions != tc.value {
+				t.Fatalf("got %+v, want a limit of %d", catalog, tc.value)
+			}
+		})
+	}
+}
