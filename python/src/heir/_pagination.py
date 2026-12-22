@@ -26,21 +26,25 @@ class Page(Generic[ItemT, BodyT]):
         has_more: bool,
         next_token: str | None,
         fetch_next: Callable[[str], Page[ItemT, BodyT]],
+        fetch_next_numbered: Callable[[], Page[ItemT, BodyT]] | None = None,
     ) -> None:
         self.body = body
         self.items = items
         self._has_more = has_more
         self.next_token = next_token
         self._fetch_next = fetch_next
+        self._fetch_next_numbered = fetch_next_numbered
 
     @property
     def has_more(self) -> bool:
-        return self._has_more and self.next_token is not None
+        return self._has_more and (self.next_token is not None or self._fetch_next_numbered is not None)
 
     def next(self) -> Page[ItemT, BodyT] | None:
         """The page after this one, or None at the end of the list."""
-        if not self.has_more or self.next_token is None:
+        if not self.has_more:
             return None
+        if self.next_token is None:
+            return self._fetch_next_numbered() if self._fetch_next_numbered else None
         return self._fetch_next(self.next_token)
 
     def __iter__(self) -> Iterator[ItemT]:
@@ -64,21 +68,25 @@ class AsyncPage(Generic[ItemT, BodyT]):
         has_more: bool,
         next_token: str | None,
         fetch_next: Callable[[str], Awaitable[AsyncPage[ItemT, BodyT]]],
+        fetch_next_numbered: Callable[[], Awaitable[AsyncPage[ItemT, BodyT]]] | None = None,
     ) -> None:
         self.body = body
         self.items = items
         self._has_more = has_more
         self.next_token = next_token
         self._fetch_next = fetch_next
+        self._fetch_next_numbered = fetch_next_numbered
 
     @property
     def has_more(self) -> bool:
-        return self._has_more and self.next_token is not None
+        return self._has_more and (self.next_token is not None or self._fetch_next_numbered is not None)
 
     async def next(self) -> AsyncPage[ItemT, BodyT] | None:
         """The page after this one, or None at the end of the list."""
-        if not self.has_more or self.next_token is None:
+        if not self.has_more:
             return None
+        if self.next_token is None:
+            return await self._fetch_next_numbered() if self._fetch_next_numbered else None
         return await self._fetch_next(self.next_token)
 
     async def __aiter__(self) -> AsyncIterator[ItemT]:

@@ -6,6 +6,8 @@ Maintainers configure [contributor and release protections](docs/contributor-sec
 
 See [dependency maintenance](docs/dependency-updates.md) for the current toolchains and the upstream compatibility limits that require coordinated updates.
 
+SDK documentation is part of every public change. Follow [the documentation workflow](docs/documentation.md) to regenerate references and update the corresponding language guides in the docs site. External contributors can include proposed guide edits in their PR; a maintainer applies and verifies the private docs-site change before merging.
+
 ## Set up your checkout
 
 Clone the repository or your fork. You need Python 3.10+ for root tooling, current Node 24 or 26 for TypeScript development, and Go 1.23+ for the Go runtime. The published JavaScript SDK still supports Node 20; its build and test tools need a newer Node version. Go's generator may require a newer toolchain; use current stable Go when regenerating models.
@@ -87,7 +89,7 @@ Regenerate from each package directory:
 | `python/` | `python scripts/generate.py` |
 | `go/` | `go generate ./...` |
 
-Update `spec/type-names.json` when a new inline schema needs a stable shared name. The backend writes most request and response bodies inline, so the table names each body by operation: `"getLeagueConfig 200": "LeagueConfigResponse"` or `"beginMatch request": "BeginMatchRequest"`. That also renames a body the backend files under a different component name. A named type's own fields are listed under its name (`"Player.mmr"`), wherever the type appears. Every generator refuses a named body that documents no fields; fix that in the backend document rather than shipping an empty type. Update `tests/contracts.json` and every language's operation mapping when adding an endpoint. Generated models do not update handwritten endpoint wrappers automatically. Commit the source documents, provenance, generated files, wrapper changes, and fixtures together.
+Update `spec/type-names.json` when a new inline schema needs a stable shared name. A key is a place inside a backend component: `"LeagueConfigResponse.recognition"`, `"GamemodeCatalog.gamemodes[].stats[]"` for an array's items, or `"InventoryBatchResponse.players{}"` for a map's values. A field inside a named type can instead be listed under that type's name (`"Gamemode.decidedBy"`), which names it wherever the type appears; two keys for one place must give the same name. A request or response body the backend writes inline, or under a different component name, is named by operation: `"getLeagueConfig 200": "LeagueConfigResponse"` or `"beginMatch request": "BeginMatchRequest"`. Every generator refuses a named body that documents no fields; fix that in the backend document rather than shipping an empty type. Update `tests/contracts.json` and every language's operation mapping when adding an endpoint. Generated models do not update handwritten endpoint wrappers automatically. Commit the source documents, provenance, generated files, wrapper changes, and fixtures together.
 
 ## Submit a change
 

@@ -42,7 +42,7 @@ type Client struct {
 // Option configures a Client.
 type Option func(*Client)
 
-// WithAPIKey sets a League developer key, from Manage League, Developer, API keys. Without one, League reads work
+// WithAPIKey sets a League developer key, from the League's Settings, Developer, API keys. Without one, League reads work
 // at 120 requests a minute per address. Call from your server: never put a key in a game client or browser.
 func WithAPIKey(key string) Option { return func(c *Client) { c.apiKey = strings.TrimSpace(key) } }
 
@@ -152,17 +152,23 @@ func (c *Client) ClearCache() { c.cache.clear() }
 type RequestOption func(*requestOptions)
 
 type requestOptions struct {
-	idempotencyKey string
-	dryRun         bool
-	noCache        bool
-	header         http.Header
+	idempotencyKey    string
+	idempotencyKeySet bool
+	dryRun            bool
+	noCache           bool
+	header            http.Header
 }
 
-// WithIdempotencyKey sets a stat tracking write's Idempotency-Key: your own value unique to this request. The client
+// WithIdempotencyKey sets a League or stat tracking write's Idempotency-Key: your own value unique to this request. The client
 // generates one per call, so its own retries never write twice; set it yourself when your code may send the same
 // request again later, so the API answers as it did the first time.
+// League writes reject an explicitly empty or invalid key before sending.
+// Stat tracking writes use a generated fallback for an empty key.
 func WithIdempotencyKey(key string) RequestOption {
-	return func(o *requestOptions) { o.idempotencyKey = key }
+	return func(o *requestOptions) {
+		o.idempotencyKey = key
+		o.idempotencyKeySet = true
+	}
 }
 
 // DryRun checks a stat tracking write without storing anything: the answer says what would have happened.

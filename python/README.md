@@ -26,11 +26,11 @@ with Heir() as client:
 
 Models use snake_case fields (`display_name`) for the API's camelCase (`displayName`); either spelling constructs a model. Unknown response fields are ignored. Use `model_dump(mode="json", by_alias=True)` when exporting a model in the API's spelling.
 
-A list call returns a `Page`: `.items` contains the current page, `.body` contains the full response, and `.next()` fetches the following page. Iteration fetches subsequent pages with the same filters. Stop iteration when you have enough rows to avoid unnecessary requests. Leaderboard and standings bodies include snapshot timestamps.
+`player_matches`, `rosters`, `leaderboard`, `standings`, `fixtures` and `schedules` return a `Page` (or `AsyncPage` on the async client). `.items` contains the current page, `.body` contains the full response, and `.next()` fetches the following page. Iteration fetches subsequent pages with the same filters. Past Season standings advance by number when `has_more` is true without a token. Stop iteration when you have enough rows to avoid unnecessary requests. Leaderboard and standings bodies include snapshot timestamps.
 
 ## Use a developer key
 
-A League Organizer creates a key under Manage League → Developer. With it, reads use that League's plan allowance, and permitted eligibility checks and stat submission become available. Keep keys on your server, outside browser and game-client bundles.
+A League Organizer creates a key under the League's Settings → Developer. Its reads use the League plan’s allowance. Grant `stats` and the relevant gamemode for eligibility checks and stat submission, `read` for exports and Member Discord IDs, or `write` for changes and status. Keep keys on your server, outside browser and game-client bundles.
 
 ```python
 import os
@@ -51,6 +51,21 @@ with Heir(api_key=os.environ["HEIR_API_KEY"]) as client:
 ```
 
 Eligibility is advisory and does not reserve roster seats. The fixture and gamemode determine its scope; it has no category option.
+
+## League automation
+
+These methods describe the source snapshot. Verify the installed package and target API version before use.
+
+- `results`, `members` and `tournaments` return numbered responses. Start at `page=0` and request the next page while `has_more` is true. Pass `free_agent=False` to list seated Players. Use `seasons()`, `live()`, `honours()` and `player_rating_history(credential, identifier, gamemode=...)` for League context.
+- Use `standings(season=...)` for an earlier Season. Choose a `stat` from `config().leaderboard_stats` with `leaderboard(metric="stat", stat=...)`. The fixture filters include `status`, `week`, `from_`, `to`, `roster_id` and `order`.
+- Pass the tournament ID to `tournament`, `tournament_participants`, `tournament_matches`, `tournament_standings` and `tournament_placements`.
+- Use `export_data("teams")` to download JSON rows on a plan with exports. Supply `tournament_id` for a tournament export or `gamemode` for player stats. The SDK never caches exports.
+- `create_fixture(request)`, `update_fixture(id, request)` and `cancel_fixture(id)` change a published schedule immediately. Send `{"stream_url": None}` in an update to clear a stream link.
+- `report_fixture_result(id, request)` and `add_tournament_participant(id, request)` return a `ChangeResponse`. If its `status` is `"queued"`, wait and poll `change(response.id)` with the original write key. Use an overall deadline. A failed change returned as HTTP 400 raises `HeirAPIError` with `code="failed"`, the refusal message and the original `body`.
+
+The five changes act on behalf of the Organizer who created the key. They have no dry run. For each change, pass a distinct `idempotency_key` of 8–200 letters, digits, dots, dashes, colons or underscores. If omitted, the SDK generates one per call and keeps it across automatic retries. Persist a key before sending when your application might retry across calls. Reuse a key only with the same payload. Writes and status calls bypass cache. A successful mutation or completed status clears the client's cached reads.
+
+Both clients expose the same operations. Await each method on the asynchronous client and iterate schedule pages with `async for`.
 
 ## Async
 
@@ -149,7 +164,7 @@ ruff format --check .
 mypy
 ```
 
-Generated models come from `../spec` and the shared `type-names.json`; regenerate with `python scripts/generate.py`. Shared fixtures in `../tests/contracts.json` exercise all 24 operations through sync, asyncio, and Trio clients. Work from a repository checkout to run these contract tests and regenerate models.
+Generated models come from `../spec` and the shared `type-names.json`; regenerate with `python scripts/generate.py`. Shared fixtures in `../tests/contracts.json` exercise all 44 callable operations through sync, asyncio, and Trio clients. Work from a repository checkout to run these contract tests and regenerate models.
 
 Check the built distribution in a separate environment:
 

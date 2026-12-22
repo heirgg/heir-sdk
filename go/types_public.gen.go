@@ -30,6 +30,27 @@ func (e Category) Valid() bool {
 	}
 }
 
+// Defines values for ChangeResponseStatus.
+const (
+	ChangeResponseStatusCompleted ChangeResponseStatus = "completed"
+	ChangeResponseStatusFailed    ChangeResponseStatus = "failed"
+	ChangeResponseStatusQueued    ChangeResponseStatus = "queued"
+)
+
+// Valid indicates whether the value is a known member of the ChangeResponseStatus enum.
+func (e ChangeResponseStatus) Valid() bool {
+	switch e {
+	case ChangeResponseStatusCompleted:
+		return true
+	case ChangeResponseStatusFailed:
+		return true
+	case ChangeResponseStatusQueued:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ItemLasts.
 const (
 	ItemLastsPermanent      ItemLasts = "permanent"
@@ -42,6 +63,24 @@ func (e ItemLasts) Valid() bool {
 	case ItemLastsPermanent:
 		return true
 	case ItemLastsUntilSeasonEnd:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LeaderboardStatDirection.
+const (
+	LeaderboardStatDirectionHigher LeaderboardStatDirection = "higher"
+	LeaderboardStatDirectionLower  LeaderboardStatDirection = "lower"
+)
+
+// Valid indicates whether the value is a known member of the LeaderboardStatDirection enum.
+func (e LeaderboardStatDirection) Valid() bool {
+	switch e {
+	case LeaderboardStatDirectionHigher:
+		return true
+	case LeaderboardStatDirectionLower:
 		return true
 	default:
 		return false
@@ -159,8 +198,643 @@ func (e RatingStatus) Valid() bool {
 	}
 }
 
+// Defines values for ResultSource.
+const (
+	ResultSourceFixture    ResultSource = "fixture"
+	ResultSourceReported   ResultSource = "reported"
+	ResultSourceTournament ResultSource = "tournament"
+)
+
+// Valid indicates whether the value is a known member of the ResultSource enum.
+func (e ResultSource) Valid() bool {
+	switch e {
+	case ResultSourceFixture:
+		return true
+	case ResultSourceReported:
+		return true
+	case ResultSourceTournament:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RosterMemberSeat.
+const (
+	RosterMemberSeatBlocked  RosterMemberSeat = "blocked"
+	RosterMemberSeatReserve  RosterMemberSeat = "reserve"
+	RosterMemberSeatRostered RosterMemberSeat = "rostered"
+)
+
+// Valid indicates whether the value is a known member of the RosterMemberSeat enum.
+func (e RosterMemberSeat) Valid() bool {
+	switch e {
+	case RosterMemberSeatBlocked:
+		return true
+	case RosterMemberSeatReserve:
+		return true
+	case RosterMemberSeatRostered:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RosterResponseReservesItemSeat.
+const (
+	RosterResponseReservesItemSeatBlocked  RosterResponseReservesItemSeat = "blocked"
+	RosterResponseReservesItemSeatReserve  RosterResponseReservesItemSeat = "reserve"
+	RosterResponseReservesItemSeatRostered RosterResponseReservesItemSeat = "rostered"
+)
+
+// Valid indicates whether the value is a known member of the RosterResponseReservesItemSeat enum.
+func (e RosterResponseReservesItemSeat) Valid() bool {
+	switch e {
+	case RosterResponseReservesItemSeatBlocked:
+		return true
+	case RosterResponseReservesItemSeatReserve:
+		return true
+	case RosterResponseReservesItemSeatRostered:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for StandingsOrder.
+const (
+	StandingsOrderMMR    StandingsOrder = "mmr"
+	StandingsOrderRecord StandingsOrder = "record"
+	StandingsOrderWins   StandingsOrder = "wins"
+)
+
+// Valid indicates whether the value is a known member of the StandingsOrder enum.
+func (e StandingsOrder) Valid() bool {
+	switch e {
+	case StandingsOrderMMR:
+		return true
+	case StandingsOrderRecord:
+		return true
+	case StandingsOrderWins:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for StatAggregation.
+const (
+	StatAggregationAverage StatAggregation = "average"
+	StatAggregationSum     StatAggregation = "sum"
+)
+
+// Valid indicates whether the value is a known member of the StatAggregation enum.
+func (e StatAggregation) Valid() bool {
+	switch e {
+	case StatAggregationAverage:
+		return true
+	case StatAggregationSum:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TeamMMRSource.
+const (
+	TeamMMRSourcePlayers TeamMMRSource = "players"
+	TeamMMRSourceRoster  TeamMMRSource = "roster"
+)
+
+// Valid indicates whether the value is a known member of the TeamMMRSource enum.
+func (e TeamMMRSource) Valid() bool {
+	switch e {
+	case TeamMMRSourcePlayers:
+		return true
+	case TeamMMRSourceRoster:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TournamentParticipantType.
+const (
+	TournamentParticipantTypePlayers TournamentParticipantType = "players"
+	TournamentParticipantTypeTeams   TournamentParticipantType = "teams"
+)
+
+// Valid indicates whether the value is a known member of the TournamentParticipantType enum.
+func (e TournamentParticipantType) Valid() bool {
+	switch e {
+	case TournamentParticipantTypePlayers:
+		return true
+	case TournamentParticipantTypeTeams:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TournamentStatus.
+const (
+	TournamentStatusBracket   TournamentStatus = "bracket"
+	TournamentStatusCancelled TournamentStatus = "cancelled"
+	TournamentStatusComplete  TournamentStatus = "complete"
+	TournamentStatusDraft     TournamentStatus = "draft"
+	TournamentStatusGroup     TournamentStatus = "group"
+)
+
+// Valid indicates whether the value is a known member of the TournamentStatus enum.
+func (e TournamentStatus) Valid() bool {
+	switch e {
+	case TournamentStatusBracket:
+		return true
+	case TournamentStatusCancelled:
+		return true
+	case TournamentStatusComplete:
+		return true
+	case TournamentStatusDraft:
+		return true
+	case TournamentStatusGroup:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TournamentParticipantsResponseParticipantsItemStatus.
+const (
+	TournamentParticipantsResponseParticipantsItemStatusDropped    TournamentParticipantsResponseParticipantsItemStatus = "dropped"
+	TournamentParticipantsResponseParticipantsItemStatusEntered    TournamentParticipantsResponseParticipantsItemStatus = "entered"
+	TournamentParticipantsResponseParticipantsItemStatusWaitlisted TournamentParticipantsResponseParticipantsItemStatus = "waitlisted"
+)
+
+// Valid indicates whether the value is a known member of the TournamentParticipantsResponseParticipantsItemStatus enum.
+func (e TournamentParticipantsResponseParticipantsItemStatus) Valid() bool {
+	switch e {
+	case TournamentParticipantsResponseParticipantsItemStatusDropped:
+		return true
+	case TournamentParticipantsResponseParticipantsItemStatusEntered:
+		return true
+	case TournamentParticipantsResponseParticipantsItemStatusWaitlisted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TournamentResponseTournamentParticipantType.
+const (
+	TournamentResponseTournamentParticipantTypePlayers TournamentResponseTournamentParticipantType = "players"
+	TournamentResponseTournamentParticipantTypeTeams   TournamentResponseTournamentParticipantType = "teams"
+)
+
+// Valid indicates whether the value is a known member of the TournamentResponseTournamentParticipantType enum.
+func (e TournamentResponseTournamentParticipantType) Valid() bool {
+	switch e {
+	case TournamentResponseTournamentParticipantTypePlayers:
+		return true
+	case TournamentResponseTournamentParticipantTypeTeams:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TournamentResponseTournamentStatus.
+const (
+	TournamentResponseTournamentStatusBracket   TournamentResponseTournamentStatus = "bracket"
+	TournamentResponseTournamentStatusCancelled TournamentResponseTournamentStatus = "cancelled"
+	TournamentResponseTournamentStatusComplete  TournamentResponseTournamentStatus = "complete"
+	TournamentResponseTournamentStatusDraft     TournamentResponseTournamentStatus = "draft"
+	TournamentResponseTournamentStatusGroup     TournamentResponseTournamentStatus = "group"
+)
+
+// Valid indicates whether the value is a known member of the TournamentResponseTournamentStatus enum.
+func (e TournamentResponseTournamentStatus) Valid() bool {
+	switch e {
+	case TournamentResponseTournamentStatusBracket:
+		return true
+	case TournamentResponseTournamentStatusCancelled:
+		return true
+	case TournamentResponseTournamentStatusComplete:
+		return true
+	case TournamentResponseTournamentStatusDraft:
+		return true
+	case TournamentResponseTournamentStatusGroup:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookFixtureCancelledParamsHeirEvent.
+const (
+	WebhookFixtureCancelledParamsHeirEventFixtureCancelled WebhookFixtureCancelledParamsHeirEvent = "fixture.cancelled"
+)
+
+// Valid indicates whether the value is a known member of the WebhookFixtureCancelledParamsHeirEvent enum.
+func (e WebhookFixtureCancelledParamsHeirEvent) Valid() bool {
+	switch e {
+	case WebhookFixtureCancelledParamsHeirEventFixtureCancelled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookFixtureCancelledJSONBodyType.
+const (
+	WebhookFixtureCancelledJSONBodyTypeFixtureCancelled WebhookFixtureCancelledJSONBodyType = "fixture.cancelled"
+)
+
+// Valid indicates whether the value is a known member of the WebhookFixtureCancelledJSONBodyType enum.
+func (e WebhookFixtureCancelledJSONBodyType) Valid() bool {
+	switch e {
+	case WebhookFixtureCancelledJSONBodyTypeFixtureCancelled:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookFixtureCreatedParamsHeirEvent.
+const (
+	WebhookFixtureCreatedParamsHeirEventFixtureCreated WebhookFixtureCreatedParamsHeirEvent = "fixture.created"
+)
+
+// Valid indicates whether the value is a known member of the WebhookFixtureCreatedParamsHeirEvent enum.
+func (e WebhookFixtureCreatedParamsHeirEvent) Valid() bool {
+	switch e {
+	case WebhookFixtureCreatedParamsHeirEventFixtureCreated:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookFixtureCreatedJSONBodyType.
+const (
+	WebhookFixtureCreatedJSONBodyTypeFixtureCreated WebhookFixtureCreatedJSONBodyType = "fixture.created"
+)
+
+// Valid indicates whether the value is a known member of the WebhookFixtureCreatedJSONBodyType enum.
+func (e WebhookFixtureCreatedJSONBodyType) Valid() bool {
+	switch e {
+	case WebhookFixtureCreatedJSONBodyTypeFixtureCreated:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookFixtureMapsSetParamsHeirEvent.
+const (
+	WebhookFixtureMapsSetParamsHeirEventFixtureMapsSet WebhookFixtureMapsSetParamsHeirEvent = "fixture.maps.set"
+)
+
+// Valid indicates whether the value is a known member of the WebhookFixtureMapsSetParamsHeirEvent enum.
+func (e WebhookFixtureMapsSetParamsHeirEvent) Valid() bool {
+	switch e {
+	case WebhookFixtureMapsSetParamsHeirEventFixtureMapsSet:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookFixtureMapsSetJSONBodyType.
+const (
+	WebhookFixtureMapsSetJSONBodyTypeFixtureMapsSet WebhookFixtureMapsSetJSONBodyType = "fixture.maps.set"
+)
+
+// Valid indicates whether the value is a known member of the WebhookFixtureMapsSetJSONBodyType enum.
+func (e WebhookFixtureMapsSetJSONBodyType) Valid() bool {
+	switch e {
+	case WebhookFixtureMapsSetJSONBodyTypeFixtureMapsSet:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookFixtureMovedParamsHeirEvent.
+const (
+	WebhookFixtureMovedParamsHeirEventFixtureMoved WebhookFixtureMovedParamsHeirEvent = "fixture.moved"
+)
+
+// Valid indicates whether the value is a known member of the WebhookFixtureMovedParamsHeirEvent enum.
+func (e WebhookFixtureMovedParamsHeirEvent) Valid() bool {
+	switch e {
+	case WebhookFixtureMovedParamsHeirEventFixtureMoved:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookFixtureMovedJSONBodyType.
+const (
+	WebhookFixtureMovedJSONBodyTypeFixtureMoved WebhookFixtureMovedJSONBodyType = "fixture.moved"
+)
+
+// Valid indicates whether the value is a known member of the WebhookFixtureMovedJSONBodyType enum.
+func (e WebhookFixtureMovedJSONBodyType) Valid() bool {
+	switch e {
+	case WebhookFixtureMovedJSONBodyTypeFixtureMoved:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookFixtureStreamParamsHeirEvent.
+const (
+	WebhookFixtureStreamParamsHeirEventFixtureStream WebhookFixtureStreamParamsHeirEvent = "fixture.stream"
+)
+
+// Valid indicates whether the value is a known member of the WebhookFixtureStreamParamsHeirEvent enum.
+func (e WebhookFixtureStreamParamsHeirEvent) Valid() bool {
+	switch e {
+	case WebhookFixtureStreamParamsHeirEventFixtureStream:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookFixtureStreamJSONBodyType.
+const (
+	WebhookFixtureStreamJSONBodyTypeFixtureStream WebhookFixtureStreamJSONBodyType = "fixture.stream"
+)
+
+// Valid indicates whether the value is a known member of the WebhookFixtureStreamJSONBodyType enum.
+func (e WebhookFixtureStreamJSONBodyType) Valid() bool {
+	switch e {
+	case WebhookFixtureStreamJSONBodyTypeFixtureStream:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookPingParamsHeirEvent.
+const (
+	WebhookPingParamsHeirEventPing WebhookPingParamsHeirEvent = "ping"
+)
+
+// Valid indicates whether the value is a known member of the WebhookPingParamsHeirEvent enum.
+func (e WebhookPingParamsHeirEvent) Valid() bool {
+	switch e {
+	case WebhookPingParamsHeirEventPing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookPingJSONBodyType.
+const (
+	WebhookPingJSONBodyTypePing WebhookPingJSONBodyType = "ping"
+)
+
+// Valid indicates whether the value is a known member of the WebhookPingJSONBodyType enum.
+func (e WebhookPingJSONBodyType) Valid() bool {
+	switch e {
+	case WebhookPingJSONBodyTypePing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookRatingsPublishedParamsHeirEvent.
+const (
+	WebhookRatingsPublishedParamsHeirEventRatingsPublished WebhookRatingsPublishedParamsHeirEvent = "ratings.published"
+)
+
+// Valid indicates whether the value is a known member of the WebhookRatingsPublishedParamsHeirEvent enum.
+func (e WebhookRatingsPublishedParamsHeirEvent) Valid() bool {
+	switch e {
+	case WebhookRatingsPublishedParamsHeirEventRatingsPublished:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookRatingsPublishedJSONBodyType.
+const (
+	WebhookRatingsPublishedJSONBodyTypeRatingsPublished WebhookRatingsPublishedJSONBodyType = "ratings.published"
+)
+
+// Valid indicates whether the value is a known member of the WebhookRatingsPublishedJSONBodyType enum.
+func (e WebhookRatingsPublishedJSONBodyType) Valid() bool {
+	switch e {
+	case WebhookRatingsPublishedJSONBodyTypeRatingsPublished:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookResultRecordedParamsHeirEvent.
+const (
+	WebhookResultRecordedParamsHeirEventResultRecorded WebhookResultRecordedParamsHeirEvent = "result.recorded"
+)
+
+// Valid indicates whether the value is a known member of the WebhookResultRecordedParamsHeirEvent enum.
+func (e WebhookResultRecordedParamsHeirEvent) Valid() bool {
+	switch e {
+	case WebhookResultRecordedParamsHeirEventResultRecorded:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookResultRecordedJSONBodyType.
+const (
+	WebhookResultRecordedJSONBodyTypeResultRecorded WebhookResultRecordedJSONBodyType = "result.recorded"
+)
+
+// Valid indicates whether the value is a known member of the WebhookResultRecordedJSONBodyType enum.
+func (e WebhookResultRecordedJSONBodyType) Valid() bool {
+	switch e {
+	case WebhookResultRecordedJSONBodyTypeResultRecorded:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookSchedulePublishedParamsHeirEvent.
+const (
+	WebhookSchedulePublishedParamsHeirEventSchedulePublished WebhookSchedulePublishedParamsHeirEvent = "schedule.published"
+)
+
+// Valid indicates whether the value is a known member of the WebhookSchedulePublishedParamsHeirEvent enum.
+func (e WebhookSchedulePublishedParamsHeirEvent) Valid() bool {
+	switch e {
+	case WebhookSchedulePublishedParamsHeirEventSchedulePublished:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookSchedulePublishedJSONBodyType.
+const (
+	WebhookSchedulePublishedJSONBodyTypeSchedulePublished WebhookSchedulePublishedJSONBodyType = "schedule.published"
+)
+
+// Valid indicates whether the value is a known member of the WebhookSchedulePublishedJSONBodyType enum.
+func (e WebhookSchedulePublishedJSONBodyType) Valid() bool {
+	switch e {
+	case WebhookSchedulePublishedJSONBodyTypeSchedulePublished:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookTournamentCompletedParamsHeirEvent.
+const (
+	WebhookTournamentCompletedParamsHeirEventTournamentCompleted WebhookTournamentCompletedParamsHeirEvent = "tournament.completed"
+)
+
+// Valid indicates whether the value is a known member of the WebhookTournamentCompletedParamsHeirEvent enum.
+func (e WebhookTournamentCompletedParamsHeirEvent) Valid() bool {
+	switch e {
+	case WebhookTournamentCompletedParamsHeirEventTournamentCompleted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookTournamentCompletedJSONBodyType.
+const (
+	WebhookTournamentCompletedJSONBodyTypeTournamentCompleted WebhookTournamentCompletedJSONBodyType = "tournament.completed"
+)
+
+// Valid indicates whether the value is a known member of the WebhookTournamentCompletedJSONBodyType enum.
+func (e WebhookTournamentCompletedJSONBodyType) Valid() bool {
+	switch e {
+	case WebhookTournamentCompletedJSONBodyTypeTournamentCompleted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookTournamentMatchMapsSetParamsHeirEvent.
+const (
+	WebhookTournamentMatchMapsSetParamsHeirEventTournamentMatchMapsSet WebhookTournamentMatchMapsSetParamsHeirEvent = "tournament.match.maps.set"
+)
+
+// Valid indicates whether the value is a known member of the WebhookTournamentMatchMapsSetParamsHeirEvent enum.
+func (e WebhookTournamentMatchMapsSetParamsHeirEvent) Valid() bool {
+	switch e {
+	case WebhookTournamentMatchMapsSetParamsHeirEventTournamentMatchMapsSet:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookTournamentMatchMapsSetJSONBodyType.
+const (
+	WebhookTournamentMatchMapsSetJSONBodyTypeTournamentMatchMapsSet WebhookTournamentMatchMapsSetJSONBodyType = "tournament.match.maps.set"
+)
+
+// Valid indicates whether the value is a known member of the WebhookTournamentMatchMapsSetJSONBodyType enum.
+func (e WebhookTournamentMatchMapsSetJSONBodyType) Valid() bool {
+	switch e {
+	case WebhookTournamentMatchMapsSetJSONBodyTypeTournamentMatchMapsSet:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookTournamentMatchReportedParamsHeirEvent.
+const (
+	WebhookTournamentMatchReportedParamsHeirEventTournamentMatchReported WebhookTournamentMatchReportedParamsHeirEvent = "tournament.match.reported"
+)
+
+// Valid indicates whether the value is a known member of the WebhookTournamentMatchReportedParamsHeirEvent enum.
+func (e WebhookTournamentMatchReportedParamsHeirEvent) Valid() bool {
+	switch e {
+	case WebhookTournamentMatchReportedParamsHeirEventTournamentMatchReported:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookTournamentMatchReportedJSONBodyType.
+const (
+	WebhookTournamentMatchReportedJSONBodyTypeTournamentMatchReported WebhookTournamentMatchReportedJSONBodyType = "tournament.match.reported"
+)
+
+// Valid indicates whether the value is a known member of the WebhookTournamentMatchReportedJSONBodyType enum.
+func (e WebhookTournamentMatchReportedJSONBodyType) Valid() bool {
+	switch e {
+	case WebhookTournamentMatchReportedJSONBodyTypeTournamentMatchReported:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookTournamentStartedParamsHeirEvent.
+const (
+	WebhookTournamentStartedParamsHeirEventTournamentStarted WebhookTournamentStartedParamsHeirEvent = "tournament.started"
+)
+
+// Valid indicates whether the value is a known member of the WebhookTournamentStartedParamsHeirEvent enum.
+func (e WebhookTournamentStartedParamsHeirEvent) Valid() bool {
+	switch e {
+	case WebhookTournamentStartedParamsHeirEventTournamentStarted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WebhookTournamentStartedJSONBodyType.
+const (
+	WebhookTournamentStartedJSONBodyTypeTournamentStarted WebhookTournamentStartedJSONBodyType = "tournament.started"
+)
+
+// Valid indicates whether the value is a known member of the WebhookTournamentStartedJSONBodyType enum.
+func (e WebhookTournamentStartedJSONBodyType) Valid() bool {
+	switch e {
+	case WebhookTournamentStartedJSONBodyTypeTournamentStarted:
+		return true
+	default:
+		return false
+	}
+}
+
 // Category defines model for Category.
 type Category string
+
+// ChangeResponse defines model for ChangeResponse.
+type ChangeResponse struct {
+	Error  *string              `json:"error"`
+	ID     string               `json:"id"`
+	Result interface{}          `json:"result"`
+	Status ChangeResponseStatus `json:"status"`
+
+	// StatusURL While queued: GET it to see how the change ended.
+	StatusURL *string `json:"statusUrl"`
+}
+
+// ChangeResponseStatus defines model for ChangeResponse.Status.
+type ChangeResponseStatus string
 
 // EligibilityRequest defines model for EligibilityRequest.
 type EligibilityRequest struct {
@@ -192,16 +866,56 @@ type EligibilityVerdict struct {
 
 // Fixture defines model for Fixture.
 type Fixture struct {
-	Code          *string       `json:"code"`
-	ID            string        `json:"id"`
+	Code *string `json:"code"`
+
+	// Day The day of the week the schedule put the fixture on, as the schedule names it.
+	Day *string `json:"day,omitempty"`
+	ID  string  `json:"id"`
+
+	// Region The server location the fixture is played in, as the schedule names it.
+	Region        *string       `json:"region,omitempty"`
 	ResultMatchID *string       `json:"resultMatchId"`
 	RosterA       FixtureRoster `json:"rosterA"`
 	RosterB       FixtureRoster `json:"rosterB"`
 	ScheduledAt   *string       `json:"scheduledAt"`
 	ScoreA        *int64        `json:"scoreA"`
 	ScoreB        *int64        `json:"scoreB"`
-	Status        string        `json:"status"`
-	StreamURL     *string       `json:"streamUrl"`
+
+	// Slot The time slot of that day, counted from 0.
+	Slot      *int64  `json:"slot,omitempty"`
+	Status    string  `json:"status"`
+	StreamURL *string `json:"streamUrl"`
+
+	// Week The schedule week the fixture belongs to, as the day it starts (YYYY-MM-DD). Pass it as `week` to list that week.
+	Week *string `json:"week,omitempty"`
+
+	// WinnerRosterID The Roster that won a played fixture; null before then.
+	WinnerRosterID *string `json:"winnerRosterId,omitempty"`
+}
+
+// FixtureChangeResponse defines model for FixtureChangeResponse.
+type FixtureChangeResponse struct {
+	// FixtureID The fixture changed, or added.
+	FixtureID *string     `json:"fixtureId"`
+	Moved     interface{} `json:"moved,omitempty"`
+
+	// Result What the schedule editor did (added, moved, removed).
+	Result interface{} `json:"result,omitempty"`
+	Stream interface{} `json:"stream,omitempty"`
+}
+
+// FixtureCreateRequest defines model for FixtureCreateRequest.
+type FixtureCreateRequest struct {
+	// Day A day the week's schedule plays on, as fixtures name it.
+	Day       string `json:"day"`
+	RosterAId string `json:"rosterAId"`
+	RosterBId string `json:"rosterBId"`
+
+	// Slot The time slot of that day, from 0.
+	Slot int64 `json:"slot"`
+
+	// Week The schedule week to add it to (a week from schedules).
+	Week string `json:"week"`
 }
 
 // FixtureResponse defines model for FixtureResponse.
@@ -209,10 +923,29 @@ type FixtureResponse struct {
 	Fixture Fixture `json:"fixture"`
 }
 
+// FixtureResultRequest defines model for FixtureResultRequest.
+type FixtureResultRequest struct {
+	// ForfeitedRosterID The Roster that forfeited: the other one wins 1–0 unless scores say otherwise.
+	ForfeitedRosterID *string `json:"forfeitedRosterId,omitempty"`
+	Gamemode          *string `json:"gamemode,omitempty"`
+	LoserScore        int64   `json:"loserScore"`
+	WinnerRosterID    string  `json:"winnerRosterId"`
+	WinnerScore       int64   `json:"winnerScore"`
+}
+
 // FixtureRoster defines model for FixtureRoster.
 type FixtureRoster struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
+}
+
+// FixtureUpdateRequest defines model for FixtureUpdateRequest.
+type FixtureUpdateRequest struct {
+	Day  *string `json:"day,omitempty"`
+	Slot *int64  `json:"slot,omitempty"`
+
+	// StreamURL A stream link, or null to clear it.
+	StreamURL *string `json:"streamUrl,omitempty"`
 }
 
 // FixturesResponse defines model for FixturesResponse.
@@ -222,6 +955,34 @@ type FixturesResponse struct {
 	NextToken *string   `json:"nextToken"`
 	Page      int64     `json:"page"`
 	PageSize  int64     `json:"pageSize"`
+}
+
+// HonoursResponse defines model for HonoursResponse.
+type HonoursResponse struct {
+	Seasons     []HonoursResponseSeasonsItem     `json:"seasons"`
+	Tournaments []HonoursResponseTournamentsItem `json:"tournaments"`
+}
+
+// HonoursResponseSeasonsItem defines model for HonoursResponseSeasonsItem.
+type HonoursResponseSeasonsItem struct {
+	Champions []HonoursResponseSeasonsItemChampionsItem `json:"champions"`
+	EndedAt   *string                                   `json:"endedAt"`
+	Season    int64                                     `json:"season"`
+}
+
+// HonoursResponseSeasonsItemChampionsItem defines model for HonoursResponseSeasonsItemChampionsItem.
+type HonoursResponseSeasonsItemChampionsItem struct {
+	Name     string  `json:"name"`
+	Region   *string `json:"region"`
+	RosterID string  `json:"rosterId"`
+}
+
+// HonoursResponseTournamentsItem defines model for HonoursResponseTournamentsItem.
+type HonoursResponseTournamentsItem struct {
+	CompletedAt *string `json:"completedAt"`
+	ID          string  `json:"id"`
+	Name        string  `json:"name"`
+	Winner      *string `json:"winner"`
 }
 
 // InventoryBatchRequest defines model for InventoryBatchRequest.
@@ -290,18 +1051,33 @@ type LeaderboardEntry struct {
 	Value       float64 `json:"value"`
 }
 
+// LeaderboardRatingCohort defines model for LeaderboardRatingCohort.
+type LeaderboardRatingCohort struct {
+	BelowMinimum      bool  `json:"belowMinimum"`
+	MinimumPopulation int64 `json:"minimumPopulation"`
+	Population        int64 `json:"population"`
+	RecentGameWindow  int64 `json:"recentGameWindow"`
+}
+
 // LeaderboardResponse defines model for LeaderboardResponse.
 type LeaderboardResponse struct {
-	Category          string             `json:"category"`
-	Entries           []LeaderboardEntry `json:"entries"`
-	HasMore           bool               `json:"hasMore"`
-	Metric            string             `json:"metric"`
-	NextToken         *string            `json:"nextToken"`
-	Page              int64              `json:"page"`
-	PageSize          int64              `json:"pageSize"`
-	SnapshotAt        time.Time          `json:"snapshotAt"`
-	SnapshotExpiresAt time.Time          `json:"snapshotExpiresAt"`
+	Category string `json:"category"`
+
+	// Cohort For heirRating while a League formula rates the gamemode and its ratings are built: the Players it compares and the minimum before anyone is rated. Absent otherwise.
+	Cohort            *LeaderboardRatingCohort `json:"cohort,omitempty"`
+	Entries           []LeaderboardEntry       `json:"entries"`
+	Gamemode          *string                  `json:"gamemode,omitempty"`
+	HasMore           bool                     `json:"hasMore"`
+	Metric            string                   `json:"metric"`
+	NextToken         *string                  `json:"nextToken"`
+	Page              int64                    `json:"page"`
+	PageSize          int64                    `json:"pageSize"`
+	SnapshotAt        time.Time                `json:"snapshotAt"`
+	SnapshotExpiresAt time.Time                `json:"snapshotExpiresAt"`
 }
+
+// LeaderboardStatDirection defines model for LeaderboardStatDirection.
+type LeaderboardStatDirection string
 
 // LeagueConfigCredential defines model for LeagueConfigCredential.
 type LeagueConfigCredential struct {
@@ -320,10 +1096,28 @@ type LeagueConfigResponse struct {
 	Gamemodes          []LeagueGamemode         `json:"gamemodes"`
 	ID                 string                   `json:"id"`
 	LeaderboardMetrics []string                 `json:"leaderboardMetrics"`
-	Name               string                   `json:"name"`
-	Ranks              []Rank                   `json:"ranks"`
-	Recognition        *LeagueRecognition       `json:"recognition,omitempty"`
-	Season             *int64                   `json:"season"`
+
+	// LeaderboardStats League-wide stat keys for metric=stat. For a named gamemode, use its leaderboardStats list.
+	LeaderboardStats []string `json:"leaderboardStats,omitempty"`
+
+	// MMRPlacementMatches How many rated results a Player or Roster needs before its MMR is out of placement, 0 to 20. With 0 nothing is provisional.
+	MMRPlacementMatches *int64 `json:"mmrPlacementMatches,omitempty"`
+
+	// MMRStartingMMR The MMR a new Player or Roster starts at, 0 to 10,000. Heir's default rank thresholds move with it; ranks gives the thresholds in use.
+	MMRStartingMMR *int64             `json:"mmrStartingMmr,omitempty"`
+	Name           string             `json:"name"`
+	Ranks          []Rank             `json:"ranks"`
+	Recognition    *LeagueRecognition `json:"recognition,omitempty"`
+	Season         *int64             `json:"season"`
+
+	// StandingsOrder How standings rows are ordered: record (games played this Season, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).
+	StandingsOrder *StandingsOrder `json:"standingsOrder,omitempty"`
+
+	// TeamMMRByGamemode Where teamMmrSource is roster: whether each Roster also has a Team MMR per gamemode. Always false where teamMmrSource is players.
+	TeamMMRByGamemode *bool `json:"teamMmrByGamemode,omitempty"`
+
+	// TeamMMRSource Where a Roster's Team MMR comes from: players, the average of the Roster's Players' MMR, or roster, a rating of the Roster's own that its official results move.
+	TeamMMRSource *TeamMMRSource `json:"teamMmrSource,omitempty"`
 }
 
 // LeagueCredential defines model for LeagueCredential.
@@ -341,8 +1135,11 @@ type LeagueCredential struct {
 
 // LeagueGamemode defines model for LeagueGamemode.
 type LeagueGamemode struct {
-	Key  string `json:"key"`
-	Name string `json:"name"`
+	Key string `json:"key"`
+
+	// LeaderboardStats Visible ranked Player stats for this gamemode. Send gamemode, metric=stat and the stat key. Counters sum and gauges average measured values.
+	LeaderboardStats []LeagueLeaderboardStat `json:"leaderboardStats,omitempty"`
+	Name             string                  `json:"name"`
 }
 
 // LeagueItem defines model for LeagueItem.
@@ -369,8 +1166,44 @@ type LeagueItemsResponse struct {
 	Items []LeagueItem `json:"items"`
 }
 
+// LeagueLeaderboardStat defines model for LeagueLeaderboardStat.
+type LeagueLeaderboardStat struct {
+	Aggregation StatAggregation          `json:"aggregation"`
+	Direction   LeaderboardStatDirection `json:"direction"`
+	Key         string                   `json:"key"`
+	Name        string                   `json:"name"`
+}
+
 // LeagueRecognition defines model for LeagueRecognition.
 type LeagueRecognition string
+
+// LiveResponse defines model for LiveResponse.
+type LiveResponse struct {
+	// Fixture A fixture with a stream link in its play window.
+	Fixture *LiveResponseFixture `json:"fixture"`
+
+	// Session The newest match a Connected server or API key is sending now, started in the last three hours.
+	Session *LiveResponseSession `json:"session"`
+}
+
+// LiveResponseFixture defines model for LiveResponseFixture.
+type LiveResponseFixture struct {
+	Code        *string `json:"code"`
+	ID          string  `json:"id"`
+	RosterA     string  `json:"rosterA"`
+	RosterB     string  `json:"rosterB"`
+	ScheduledAt *string `json:"scheduledAt"`
+	StreamURL   *string `json:"streamUrl"`
+}
+
+// LiveResponseSession defines model for LiveResponseSession.
+type LiveResponseSession struct {
+	ID           string   `json:"id"`
+	Server       *string  `json:"server"`
+	Sides        []string `json:"sides"`
+	StartedAt    string   `json:"startedAt"`
+	TournamentID *string  `json:"tournamentId"`
+}
 
 // LookupStatus defines model for LookupStatus.
 type LookupStatus string
@@ -420,6 +1253,39 @@ type MatchResult struct {
 	LoserScore     int64  `json:"loserScore"`
 	WinnerRosterID string `json:"winnerRosterId"`
 	WinnerScore    int64  `json:"winnerScore"`
+}
+
+// Member defines model for Member.
+type Member struct {
+	// DiscordUserID Only with a developer key that has the read scope.
+	DiscordUserID  *string       `json:"discordUserId,omitempty"`
+	DisplayName    string        `json:"displayName"`
+	FreeAgent      bool          `json:"freeAgent"`
+	HeirRating     *float64      `json:"heirRating"`
+	IdentityLinked bool          `json:"identityLinked"`
+	JoinedAt       *string       `json:"joinedAt"`
+	LookingForTeam bool          `json:"lookingForTeam"`
+	Losses         int64         `json:"losses"`
+	MMR            *int64        `json:"mmr"`
+	ProfileURL     *string       `json:"profileUrl"`
+	Region         *string       `json:"region"`
+	Roster         *MemberRoster `json:"roster"`
+	Wins           int64         `json:"wins"`
+}
+
+// MemberRoster defines model for MemberRoster.
+type MemberRoster struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// MembersResponse defines model for MembersResponse.
+type MembersResponse struct {
+	HasMore  bool     `json:"hasMore"`
+	Members  []Member `json:"members"`
+	Page     int64    `json:"page"`
+	PageSize int64    `json:"pageSize"`
+	Total    int64    `json:"total"`
 }
 
 // Player defines model for Player.
@@ -540,19 +1406,95 @@ type Rank struct {
 // RankIcon defines model for RankIcon.
 type RankIcon string
 
+// RatingHistoryResponse defines model for RatingHistoryResponse.
+type RatingHistoryResponse struct {
+	Gamemode *string                           `json:"gamemode"`
+	Points   []RatingHistoryResponsePointsItem `json:"points"`
+	Since    *string                           `json:"since"`
+
+	// Status ready when the League's Heir Rating has history to show.
+	Status string `json:"status"`
+}
+
+// RatingHistoryResponsePointsItem defines model for RatingHistoryResponsePointsItem.
+type RatingHistoryResponsePointsItem struct {
+	Maps *int64 `json:"maps"`
+
+	// On The day (YYYY-MM-DD).
+	On    string  `json:"on"`
+	Score float64 `json:"score"`
+}
+
 // RatingStatus defines model for RatingStatus.
 type RatingStatus string
 
+// Result defines model for Result.
+type Result struct {
+	FixtureID *string `json:"fixtureId"`
+
+	// Forfeit True when the loser forfeited rather than played.
+	Forfeit bool `json:"forfeit"`
+
+	// ID The result's id. Pass it to the match read for its maps and stats.
+	ID         string      `json:"id"`
+	Loser      ResultLoser `json:"loser"`
+	LoserScore int64       `json:"loserScore"`
+	PlayedAt   string      `json:"playedAt"`
+	Season     *int64      `json:"season"`
+
+	// Source What the result settled: a schedule fixture, a tournament match, or a result reported on its own.
+	Source      ResultSource      `json:"source"`
+	Tournament  *ResultTournament `json:"tournament"`
+	Winner      ResultWinner      `json:"winner"`
+	WinnerScore int64             `json:"winnerScore"`
+}
+
+// ResultSource What the result settled: a schedule fixture, a tournament match, or a result reported on its own.
+type ResultSource string
+
+// ResultLoser defines model for ResultLoser.
+type ResultLoser struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// ResultTournament defines model for ResultTournament.
+type ResultTournament struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// ResultWinner defines model for ResultWinner.
+type ResultWinner struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// ResultsResponse defines model for ResultsResponse.
+type ResultsResponse struct {
+	HasMore  bool     `json:"hasMore"`
+	Page     int64    `json:"page"`
+	PageSize int64    `json:"pageSize"`
+	Results  []Result `json:"results"`
+}
+
 // Roster defines model for Roster.
 type Roster struct {
-	Captain     *RosterCaptain `json:"captain"`
-	Category    string         `json:"category"`
-	ID          string         `json:"id"`
-	LogoURL     *string        `json:"logoUrl"`
-	Name        string         `json:"name"`
-	Provisional bool           `json:"provisional"`
-	Tag         *string        `json:"tag"`
-	TeamMMR     *int64         `json:"teamMmr"`
+	Captain  *RosterCaptain `json:"captain"`
+	Category string         `json:"category"`
+
+	// GamemodeTeamMMRs Where the League's teamMmrSource is roster and teamMmrByGamemode is on: the Roster's Team MMR in each gamemode it has one in (from a rated result or a number set by the Owner or an Organizer), in gamemode key order. Absent otherwise.
+	GamemodeTeamMMRs []RosterGamemodeTeamMMR `json:"gamemodeTeamMmrs,omitempty"`
+	ID               string                  `json:"id"`
+	LogoURL          *string                 `json:"logoUrl"`
+	Name             string                  `json:"name"`
+
+	// Provisional True while the Roster is in placement: most of its Players are (teamMmrSource players), or it has fewer rated results than mmrPlacementMatches (teamMmrSource roster). False when teamMmr is null in a League where Rosters have their own rating.
+	Provisional bool    `json:"provisional"`
+	Tag         *string `json:"tag"`
+
+	// TeamMMR The Roster's Team MMR in the requested category or gamemode. Where the League's teamMmrSource is roster, the Roster has one Team MMR of its own: overall and competitive both read it, casual is null (Casual play has no Rosters in it), and a gamemode reads the Roster's Team MMR in that gamemode while teamMmrByGamemode is on, else the one Team MMR.
+	TeamMMR *int64 `json:"teamMmr"`
 }
 
 // RosterCaptain defines model for RosterCaptain.
@@ -561,18 +1503,65 @@ type RosterCaptain struct {
 	ProfileURL  *string `json:"profileUrl"`
 }
 
+// RosterGamemodeTeamMMR defines model for RosterGamemodeTeamMmr.
+type RosterGamemodeTeamMMR struct {
+	// Gamemode A gamemode key from the League's config.
+	Gamemode    string `json:"gamemode"`
+	Provisional bool   `json:"provisional"`
+	TeamMMR     int64  `json:"teamMmr"`
+}
+
 // RosterMember defines model for RosterMember.
 type RosterMember struct {
-	DisplayName string  `json:"displayName"`
-	IsCaptain   bool    `json:"isCaptain"`
-	ProfileURL  *string `json:"profileUrl"`
+	// DiscordUserID Only with a developer key that has the read scope.
+	DiscordUserID *string `json:"discordUserId,omitempty"`
+	DisplayName   string  `json:"displayName"`
+
+	// Identifier The Player's game account for the League's game, in its credential's canonical form (the form match detail names Players by).
+	Identifier *string `json:"identifier,omitempty"`
+	IsCaptain  bool    `json:"isCaptain"`
+
+	// Priority The Player's Priority on the Team, 1 first in. Null for a hidden Team.
+	Priority   *int64  `json:"priority,omitempty"`
+	ProfileURL *string `json:"profileUrl"`
+
+	// Seat Whether the Player holds one of the League's Seats on this Roster.
+	Seat *RosterMemberSeat `json:"seat,omitempty"`
 }
+
+// RosterMemberSeat defines model for RosterMember.Seat.
+type RosterMemberSeat string
 
 // RosterResponse defines model for RosterResponse.
 type RosterResponse struct {
+	// Members The Players holding a Seat.
 	Members []RosterMember `json:"members"`
-	Roster  Roster         `json:"roster"`
+
+	// Reserves The Team's other Players: reserves waiting for a Seat and Players blocked from one. Absent for a hidden Team and a Roster with no Team.
+	Reserves []RosterResponseReservesItem `json:"reserves,omitempty"`
+	Roster   Roster                       `json:"roster"`
 }
+
+// RosterResponseReservesItem defines model for RosterResponseReservesItem.
+type RosterResponseReservesItem struct {
+	// DiscordUserID Only with a developer key that has the read scope.
+	DiscordUserID *string `json:"discordUserId,omitempty"`
+	DisplayName   string  `json:"displayName"`
+
+	// Identifier The Player's game account for the League's game, in its credential's canonical form (the form match detail names Players by).
+	Identifier *string `json:"identifier,omitempty"`
+	IsCaptain  bool    `json:"isCaptain"`
+
+	// Priority The Player's Priority on the Team, 1 first in. Null for a hidden Team.
+	Priority   *int64  `json:"priority,omitempty"`
+	ProfileURL *string `json:"profileUrl"`
+
+	// Seat Whether the Player holds one of the League's Seats on this Roster.
+	Seat *RosterResponseReservesItemSeat `json:"seat,omitempty"`
+}
+
+// RosterResponseReservesItemSeat defines model for RosterResponseReservesItem.Seat.
+type RosterResponseReservesItemSeat string
 
 // RostersResponse defines model for RostersResponse.
 type RostersResponse struct {
@@ -581,6 +1570,45 @@ type RostersResponse struct {
 	Page      int64    `json:"page"`
 	PageSize  int64    `json:"pageSize"`
 	Rosters   []Roster `json:"rosters"`
+}
+
+// ScheduleWeek defines model for ScheduleWeek.
+type ScheduleWeek struct {
+	Cancelled int64 `json:"cancelled"`
+
+	// FirstAt The earliest scheduled time in the week.
+	FirstAt  *string `json:"firstAt"`
+	Fixtures int64   `json:"fixtures"`
+
+	// LastAt The latest scheduled time in the week.
+	LastAt  *string  `json:"lastAt"`
+	Played  int64    `json:"played"`
+	Regions []string `json:"regions"`
+
+	// Week The day the week starts (YYYY-MM-DD). Pass it to fixtures as `week`.
+	Week string `json:"week"`
+}
+
+// SchedulesResponse defines model for SchedulesResponse.
+type SchedulesResponse struct {
+	HasMore   bool           `json:"hasMore"`
+	NextToken *string        `json:"nextToken"`
+	Page      int64          `json:"page"`
+	PageSize  int64          `json:"pageSize"`
+	Weeks     []ScheduleWeek `json:"weeks"`
+}
+
+// SeasonsResponse defines model for SeasonsResponse.
+type SeasonsResponse struct {
+	Seasons []SeasonsResponseSeasonsItem `json:"seasons"`
+}
+
+// SeasonsResponseSeasonsItem defines model for SeasonsResponseSeasonsItem.
+type SeasonsResponseSeasonsItem struct {
+	Current   bool    `json:"current"`
+	EndedAt   *string `json:"endedAt"`
+	Number    int64   `json:"number"`
+	StartedAt *string `json:"startedAt"`
 }
 
 // Standing defines model for Standing.
@@ -596,6 +1624,9 @@ type Standing struct {
 	Wins        int64  `json:"wins"`
 }
 
+// StandingsOrder defines model for StandingsOrder.
+type StandingsOrder string
+
 // StandingsResponse defines model for StandingsResponse.
 type StandingsResponse struct {
 	HasMore           bool       `json:"hasMore"`
@@ -607,3 +1638,566 @@ type StandingsResponse struct {
 	SnapshotExpiresAt time.Time  `json:"snapshotExpiresAt"`
 	Standings         []Standing `json:"standings"`
 }
+
+// StatAggregation defines model for StatAggregation.
+type StatAggregation string
+
+// TeamMMRSource defines model for TeamMmrSource.
+type TeamMMRSource string
+
+// Tournament defines model for Tournament.
+type Tournament struct {
+	Champion             *string                   `json:"champion"`
+	CompletedAt          *string                   `json:"completedAt"`
+	Gamemode             *TournamentGamemode       `json:"gamemode"`
+	ID                   string                    `json:"id"`
+	LogoURL              *string                   `json:"logoUrl"`
+	Name                 string                    `json:"name"`
+	ParticipantType      TournamentParticipantType `json:"participantType"`
+	Participants         int64                     `json:"participants"`
+	PrizePool            interface{}               `json:"prizePool"`
+	Ranked               bool                      `json:"ranked"`
+	RegistrationClosesAt *string                   `json:"registrationClosesAt"`
+	RegistrationOpen     bool                      `json:"registrationOpen"`
+	RegistrationOpensAt  *string                   `json:"registrationOpensAt"`
+	SideSize             *int64                    `json:"sideSize"`
+	StartedAt            *string                   `json:"startedAt"`
+	StartsAt             *string                   `json:"startsAt"`
+
+	// Status draft while sign-ups run, group or bracket while under way, then complete (or cancelled).
+	Status TournamentStatus `json:"status"`
+	URL    string           `json:"url"`
+}
+
+// TournamentParticipantType defines model for Tournament.ParticipantType.
+type TournamentParticipantType string
+
+// TournamentStatus draft while sign-ups run, group or bracket while under way, then complete (or cancelled).
+type TournamentStatus string
+
+// TournamentGamemode defines model for TournamentGamemode.
+type TournamentGamemode struct {
+	Key  string `json:"key"`
+	Name string `json:"name"`
+}
+
+// TournamentMatchesResponse defines model for TournamentMatchesResponse.
+type TournamentMatchesResponse struct {
+	Matches []TournamentMatchesResponseMatchesItem `json:"matches"`
+}
+
+// TournamentMatchesResponseMatchesItem defines model for TournamentMatchesResponseMatchesItem.
+type TournamentMatchesResponseMatchesItem struct {
+	Group *string `json:"group"`
+
+	// ID The match within the tournament.
+	ID          string                                          `json:"id"`
+	Round       *int64                                          `json:"round"`
+	ScheduledAt *string                                         `json:"scheduledAt"`
+	Sides       []TournamentMatchesResponseMatchesItemSidesItem `json:"sides"`
+	Stage       *string                                         `json:"stage"`
+
+	// Status pending, ready, played/completed, bye or cancelled.
+	Status              string  `json:"status"`
+	StreamURL           *string `json:"streamUrl"`
+	WinnerParticipantID *string `json:"winnerParticipantId"`
+}
+
+// TournamentMatchesResponseMatchesItemSidesItem defines model for TournamentMatchesResponseMatchesItemSidesItem.
+type TournamentMatchesResponseMatchesItemSidesItem struct {
+	Name          *string  `json:"name"`
+	ParticipantID *string  `json:"participantId"`
+	Score         *float64 `json:"score"`
+}
+
+// TournamentParticipantCreateRequest defines model for TournamentParticipantCreateRequest.
+type TournamentParticipantCreateRequest struct {
+	// RosterID An active League Roster to enter.
+	RosterID string `json:"rosterId"`
+}
+
+// TournamentParticipantsResponse defines model for TournamentParticipantsResponse.
+type TournamentParticipantsResponse struct {
+	Participants []TournamentParticipantsResponseParticipantsItem `json:"participants"`
+}
+
+// TournamentParticipantsResponseParticipantsItem defines model for TournamentParticipantsResponseParticipantsItem.
+type TournamentParticipantsResponseParticipantsItem struct {
+	CheckedIn bool                                                        `json:"checkedIn"`
+	ID        string                                                      `json:"id"`
+	Kind      string                                                      `json:"kind"`
+	LogoURL   *string                                                     `json:"logoUrl"`
+	Name      string                                                      `json:"name"`
+	Players   []TournamentParticipantsResponseParticipantsItemPlayersItem `json:"players"`
+	RosterID  *string                                                     `json:"rosterId"`
+	Seed      *int64                                                      `json:"seed"`
+	Status    TournamentParticipantsResponseParticipantsItemStatus        `json:"status"`
+	Tag       *string                                                     `json:"tag"`
+}
+
+// TournamentParticipantsResponseParticipantsItemStatus defines model for TournamentParticipantsResponseParticipantsItem.Status.
+type TournamentParticipantsResponseParticipantsItemStatus string
+
+// TournamentParticipantsResponseParticipantsItemPlayersItem defines model for TournamentParticipantsResponseParticipantsItemPlayersItem.
+type TournamentParticipantsResponseParticipantsItemPlayersItem struct {
+	DisplayName string `json:"displayName"`
+}
+
+// TournamentPlacementsResponse defines model for TournamentPlacementsResponse.
+type TournamentPlacementsResponse struct {
+	Placements []TournamentPlacementsResponsePlacementsItem `json:"placements"`
+}
+
+// TournamentPlacementsResponsePlacementsItem defines model for TournamentPlacementsResponsePlacementsItem.
+type TournamentPlacementsResponsePlacementsItem struct {
+	Name          string `json:"name"`
+	ParticipantID string `json:"participantId"`
+	Placement     int64  `json:"placement"`
+}
+
+// TournamentResponse defines model for TournamentResponse.
+type TournamentResponse struct {
+	Tournament TournamentResponseTournament `json:"tournament"`
+}
+
+// TournamentResponseTournament defines model for TournamentResponseTournament.
+type TournamentResponseTournament struct {
+	BestOf      *int64  `json:"bestOf"`
+	Champion    *string `json:"champion"`
+	CompletedAt *string `json:"completedAt"`
+	Description *string `json:"description"`
+
+	// Format The plan the bracket is drawn from, as a short label: single or double elimination, groups then bracket, round robin, Swiss.
+	Format   string                                `json:"format"`
+	Gamemode *TournamentResponseTournamentGamemode `json:"gamemode"`
+	ID       string                                `json:"id"`
+
+	// KeyRules Up to 5 one-line key rules players acknowledge, apart from the long rules.
+	KeyRules             []string                                    `json:"keyRules"`
+	LogoURL              *string                                     `json:"logoUrl"`
+	Name                 string                                      `json:"name"`
+	ParticipantType      TournamentResponseTournamentParticipantType `json:"participantType"`
+	Participants         int64                                       `json:"participants"`
+	PrizePool            interface{}                                 `json:"prizePool"`
+	Ranked               bool                                        `json:"ranked"`
+	RegistrationClosesAt *string                                     `json:"registrationClosesAt"`
+	RegistrationOpen     bool                                        `json:"registrationOpen"`
+	RegistrationOpensAt  *string                                     `json:"registrationOpensAt"`
+	RulesMd              *string                                     `json:"rulesMd"`
+	SideSize             *int64                                      `json:"sideSize"`
+	StartedAt            *string                                     `json:"startedAt"`
+	StartsAt             *string                                     `json:"startsAt"`
+
+	// Status draft while sign-ups run, group or bracket while under way, then complete (or cancelled).
+	Status TournamentResponseTournamentStatus `json:"status"`
+	URL    string                             `json:"url"`
+}
+
+// TournamentResponseTournamentParticipantType defines model for TournamentResponseTournament.ParticipantType.
+type TournamentResponseTournamentParticipantType string
+
+// TournamentResponseTournamentStatus draft while sign-ups run, group or bracket while under way, then complete (or cancelled).
+type TournamentResponseTournamentStatus string
+
+// TournamentResponseTournamentGamemode defines model for TournamentResponseTournamentGamemode.
+type TournamentResponseTournamentGamemode struct {
+	Key  string `json:"key"`
+	Name string `json:"name"`
+}
+
+// TournamentStandingsResponse defines model for TournamentStandingsResponse.
+type TournamentStandingsResponse struct {
+	Groups []TournamentStandingsResponseGroupsItem `json:"groups"`
+}
+
+// TournamentStandingsResponseGroupsItem defines model for TournamentStandingsResponseGroupsItem.
+type TournamentStandingsResponseGroupsItem struct {
+	Name      string                                               `json:"name"`
+	Standings []TournamentStandingsResponseGroupsItemStandingsItem `json:"standings"`
+}
+
+// TournamentStandingsResponseGroupsItemStandingsItem defines model for TournamentStandingsResponseGroupsItemStandingsItem.
+type TournamentStandingsResponseGroupsItemStandingsItem struct {
+	Draws         int64   `json:"draws"`
+	Losses        int64   `json:"losses"`
+	Name          string  `json:"name"`
+	ParticipantID string  `json:"participantId"`
+	Played        int64   `json:"played"`
+	Points        float64 `json:"points"`
+	Position      int64   `json:"position"`
+	ScoreAgainst  float64 `json:"scoreAgainst"`
+	ScoreFor      float64 `json:"scoreFor"`
+	Wins          int64   `json:"wins"`
+}
+
+// TournamentsResponse defines model for TournamentsResponse.
+type TournamentsResponse struct {
+	HasMore     bool         `json:"hasMore"`
+	Page        int64        `json:"page"`
+	PageSize    int64        `json:"pageSize"`
+	Tournaments []Tournament `json:"tournaments"`
+}
+
+// WebhookFixtureCancelledJSONBody defines parameters for WebhookFixtureCancelled.
+type WebhookFixtureCancelledJSONBody struct {
+	CreatedAt time.Time              `json:"createdAt"`
+	Data      map[string]interface{} `json:"data"`
+
+	// ID The event's id; the same event sent twice has the same id.
+	ID       string                              `json:"id"`
+	LeagueID string                              `json:"leagueId"`
+	Type     WebhookFixtureCancelledJSONBodyType `json:"type"`
+}
+
+// WebhookFixtureCancelledParams defines parameters for WebhookFixtureCancelled.
+type WebhookFixtureCancelledParams struct {
+	// HeirSignature t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret.
+	HeirSignature string                                 `json:"Heir-Signature"`
+	HeirEvent     WebhookFixtureCancelledParamsHeirEvent `json:"Heir-Event"`
+	HeirDelivery  string                                 `json:"Heir-Delivery"`
+}
+
+// WebhookFixtureCancelledParamsHeirEvent defines parameters for WebhookFixtureCancelled.
+type WebhookFixtureCancelledParamsHeirEvent string
+
+// WebhookFixtureCancelledJSONBodyType defines parameters for WebhookFixtureCancelled.
+type WebhookFixtureCancelledJSONBodyType string
+
+// WebhookFixtureCreatedJSONBody defines parameters for WebhookFixtureCreated.
+type WebhookFixtureCreatedJSONBody struct {
+	CreatedAt time.Time              `json:"createdAt"`
+	Data      map[string]interface{} `json:"data"`
+
+	// ID The event's id; the same event sent twice has the same id.
+	ID       string                            `json:"id"`
+	LeagueID string                            `json:"leagueId"`
+	Type     WebhookFixtureCreatedJSONBodyType `json:"type"`
+}
+
+// WebhookFixtureCreatedParams defines parameters for WebhookFixtureCreated.
+type WebhookFixtureCreatedParams struct {
+	// HeirSignature t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret.
+	HeirSignature string                               `json:"Heir-Signature"`
+	HeirEvent     WebhookFixtureCreatedParamsHeirEvent `json:"Heir-Event"`
+	HeirDelivery  string                               `json:"Heir-Delivery"`
+}
+
+// WebhookFixtureCreatedParamsHeirEvent defines parameters for WebhookFixtureCreated.
+type WebhookFixtureCreatedParamsHeirEvent string
+
+// WebhookFixtureCreatedJSONBodyType defines parameters for WebhookFixtureCreated.
+type WebhookFixtureCreatedJSONBodyType string
+
+// WebhookFixtureMapsSetJSONBody defines parameters for WebhookFixtureMapsSet.
+type WebhookFixtureMapsSetJSONBody struct {
+	CreatedAt time.Time              `json:"createdAt"`
+	Data      map[string]interface{} `json:"data"`
+
+	// ID The event's id; the same event sent twice has the same id.
+	ID       string                            `json:"id"`
+	LeagueID string                            `json:"leagueId"`
+	Type     WebhookFixtureMapsSetJSONBodyType `json:"type"`
+}
+
+// WebhookFixtureMapsSetParams defines parameters for WebhookFixtureMapsSet.
+type WebhookFixtureMapsSetParams struct {
+	// HeirSignature t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret.
+	HeirSignature string                               `json:"Heir-Signature"`
+	HeirEvent     WebhookFixtureMapsSetParamsHeirEvent `json:"Heir-Event"`
+	HeirDelivery  string                               `json:"Heir-Delivery"`
+}
+
+// WebhookFixtureMapsSetParamsHeirEvent defines parameters for WebhookFixtureMapsSet.
+type WebhookFixtureMapsSetParamsHeirEvent string
+
+// WebhookFixtureMapsSetJSONBodyType defines parameters for WebhookFixtureMapsSet.
+type WebhookFixtureMapsSetJSONBodyType string
+
+// WebhookFixtureMovedJSONBody defines parameters for WebhookFixtureMoved.
+type WebhookFixtureMovedJSONBody struct {
+	CreatedAt time.Time              `json:"createdAt"`
+	Data      map[string]interface{} `json:"data"`
+
+	// ID The event's id; the same event sent twice has the same id.
+	ID       string                          `json:"id"`
+	LeagueID string                          `json:"leagueId"`
+	Type     WebhookFixtureMovedJSONBodyType `json:"type"`
+}
+
+// WebhookFixtureMovedParams defines parameters for WebhookFixtureMoved.
+type WebhookFixtureMovedParams struct {
+	// HeirSignature t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret.
+	HeirSignature string                             `json:"Heir-Signature"`
+	HeirEvent     WebhookFixtureMovedParamsHeirEvent `json:"Heir-Event"`
+	HeirDelivery  string                             `json:"Heir-Delivery"`
+}
+
+// WebhookFixtureMovedParamsHeirEvent defines parameters for WebhookFixtureMoved.
+type WebhookFixtureMovedParamsHeirEvent string
+
+// WebhookFixtureMovedJSONBodyType defines parameters for WebhookFixtureMoved.
+type WebhookFixtureMovedJSONBodyType string
+
+// WebhookFixtureStreamJSONBody defines parameters for WebhookFixtureStream.
+type WebhookFixtureStreamJSONBody struct {
+	CreatedAt time.Time              `json:"createdAt"`
+	Data      map[string]interface{} `json:"data"`
+
+	// ID The event's id; the same event sent twice has the same id.
+	ID       string                           `json:"id"`
+	LeagueID string                           `json:"leagueId"`
+	Type     WebhookFixtureStreamJSONBodyType `json:"type"`
+}
+
+// WebhookFixtureStreamParams defines parameters for WebhookFixtureStream.
+type WebhookFixtureStreamParams struct {
+	// HeirSignature t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret.
+	HeirSignature string                              `json:"Heir-Signature"`
+	HeirEvent     WebhookFixtureStreamParamsHeirEvent `json:"Heir-Event"`
+	HeirDelivery  string                              `json:"Heir-Delivery"`
+}
+
+// WebhookFixtureStreamParamsHeirEvent defines parameters for WebhookFixtureStream.
+type WebhookFixtureStreamParamsHeirEvent string
+
+// WebhookFixtureStreamJSONBodyType defines parameters for WebhookFixtureStream.
+type WebhookFixtureStreamJSONBodyType string
+
+// WebhookPingJSONBody defines parameters for WebhookPing.
+type WebhookPingJSONBody struct {
+	CreatedAt time.Time              `json:"createdAt"`
+	Data      map[string]interface{} `json:"data"`
+
+	// ID The event's id; the same event sent twice has the same id.
+	ID       string                  `json:"id"`
+	LeagueID string                  `json:"leagueId"`
+	Type     WebhookPingJSONBodyType `json:"type"`
+}
+
+// WebhookPingParams defines parameters for WebhookPing.
+type WebhookPingParams struct {
+	// HeirSignature t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret.
+	HeirSignature string                     `json:"Heir-Signature"`
+	HeirEvent     WebhookPingParamsHeirEvent `json:"Heir-Event"`
+	HeirDelivery  string                     `json:"Heir-Delivery"`
+}
+
+// WebhookPingParamsHeirEvent defines parameters for WebhookPing.
+type WebhookPingParamsHeirEvent string
+
+// WebhookPingJSONBodyType defines parameters for WebhookPing.
+type WebhookPingJSONBodyType string
+
+// WebhookRatingsPublishedJSONBody defines parameters for WebhookRatingsPublished.
+type WebhookRatingsPublishedJSONBody struct {
+	CreatedAt time.Time              `json:"createdAt"`
+	Data      map[string]interface{} `json:"data"`
+
+	// ID The event's id; the same event sent twice has the same id.
+	ID       string                              `json:"id"`
+	LeagueID string                              `json:"leagueId"`
+	Type     WebhookRatingsPublishedJSONBodyType `json:"type"`
+}
+
+// WebhookRatingsPublishedParams defines parameters for WebhookRatingsPublished.
+type WebhookRatingsPublishedParams struct {
+	// HeirSignature t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret.
+	HeirSignature string                                 `json:"Heir-Signature"`
+	HeirEvent     WebhookRatingsPublishedParamsHeirEvent `json:"Heir-Event"`
+	HeirDelivery  string                                 `json:"Heir-Delivery"`
+}
+
+// WebhookRatingsPublishedParamsHeirEvent defines parameters for WebhookRatingsPublished.
+type WebhookRatingsPublishedParamsHeirEvent string
+
+// WebhookRatingsPublishedJSONBodyType defines parameters for WebhookRatingsPublished.
+type WebhookRatingsPublishedJSONBodyType string
+
+// WebhookResultRecordedJSONBody defines parameters for WebhookResultRecorded.
+type WebhookResultRecordedJSONBody struct {
+	CreatedAt time.Time              `json:"createdAt"`
+	Data      map[string]interface{} `json:"data"`
+
+	// ID The event's id; the same event sent twice has the same id.
+	ID       string                            `json:"id"`
+	LeagueID string                            `json:"leagueId"`
+	Type     WebhookResultRecordedJSONBodyType `json:"type"`
+}
+
+// WebhookResultRecordedParams defines parameters for WebhookResultRecorded.
+type WebhookResultRecordedParams struct {
+	// HeirSignature t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret.
+	HeirSignature string                               `json:"Heir-Signature"`
+	HeirEvent     WebhookResultRecordedParamsHeirEvent `json:"Heir-Event"`
+	HeirDelivery  string                               `json:"Heir-Delivery"`
+}
+
+// WebhookResultRecordedParamsHeirEvent defines parameters for WebhookResultRecorded.
+type WebhookResultRecordedParamsHeirEvent string
+
+// WebhookResultRecordedJSONBodyType defines parameters for WebhookResultRecorded.
+type WebhookResultRecordedJSONBodyType string
+
+// WebhookSchedulePublishedJSONBody defines parameters for WebhookSchedulePublished.
+type WebhookSchedulePublishedJSONBody struct {
+	CreatedAt time.Time              `json:"createdAt"`
+	Data      map[string]interface{} `json:"data"`
+
+	// ID The event's id; the same event sent twice has the same id.
+	ID       string                               `json:"id"`
+	LeagueID string                               `json:"leagueId"`
+	Type     WebhookSchedulePublishedJSONBodyType `json:"type"`
+}
+
+// WebhookSchedulePublishedParams defines parameters for WebhookSchedulePublished.
+type WebhookSchedulePublishedParams struct {
+	// HeirSignature t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret.
+	HeirSignature string                                  `json:"Heir-Signature"`
+	HeirEvent     WebhookSchedulePublishedParamsHeirEvent `json:"Heir-Event"`
+	HeirDelivery  string                                  `json:"Heir-Delivery"`
+}
+
+// WebhookSchedulePublishedParamsHeirEvent defines parameters for WebhookSchedulePublished.
+type WebhookSchedulePublishedParamsHeirEvent string
+
+// WebhookSchedulePublishedJSONBodyType defines parameters for WebhookSchedulePublished.
+type WebhookSchedulePublishedJSONBodyType string
+
+// WebhookTournamentCompletedJSONBody defines parameters for WebhookTournamentCompleted.
+type WebhookTournamentCompletedJSONBody struct {
+	CreatedAt time.Time              `json:"createdAt"`
+	Data      map[string]interface{} `json:"data"`
+
+	// ID The event's id; the same event sent twice has the same id.
+	ID       string                                 `json:"id"`
+	LeagueID string                                 `json:"leagueId"`
+	Type     WebhookTournamentCompletedJSONBodyType `json:"type"`
+}
+
+// WebhookTournamentCompletedParams defines parameters for WebhookTournamentCompleted.
+type WebhookTournamentCompletedParams struct {
+	// HeirSignature t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret.
+	HeirSignature string                                    `json:"Heir-Signature"`
+	HeirEvent     WebhookTournamentCompletedParamsHeirEvent `json:"Heir-Event"`
+	HeirDelivery  string                                    `json:"Heir-Delivery"`
+}
+
+// WebhookTournamentCompletedParamsHeirEvent defines parameters for WebhookTournamentCompleted.
+type WebhookTournamentCompletedParamsHeirEvent string
+
+// WebhookTournamentCompletedJSONBodyType defines parameters for WebhookTournamentCompleted.
+type WebhookTournamentCompletedJSONBodyType string
+
+// WebhookTournamentMatchMapsSetJSONBody defines parameters for WebhookTournamentMatchMapsSet.
+type WebhookTournamentMatchMapsSetJSONBody struct {
+	CreatedAt time.Time              `json:"createdAt"`
+	Data      map[string]interface{} `json:"data"`
+
+	// ID The event's id; the same event sent twice has the same id.
+	ID       string                                    `json:"id"`
+	LeagueID string                                    `json:"leagueId"`
+	Type     WebhookTournamentMatchMapsSetJSONBodyType `json:"type"`
+}
+
+// WebhookTournamentMatchMapsSetParams defines parameters for WebhookTournamentMatchMapsSet.
+type WebhookTournamentMatchMapsSetParams struct {
+	// HeirSignature t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret.
+	HeirSignature string                                       `json:"Heir-Signature"`
+	HeirEvent     WebhookTournamentMatchMapsSetParamsHeirEvent `json:"Heir-Event"`
+	HeirDelivery  string                                       `json:"Heir-Delivery"`
+}
+
+// WebhookTournamentMatchMapsSetParamsHeirEvent defines parameters for WebhookTournamentMatchMapsSet.
+type WebhookTournamentMatchMapsSetParamsHeirEvent string
+
+// WebhookTournamentMatchMapsSetJSONBodyType defines parameters for WebhookTournamentMatchMapsSet.
+type WebhookTournamentMatchMapsSetJSONBodyType string
+
+// WebhookTournamentMatchReportedJSONBody defines parameters for WebhookTournamentMatchReported.
+type WebhookTournamentMatchReportedJSONBody struct {
+	CreatedAt time.Time              `json:"createdAt"`
+	Data      map[string]interface{} `json:"data"`
+
+	// ID The event's id; the same event sent twice has the same id.
+	ID       string                                     `json:"id"`
+	LeagueID string                                     `json:"leagueId"`
+	Type     WebhookTournamentMatchReportedJSONBodyType `json:"type"`
+}
+
+// WebhookTournamentMatchReportedParams defines parameters for WebhookTournamentMatchReported.
+type WebhookTournamentMatchReportedParams struct {
+	// HeirSignature t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret.
+	HeirSignature string                                        `json:"Heir-Signature"`
+	HeirEvent     WebhookTournamentMatchReportedParamsHeirEvent `json:"Heir-Event"`
+	HeirDelivery  string                                        `json:"Heir-Delivery"`
+}
+
+// WebhookTournamentMatchReportedParamsHeirEvent defines parameters for WebhookTournamentMatchReported.
+type WebhookTournamentMatchReportedParamsHeirEvent string
+
+// WebhookTournamentMatchReportedJSONBodyType defines parameters for WebhookTournamentMatchReported.
+type WebhookTournamentMatchReportedJSONBodyType string
+
+// WebhookTournamentStartedJSONBody defines parameters for WebhookTournamentStarted.
+type WebhookTournamentStartedJSONBody struct {
+	CreatedAt time.Time              `json:"createdAt"`
+	Data      map[string]interface{} `json:"data"`
+
+	// ID The event's id; the same event sent twice has the same id.
+	ID       string                               `json:"id"`
+	LeagueID string                               `json:"leagueId"`
+	Type     WebhookTournamentStartedJSONBodyType `json:"type"`
+}
+
+// WebhookTournamentStartedParams defines parameters for WebhookTournamentStarted.
+type WebhookTournamentStartedParams struct {
+	// HeirSignature t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>"> with the webhook's secret.
+	HeirSignature string                                  `json:"Heir-Signature"`
+	HeirEvent     WebhookTournamentStartedParamsHeirEvent `json:"Heir-Event"`
+	HeirDelivery  string                                  `json:"Heir-Delivery"`
+}
+
+// WebhookTournamentStartedParamsHeirEvent defines parameters for WebhookTournamentStarted.
+type WebhookTournamentStartedParamsHeirEvent string
+
+// WebhookTournamentStartedJSONBodyType defines parameters for WebhookTournamentStarted.
+type WebhookTournamentStartedJSONBodyType string
+
+// WebhookFixtureCancelledJSONRequestBody defines body for WebhookFixtureCancelled for application/json ContentType.
+type WebhookFixtureCancelledJSONRequestBody WebhookFixtureCancelledJSONBody
+
+// WebhookFixtureCreatedJSONRequestBody defines body for WebhookFixtureCreated for application/json ContentType.
+type WebhookFixtureCreatedJSONRequestBody WebhookFixtureCreatedJSONBody
+
+// WebhookFixtureMapsSetJSONRequestBody defines body for WebhookFixtureMapsSet for application/json ContentType.
+type WebhookFixtureMapsSetJSONRequestBody WebhookFixtureMapsSetJSONBody
+
+// WebhookFixtureMovedJSONRequestBody defines body for WebhookFixtureMoved for application/json ContentType.
+type WebhookFixtureMovedJSONRequestBody WebhookFixtureMovedJSONBody
+
+// WebhookFixtureStreamJSONRequestBody defines body for WebhookFixtureStream for application/json ContentType.
+type WebhookFixtureStreamJSONRequestBody WebhookFixtureStreamJSONBody
+
+// WebhookPingJSONRequestBody defines body for WebhookPing for application/json ContentType.
+type WebhookPingJSONRequestBody WebhookPingJSONBody
+
+// WebhookRatingsPublishedJSONRequestBody defines body for WebhookRatingsPublished for application/json ContentType.
+type WebhookRatingsPublishedJSONRequestBody WebhookRatingsPublishedJSONBody
+
+// WebhookResultRecordedJSONRequestBody defines body for WebhookResultRecorded for application/json ContentType.
+type WebhookResultRecordedJSONRequestBody WebhookResultRecordedJSONBody
+
+// WebhookSchedulePublishedJSONRequestBody defines body for WebhookSchedulePublished for application/json ContentType.
+type WebhookSchedulePublishedJSONRequestBody WebhookSchedulePublishedJSONBody
+
+// WebhookTournamentCompletedJSONRequestBody defines body for WebhookTournamentCompleted for application/json ContentType.
+type WebhookTournamentCompletedJSONRequestBody WebhookTournamentCompletedJSONBody
+
+// WebhookTournamentMatchMapsSetJSONRequestBody defines body for WebhookTournamentMatchMapsSet for application/json ContentType.
+type WebhookTournamentMatchMapsSetJSONRequestBody WebhookTournamentMatchMapsSetJSONBody
+
+// WebhookTournamentMatchReportedJSONRequestBody defines body for WebhookTournamentMatchReported for application/json ContentType.
+type WebhookTournamentMatchReportedJSONRequestBody WebhookTournamentMatchReportedJSONBody
+
+// WebhookTournamentStartedJSONRequestBody defines body for WebhookTournamentStarted for application/json ContentType.
+type WebhookTournamentStartedJSONRequestBody WebhookTournamentStartedJSONBody

@@ -7,6 +7,43 @@ from heir.models._base import HeirModel
 from pydantic import AwareDatetime, ConfigDict, Field
 
 
+class HeirMatchGamemode(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str | None = None
+    key: str | None = None
+    name: str | None = None
+    version: int | None = None
+
+
+class HeirMatchPlayer(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    identity: str | None = None
+    member: str | None = None
+    name: str | None = None
+    side: str | None = Field(
+        None,
+        description="A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two.",
+    )
+    stats: dict[str, int | float | None] | None = {}
+
+
+class HeirMatchRound(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    index: int
+    voided: bool | None = None
+    winner: str | None = Field(
+        None,
+        description="A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two.",
+    )
+    players: list[HeirMatchPlayer]
+
+
 class MatchEntryReceipt(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -17,6 +54,42 @@ class MatchEntryReceipt(HeirModel):
     created: bool
     replayed: bool
     problems: list[str]
+
+
+class BeginMatchRequest(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    match_id: str = Field(
+        ...,
+        alias="matchId",
+        description="Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'.",
+    )
+    started_at: int = Field(
+        ...,
+        alias="startedAt",
+        description="When the match started, in milliseconds since the Unix epoch.",
+    )
+
+
+class RoundUnit(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    index: int = Field(
+        ...,
+        description="The round's number within its game, from 0. Rounds may be sent in any order.",
+    )
+    winner_side: int | None = Field(
+        None,
+        alias="winnerSide",
+        description="The side that won the round; null if nobody did.",
+    )
+    players: list[dict[str, Any]]
+    kills: list[dict[str, Any]] | None = Field(
+        None,
+        description="Kill events, when the gamemode takes them. Heir derives clutches and Round Impact from these.",
+    )
 
 
 class BeginMatchResponse(HeirModel):
@@ -143,22 +216,6 @@ class UploadMatchResponse(HeirModel):
     )
 
 
-class BeginMatchRequest(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    match_id: str = Field(
-        ...,
-        alias="matchId",
-        description="Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'.",
-    )
-    started_at: int = Field(
-        ...,
-        alias="startedAt",
-        description="When the match started, in milliseconds since the Unix epoch.",
-    )
-
-
 class FinalScore(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -176,32 +233,18 @@ class GameSegment(HeirModel):
     points: int | float
 
 
-class RoundUnit(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    index: int = Field(
-        ...,
-        description="The round's number within its game, from 0. Rounds may be sent in any order.",
-    )
-    winner_side: int | None = Field(
-        None,
-        alias="winnerSide",
-        description="The side that won the round; null if nobody did.",
-    )
-    players: list[dict[str, Any]]
-    kills: list[dict[str, Any]] | None = Field(
-        None,
-        description="Kill events, when the gamemode takes them. Heir derives clutches and Round Impact from these.",
-    )
-
-
 class GamemodeStat(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
+    required: bool | None = None
+    heir_direction: Literal["higher", "lower", "none"] | None = Field(
+        None, alias="heirDirection"
+    )
     key: str
     name: str
+    unit: str | None = None
+    decimal_places: int | None = Field(None, alias="decimalPlaces")
     scope: Literal["player", "team"]
     direction: Literal["higher", "lower", "none"]
     format: Literal["integer", "decimal"]
@@ -221,67 +264,6 @@ class GamemodeIdentity(HeirModel):
     pattern: str
 
 
-class HeirMatchGamemode(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    id: str | None = None
-    key: str | None = None
-    name: str | None = None
-    version: int | None = None
-
-
-class HeirMatchPlacement(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    identity: str | None = None
-    member: str | None = None
-    side: str | None = Field(
-        None,
-        description="A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two.",
-    )
-    place: int | None
-
-
-class HeirMatchPlayer(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    identity: str | None = None
-    member: str | None = None
-    name: str | None = None
-    side: str | None = Field(
-        None,
-        description="A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two.",
-    )
-    stats: dict[str, int | float | None] | None = {}
-
-
-class HeirMatchRound(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    index: int
-    winner: str | None = Field(
-        None,
-        description="A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two.",
-    )
-    players: list[HeirMatchPlayer]
-
-
-class HeirMatchScore(HeirModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    __annotations__ = {
-        "__pydantic_extra__": Dict[str, int],
-    }
-    a: int
-    b: int
-
-
 class MatchTemplateRoster(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -298,6 +280,32 @@ class HeirMatchRoster(HeirModel):
     name: str | None = None
 
 
+class HeirMatchPlacement(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    identity: str | None = None
+    member: str | None = None
+    side: str | None = Field(
+        None,
+        description="A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two.",
+    )
+    place: int | None
+    status: Literal["dnf", "dns", "dsq"] | None = None
+
+
+class HeirMatchScore(HeirModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    __annotations__ = {
+        "__pydantic_extra__": Dict[str, int],
+    }
+    a: int
+    b: int
+
+
 class StatCounter(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -309,6 +317,75 @@ class StatCounter(HeirModel):
     )
     whole: bool | None = Field(
         None, description="Present when the counter takes whole numbers only."
+    )
+
+
+class HeirMatchMap(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    clock_evidence: Literal["observed", "inferred"] | None = Field(
+        None, alias="clockEvidence"
+    )
+    gamemode: HeirMatchGamemode | None = None
+    map: str | None = None
+    started_at: AwareDatetime | None = Field(None, alias="startedAt")
+    ended_at: AwareDatetime | None = Field(None, alias="endedAt")
+    winner: str | None = None
+    attacker: Literal["a", "b"] | None = None
+    tiebreak: bool | None = None
+    score: HeirMatchScore | None = None
+    placements: list[HeirMatchPlacement] | None = None
+    field_size: int | None = Field(None, alias="fieldSize")
+    players: list[HeirMatchPlayer]
+    rounds: list[HeirMatchRound] | None = None
+
+
+class StatSchema(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    schema_ref: str = Field(
+        ..., alias="schemaRef", description="Send this as a game's `schemaRef`."
+    )
+    id: str
+    key: str = Field(..., description="The gamemode's key.")
+    label: str
+    record: Literal["match"]
+    unit: Literal["round", "game"] = Field(
+        ...,
+        description="What one unit is: a round, or the whole game once it has ended.",
+    )
+    counters: list[StatCounter] = Field(
+        ..., description="Every counter a Player line may carry."
+    )
+    events: list[str] = Field(
+        ..., description="The kinds of event a round may carry, such as `kill`."
+    )
+    score_ceiling: int | float | None = Field(
+        ...,
+        alias="scoreCeiling",
+        description="The score that takes a map, or null when there is none.",
+    )
+
+
+class StatSchemaCatalog(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    game: str = Field(..., description="The League's game.")
+    live_sessions: int = Field(
+        ...,
+        alias="liveSessions",
+        description="How many tracked matches the League's plan allows open at once.",
+    )
+    requests_per_minute: int = Field(
+        ...,
+        alias="requestsPerMinute",
+        description="How many requests this key may make a minute.",
+    )
+    schemas: list[StatSchema] = Field(
+        ..., description="The gamemode schemas this key may track a match under."
     )
 
 
@@ -345,23 +422,6 @@ class Gamemode(HeirModel):
     stats: list[GamemodeStat]
 
 
-class HeirMatchMap(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    gamemode: HeirMatchGamemode | None = None
-    map: str | None = None
-    started_at: AwareDatetime | None = Field(None, alias="startedAt")
-    ended_at: AwareDatetime | None = Field(None, alias="endedAt")
-    winner: str | None = None
-    attacker: Literal["a", "b"] | None = None
-    tiebreak: bool | None = None
-    score: HeirMatchScore | None = None
-    placements: list[HeirMatchPlacement] | None = None
-    players: list[HeirMatchPlayer]
-    rounds: list[HeirMatchRound] | None = None
-
-
 class MatchTemplateRosters(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -376,34 +436,6 @@ class HeirMatchRosters(HeirModel):
     )
     a: HeirMatchRoster
     b: HeirMatchRoster
-
-
-class StatSchema(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    schema_ref: str = Field(
-        ..., alias="schemaRef", description="Send this as a game's `schemaRef`."
-    )
-    id: str
-    key: str = Field(..., description="The gamemode's key.")
-    label: str
-    record: Literal["match"]
-    unit: Literal["round", "game"] = Field(
-        ...,
-        description="What one unit is: a round, or the whole game once it has ended.",
-    )
-    counters: list[StatCounter] = Field(
-        ..., description="Every counter a Player line may carry."
-    )
-    events: list[str] = Field(
-        ..., description="The kinds of event a round may carry, such as `kill`."
-    )
-    score_ceiling: int | float | None = Field(
-        ...,
-        alias="scoreCeiling",
-        description="The score that takes a map, or null when there is none.",
-    )
 
 
 class HeirMatchFile(HeirModel):
@@ -422,29 +454,14 @@ class HeirMatchFile(HeirModel):
     note: str | None = None
 
 
-class StatSchemaCatalog(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    game: str = Field(..., description="The League's game.")
-    live_sessions: int = Field(
-        ...,
-        alias="liveSessions",
-        description="How many tracked matches the League's plan allows open at once.",
-    )
-    requests_per_minute: int = Field(
-        ...,
-        alias="requestsPerMinute",
-        description="How many requests this key may make a minute.",
-    )
-    schemas: list[StatSchema] = Field(
-        ..., description="The gamemode schemas this key may track a match under."
-    )
-
-
 class GameSubmission(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
+    )
+    mode_key: str | None = Field(
+        None,
+        alias="modeKey",
+        description="The permitted target gamemode key when more than one gamemode can consume this schema.",
     )
     schema_ref: str = Field(
         ...,
@@ -471,6 +488,30 @@ class GameSubmission(HeirModel):
     )
 
 
+class AppendUnitsRequest(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    games: list[GameSubmission]
+
+
+class UploadMatchRequest(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    match_id: str = Field(
+        ...,
+        alias="matchId",
+        description="Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'.",
+    )
+    started_at: int = Field(
+        ...,
+        alias="startedAt",
+        description="When the match started, in milliseconds since the Unix epoch.",
+    )
+    games: list[GameSubmission]
+
+
 class MatchTemplate(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -495,27 +536,3 @@ class GamemodeCatalog(HeirModel):
     identity: GamemodeIdentity | None
     gamemodes: list[Gamemode]
     template: MatchTemplate
-
-
-class AppendUnitsRequest(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    games: list[GameSubmission]
-
-
-class UploadMatchRequest(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    match_id: str = Field(
-        ...,
-        alias="matchId",
-        description="Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'.",
-    )
-    started_at: int = Field(
-        ...,
-        alias="startedAt",
-        description="When the match started, in milliseconds since the Unix epoch.",
-    )
-    games: list[GameSubmission]

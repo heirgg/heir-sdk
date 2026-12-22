@@ -5,7 +5,9 @@
 //   - each request and response body named in `names` (`<operationId> request`, `<operationId> <status>`) becomes the
 //     component of that name, whether the document writes it inline or under another component name;
 //   - every inline object becomes a named component, so a caller can name the type (the names in `names`, otherwise
-//     <Parent><Field>); a named type's own fields are listed under its name (`Player.mmr`), wherever the type appears;
+//     <Parent><Field>); a field is listed by its place in the document (`GamemodeCatalog.gamemodes[].stats[]`), or
+//     under the name of the named type it belongs to (`Gamemode.decidedBy`), wherever that type appears; two keys for
+//     one place must agree;
 //   - a string enum listed in `names` becomes a named type, shared by every field that carries the same values;
 //   - a union of numeric literals (0 | 1) or of a string with a literal collapses to one primitive;
 //   - a boolean literal becomes a plain boolean.
@@ -33,8 +35,10 @@ type schema = map[string]any
 
 // names gives type names to inline shapes and shared enums, by their place in the document: `Parent.field`,
 // `Parent.field[]` for an array's items, `Parent.field{}` for a map's values, and `operationId request` or
-// `operationId 200` for an operation's bodies. The same name on several places means one type, and the places must agree. The table is ../../../spec/type-names.json, shared with the other SDKs'
-// generators so every language calls a shape the same thing.
+// `operationId 200` for an operation's bodies. A place inside a named type can also be counted from that type's name.
+// Two keys for one place must give the same name. The same name on several places means one type, and the places must
+// agree. The table is ../../../spec/type-names.json, shared with the other SDKs' generators so every language calls a
+// shape the same thing.
 var names map[string]string
 
 var documents = []struct {
@@ -126,7 +130,7 @@ func generate(path string, exclude []string) ([]byte, error) {
 			ExcludeSchemas: exclude,
 			// Go spelling for identifiers: ProfileURL, MatchID, TeamMMR.
 			NameNormalizer:        "ToCamelCaseWithInitialisms",
-			AdditionalInitialisms: []string{"MMR"},
+			AdditionalInitialisms: []string{"MMR", "MMRs"},
 			// A missing slice or map is nil; a pointer to one helps nobody.
 			PreferSkipOptionalPointerOnContainerTypes: true,
 			TypeMapping: &codegen.TypeMapping{
@@ -135,7 +139,10 @@ func generate(path string, exclude []string) ([]byte, error) {
 				// read and sent again keeps its JSON form, and a caller does arithmetic without parsing.
 				Integer: codegen.FormatMapping{Default: codegen.SimpleTypeSpec{Type: "int64"}},
 				Number:  codegen.FormatMapping{Default: codegen.SimpleTypeSpec{Type: "float64"}},
-				String:  codegen.FormatMapping{Formats: map[string]codegen.SimpleTypeSpec{"uuid": {Type: "string"}}},
+				String: codegen.FormatMapping{Formats: map[string]codegen.SimpleTypeSpec{
+					"uuid": {Type: "string"},
+					"date": {Type: "string"},
+				}},
 			},
 		},
 	})
@@ -146,9 +153,9 @@ func generate(path string, exclude []string) ([]byte, error) {
 	return []byte(header + code), nil
 }
 
-// nameOperations makes each request and response body named in `names` the component of that name. The backend
-// writes most bodies inline, and some under names of its own; the SDKs name them the same way in every language. A body
-// with no documented fields cannot become a type and is refused, so the gap is fixed in the backend document rather than
+// nameOperations makes each request and response body named in `names` the component of that name. The backend can
+// write a body inline, or under a name of its own; the SDKs name it the same way in every language. A body with no
+// documented fields cannot become a type and is refused, so the gap is fixed in the backend document rather than
 // shipped as an empty type.
 func nameOperations(doc schema) error {
 	schemas := doc["components"].(schema)["schemas"].(schema)
@@ -259,13 +266,14 @@ func reshape(doc schema, exclude []string) {
 	for _, name := range roots {
 		if !reshaped[name] {
 			reshaped[name] = true
-			walk(schemas, name, name, schemas[name].(schema))
+			walk(schemas, name, name, name, schemas[name].(schema))
 		}
 	}
 }
 
-// walk reshapes one object schema's properties. `path` is its place in the document and `goName` its Go type.
-func walk(schemas schema, path, goName string, node schema) {
+// walk reshapes one object schema's properties. `path` is its place in the document, `within` the same place counted
+// from the nearest named type, and `goName` its Go type.
+func walk(schemas schema, path, within, goName string, node schema) {
 	collapse(node)
 	properties, _ := node["properties"].(schema)
 	fields := make([]string, 0, len(properties))
@@ -274,13 +282,13 @@ func walk(schemas schema, path, goName string, node schema) {
 	}
 	sort.Strings(fields)
 	for _, field := range fields {
-		place(schemas, path+"."+field, goName+pascal(field), properties[field].(schema))
+		place(schemas, path+"."+field, within+"."+field, goName+pascal(field), properties[field].(schema))
 	}
 }
 
 // place reshapes the schema found at `path` (a field, an array's items or a map's values), hoisting it when it is an
-// inline object or a named enum.
-func place(schemas schema, path, autoName string, slot schema) {
+// inline object or a named enum. `within` is the same place counted from the nearest named type.
+func place(schemas schema, path, within, autoName string, slot schema) {
 	inner, set := unwrapNullable(slot)
 	collapse(inner)
 	if _, isRef := inner["$ref"]; isRef {
@@ -288,53 +296,59 @@ func place(schemas schema, path, autoName string, slot schema) {
 	}
 	switch {
 	case inner["properties"] != nil:
-		name := nameFor(path, autoName)
-		// A named type's fields are listed under its name, so it is spelled the same wherever it appears.
-		within := path
-		if _, named := names[path]; named {
+		name, named := nameAt(path, within)
+		if named {
+			// A named type's fields can be listed under its name, so it is spelled the same wherever it appears.
 			within = name
+		} else {
+			name = autoName
 		}
 		_, known := schemas[name]
-		hoisted := hoist(schemas, within, name, inner)
+		hoisted := hoist(schemas, path, within, name, inner)
 		set(name)
 		if !known {
-			walk(schemas, within, name, hoisted)
+			walk(schemas, path, within, name, hoisted)
 		}
 	case inner["type"] == "array":
 		if items, ok := inner["items"].(schema); ok {
-			place(schemas, path+"[]", autoName+"Item", items)
+			place(schemas, path+"[]", within+"[]", autoName+"Item", items)
 		}
 	case inner["type"] == "string" && inner["enum"] != nil:
-		if name, named := names[path]; named {
-			hoist(schemas, name, name, inner)
+		if name, named := nameAt(path, within); named {
+			hoist(schemas, name, name, name, inner)
 			set(name)
 		}
 	}
 	if values, ok := inner["additionalProperties"].(schema); ok && values["properties"] != nil {
-		place(schemas, path+"{}", autoName+"Value", values)
+		place(schemas, path+"{}", within+"{}", autoName+"Value", values)
 	}
 }
 
-func nameFor(path, autoName string) string {
-	if name, ok := names[path]; ok {
-		return name
+// nameAt returns the name `names` gives the place `path`, which is `within` counted from the nearest named type.
+func nameAt(path, within string) (string, bool) {
+	name, named := names[path]
+	if other, ok := names[within]; ok {
+		if named && other != name {
+			fail("%s and %s name one place differently: %s, %s", path, within, name, other)
+		}
+		name, named = other, true
 	}
-	return autoName
+	return name, named
 }
 
 // hoist stores `node` as the component `name`, or checks that it agrees with the one already there, and returns the
-// stored copy. `path` is the place the type's own fields are listed under.
-func hoist(schemas schema, path, name string, node schema) schema {
+// stored copy. `path` is the node's place in the document and `within` the place its own fields are listed under.
+func hoist(schemas schema, path, within, name string, node schema) schema {
 	copied := deepCopy(node)
 	delete(copied, "description") // the field's description stays on the field; the type gets none
 	if existing, ok := schemas[name]; ok {
 		stored := existing.(schema)
 		if !reshaped[name] {
 			reshaped[name] = true
-			walk(schemas, name, name, stored)
+			walk(schemas, name, name, name, stored)
 		}
 		// The stored one has been reshaped all the way down; reshape the newcomer the same way before comparing.
-		walk(schemas, path, name, copied)
+		walk(schemas, path, within, name, copied)
 		comparable := deepCopy(stored)
 		delete(comparable, "description")
 		if !reflect.DeepEqual(comparable, copied) {

@@ -531,10 +531,10 @@ func TestQueryEnumsMatchTheSpec(t *testing.T) {
 		}
 		return "(missing)"
 	}
-	if got, want := enums("/public/v1/leagues/{league}/leaderboards", "metric"), strings.Join([]string{string(MetricMMR), string(MetricHeirRating), string(MetricWins), string(MetricLosses)}, ","); got != want {
+	if got, want := enums("/public/v1/leagues/{league}/leaderboards", "metric"), strings.Join([]string{string(MetricMMR), string(MetricHeirRating), string(MetricWins), string(MetricLosses), string(MetricStat)}, ","); got != want {
 		t.Errorf("metric: spec %s, sdk %s", got, want)
 	}
-	if got, want := enums("/public/v1/leagues/{league}/fixtures", "status"), strings.Join([]string{string(FixtureScheduled), string(FixturePlayed), string(FixtureCancelled)}, ","); got != want {
+	if got, want := enums("/public/v1/leagues/{league}/fixtures", "status"), strings.Join([]string{string(FixtureScheduled), string(FixturePlayed), string(FixtureCancelled), string(FixtureAll)}, ","); got != want {
 		t.Errorf("status: spec %s, sdk %s", got, want)
 	}
 	if got, want := enums("/public/v1/leagues/{league}/leaderboards", "category"), strings.Join([]string{string(CategoryOverall), string(CategoryCompetitive), string(CategoryCasual)}, ","); got != want {

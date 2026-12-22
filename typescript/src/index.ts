@@ -1,5 +1,5 @@
 export {Heir} from "./client.js";
-export {League} from "./league.js";
+export {League, type LeagueWriteOptions} from "./league.js";
 export {Stats, newIdempotencyKey, type WriteOptions} from "./stats.js";
 export {Page, type PageBody} from "./pagination.js";
 export {HeirError, HeirInputError, HeirProtocolError, HeirApiError, HeirConnectionError, HeirTimeoutError, type ApiIssue} from "./errors.js";

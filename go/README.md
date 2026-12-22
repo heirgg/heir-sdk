@@ -35,7 +35,7 @@ A nullable field is a pointer: `answer.Player` is nil for an identity Heir does 
 
 ## Use a developer key
 
-A League Organizer creates a developer key under Manage League, Developer. With it, reads of that League draw on the plan's allowance instead of the per-address limit, eligibility checks work, and stat submission is available. Call from your server. Never put a key in a game client or a browser.
+A League Organizer creates a developer key under the League's Settings, Developer. With it, reads of that League draw on the plan's allowance instead of the per-address limit, eligibility checks work, and stat submission is available. Call from your server. Never put a key in a game client or a browser.
 
 ```go
 client := heir.NewClient(heir.WithAPIKey(os.Getenv("HEIR_API_KEY")))
@@ -66,6 +66,12 @@ if len(board.Items) > 0 { fmt.Println(board.Items[0]) }
 ```
 
 A nil query means the API's defaults.
+
+## Manage schedules and tournaments
+
+Use `Schedules` to page by week. `Results`, `Members`, and `Tournaments` expose numbered pages. Read a bracket with `TournamentMatches`. Use `ExportData` with a read-scoped key to retrieve JSON rows.
+
+A write-scoped key can call `CreateFixture`, `UpdateFixture`, `ClearFixtureStream`, `CancelFixture`, `ReportFixtureResult`, and `AddTournamentParticipant`. These requests change League data. The client generates a key per call. Supply `WithIdempotencyKey` with the same value when retrying an uncertain request. Follow a queued response with `Change` using its ID. A refusal returns an API error. League writes reject `DryRun()` and explicitly empty or invalid idempotency keys before sending (`*ConfigError`, field `idempotencyKey`). Keys must contain 8–200 letters, digits, underscores, periods, colons or hyphens.
 
 ## Submit stats
 
@@ -176,4 +182,4 @@ govulncheck ./...
 
 `types_public.gen.go` and `types_stats.gen.go` are written from `../spec` by `internal/gen`, which uses oapi-codegen for models and first names the document's inline bodies and shapes from `../spec/type-names.json`; CI fails when they are out of date.
 
-`contracts_test.go` consumes `../tests/contracts.json` to check all 24 API operations against the same request and response fixtures as the other SDKs. The runtime module supports Go 1.23; the separate generator module requires Go 1.26 or newer. See [generator dependencies](internal/gen/README.md) for the current YAML compatibility constraints and upgrade checks.
+`contracts_test.go` consumes `../tests/contracts.json` to check all 44 API operations against the same request and response fixtures as the other SDKs. The runtime module supports Go 1.23; the separate generator module requires Go 1.26 or newer. See [generator dependencies](internal/gen/README.md) for the current YAML compatibility constraints and upgrade checks.

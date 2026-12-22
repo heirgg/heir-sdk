@@ -12,7 +12,7 @@ export interface paths {
         put?: never;
         /**
          * Submit one finished match
-         * @description One `heir-match-v1` document: the gamemode, the match type, each map with its result and every Player's stats. Built-in and custom gamemodes alike, and a map may name a gamemode of its own, as long as every map in the match is played the same way (all Teams or all Individuals) and by the same kind of gamemode (Heir's built-ins or the League's own). Whether it counts at once or waits in the League's Match Queue is the League's approval setting.
+         * @description One `heir-match-v1` document: the gamemode, the match type, each map with its result and every Player's stats. Built-in and custom gamemodes alike, and a map may name a gamemode of its own, when the maps share compatible competitors and series rules. The key must allow every map. Whether it counts at once or waits in the League's Match Queue is the League's approval setting.
          */
         post: operations["submitCompleteMatch"];
         delete?: never;
@@ -165,16 +165,81 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Error: {
+            /**
+             * @description A stable code to branch on.
+             * @enum {string}
+             */
+            error: "not-available" | "unauthorized" | "forbidden" | "rate-limited" | "live-session-limit" | "invalid-request" | "rejected" | "conflict" | "not-found" | "too-large" | "unavailable";
+            /** @description A sentence for a person. Its wording can change. */
+            message: string;
+            /** @description For a complete match that cannot be read (`invalid-request`) or does not add up (`rejected`): each field that is wrong, when Heir can name it. */
+            issues?: {
+                path: string;
+                message: string;
+            }[];
+        };
+        HeirMatchGamemode: {
+            /** Format: uuid */
+            id?: string;
+            key?: string;
+            name?: string;
+            version?: number;
+        };
+        HeirMatchMap: {
+            /** @enum {string} */
+            clockEvidence?: "observed" | "inferred";
+            gamemode?: components["schemas"]["HeirMatchGamemode"];
+            map?: string | null;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            endedAt?: string;
+            winner?: (string | "draw") | null;
+            /** @enum {string} */
+            attacker?: "a" | "b";
+            /** @constant */
+            tiebreak?: true;
+            score?: {
+                a: number;
+                b: number;
+            } & {
+                [key: string]: number;
+            };
+            placements?: {
+                identity?: string;
+                member?: string;
+                /** @description A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two. */
+                side?: string;
+                place: number | null;
+                /** @enum {string} */
+                status?: "dnf" | "dns" | "dsq";
+            }[];
+            fieldSize?: number;
+            players: components["schemas"]["HeirMatchPlayer"][];
+            rounds?: components["schemas"]["HeirMatchRound"][];
+        };
+        HeirMatchPlayer: {
+            identity?: string;
+            member?: string;
+            name?: string;
+            /** @description A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two. */
+            side?: string;
+            /** @default {} */
+            stats?: {
+                [key: string]: number | null;
+            };
+        };
+        HeirMatchRound: {
+            index: number;
+            voided?: boolean;
+            winner?: string | null;
+            players: components["schemas"]["HeirMatchPlayer"][];
+        };
         HeirMatchFile: {
             /** @constant */
             format: "heir-match-v1";
-            gamemode?: {
-                /** Format: uuid */
-                id?: string;
-                key?: string;
-                name?: string;
-                version?: number;
-            };
+            gamemode?: components["schemas"]["HeirMatchGamemode"];
             /**
              * @default pug
              * @enum {string}
@@ -198,64 +263,7 @@ export interface components {
             startedAt: string;
             /** Format: date-time */
             endedAt?: string;
-            maps: {
-                gamemode?: {
-                    /** Format: uuid */
-                    id?: string;
-                    key?: string;
-                    name?: string;
-                    version?: number;
-                };
-                map?: string | null;
-                /** Format: date-time */
-                startedAt?: string;
-                /** Format: date-time */
-                endedAt?: string;
-                winner?: (string | "draw") | null;
-                /** @enum {string} */
-                attacker?: "a" | "b";
-                /** @constant */
-                tiebreak?: true;
-                score?: {
-                    a: number;
-                    b: number;
-                } & {
-                    [key: string]: number;
-                };
-                placements?: {
-                    identity?: string;
-                    member?: string;
-                    /** @description A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two. */
-                    side?: string;
-                    place: number | null;
-                }[];
-                players: {
-                    identity?: string;
-                    member?: string;
-                    name?: string;
-                    /** @description A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two. */
-                    side?: string;
-                    /** @default {} */
-                    stats?: {
-                        [key: string]: number | null;
-                    };
-                }[];
-                rounds?: {
-                    index: number;
-                    winner?: string | null;
-                    players: {
-                        identity?: string;
-                        member?: string;
-                        name?: string;
-                        /** @description A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two. */
-                        side?: string;
-                        /** @default {} */
-                        stats?: {
-                            [key: string]: number | null;
-                        };
-                    }[];
-                }[];
-            }[];
+            maps: components["schemas"]["HeirMatchMap"][];
             note?: string;
         };
         MatchEntryReceipt: {
@@ -271,6 +279,111 @@ export interface components {
             /** @default [] */
             problems: string[];
         };
+        GamemodeCatalog: {
+            gameKey: string;
+            identity: {
+                credential: string;
+                label: string;
+                pattern: string;
+            } | null;
+            gamemodes: {
+                /** Format: uuid */
+                id: string;
+                key: string;
+                name: string;
+                builtin: boolean;
+                /** @enum {string} */
+                playedBy: "team" | "individual";
+                rounds: boolean;
+                /** @enum {string} */
+                decidedBy: "winner" | "placement" | "none";
+                version: number;
+                stats: {
+                    required?: boolean;
+                    /** @enum {string} */
+                    heirDirection?: "higher" | "lower" | "none";
+                    key: string;
+                    name: string;
+                    unit?: string;
+                    decimalPlaces?: number;
+                    /** @enum {string} */
+                    scope: "player" | "team";
+                    /** @enum {string} */
+                    direction: "higher" | "lower" | "none";
+                    /** @enum {string} */
+                    format: "integer" | "decimal";
+                    gauge: boolean;
+                    hidden: boolean;
+                    min?: number;
+                    max?: number;
+                    added?: boolean;
+                }[];
+            }[];
+            template: {
+                /** @constant */
+                format: "heir-match-v1";
+                gamemode?: components["schemas"]["HeirMatchGamemode"];
+                /**
+                 * @default pug
+                 * @enum {string}
+                 */
+                type?: "pug" | "scrim" | "competitive";
+                rosters?: {
+                    a: {
+                        /** Format: uuid */
+                        id?: string;
+                        name?: string;
+                    };
+                    b: {
+                        /** Format: uuid */
+                        id?: string;
+                        name?: string;
+                    };
+                };
+                fixtureId?: string | null;
+                reference?: string;
+                /** Format: date-time */
+                startedAt: string;
+                /** Format: date-time */
+                endedAt?: string;
+                maps: components["schemas"]["HeirMatchMap"][];
+                note?: string;
+            };
+        };
+        StatSchema: {
+            /** @description Send this as a game's `schemaRef`. */
+            schemaRef: string;
+            id: string;
+            /** @description The gamemode's key. */
+            key: string;
+            label: string;
+            /** @constant */
+            record: "match";
+            /**
+             * @description What one unit is: a round, or the whole game once it has ended.
+             * @enum {string}
+             */
+            unit: "round" | "game";
+            /** @description Every counter a Player line may carry. */
+            counters: {
+                name: string;
+                required: boolean;
+                /**
+                 * @description Present when the counter may be below 0.
+                 * @constant
+                 */
+                signed?: true;
+                /**
+                 * @description Present when the counter takes whole numbers only.
+                 * @constant
+                 */
+                whole?: true;
+            }[];
+            /** @description The kinds of event a round may carry, such as `kill`. */
+            events: string[];
+            /** @description The score that takes a map, or null when there is none. */
+            scoreCeiling: number | null;
+        };
         StatSchemaCatalog: {
             /** @description The League's game. */
             game: string;
@@ -279,40 +392,70 @@ export interface components {
             /** @description How many requests this key may make a minute. */
             requestsPerMinute: number;
             /** @description The gamemode schemas this key may track a match under. */
-            schemas: {
-                /** @description Send this as a game's `schemaRef`. */
-                schemaRef: string;
-                id: string;
-                /** @description The gamemode's key. */
-                key: string;
-                label: string;
-                /** @constant */
-                record: "match";
-                /**
-                 * @description What one unit is: a round, or the whole game once it has ended.
-                 * @enum {string}
-                 */
-                unit: "round" | "game";
-                /** @description Every counter a Player line may carry. */
-                counters: {
-                    name: string;
-                    required: boolean;
-                    /**
-                     * @description Present when the counter may be below 0.
-                     * @constant
-                     */
-                    signed?: true;
-                    /**
-                     * @description Present when the counter takes whole numbers only.
-                     * @constant
-                     */
-                    whole?: true;
-                }[];
-                /** @description The kinds of event a round may carry, such as `kill`. */
-                events: string[];
-                /** @description The score that takes a map, or null when there is none. */
-                scoreCeiling: number | null;
+            schemas: components["schemas"]["StatSchema"][];
+        };
+        BeginMatchRequest: {
+            /** @description Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'. */
+            matchId: string;
+            /** @description When the match started, in milliseconds since the Unix epoch. */
+            startedAt: number;
+        };
+        GameSubmission: {
+            /** @description The permitted target gamemode key when more than one gamemode can consume this schema. */
+            modeKey?: string;
+            /** @description The gamemode schema this game follows, as `<schema id>@<version>`, for example `mordhau.skirmish@1`. */
+            schemaRef: string;
+            /** @description Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'. */
+            gameId: string;
+            map?: string | null;
+            /** @description When the game started, in milliseconds since the Unix epoch. */
+            startedAt?: number | null;
+            /** @description Round units, for a gamemode submitted round by round. */
+            rounds?: components["schemas"]["RoundUnit"][];
+            /** @description Ends the game. For a gamemode submitted as a whole game, this is the unit. */
+            result?: components["schemas"]["GameResult"];
+        };
+        RoundUnit: {
+            /** @description The round's number within its game, from 0. Rounds may be sent in any order. */
+            index: number;
+            /** @description The side that won the round; null if nobody did. */
+            winnerSide?: (0 | 1) | null;
+            players: {
+                [key: string]: unknown;
             }[];
+            /** @description Kill events, when the gamemode takes them. Heir derives clutches and Round Impact from these. */
+            kills?: {
+                [key: string]: unknown;
+            }[];
+        };
+        GameResult: {
+            winnerSide: (0 | 1) | null;
+            finalScore?: {
+                side0: number;
+                side1: number;
+            } | null;
+            /** @description When the game ended, in milliseconds since the Unix epoch. */
+            endedAt?: number | null;
+            attackingSide?: (0 | 1) | null;
+            /** @description Player lines, for a gamemode submitted as a whole game. */
+            players?: {
+                [key: string]: unknown;
+            }[];
+            segments?: {
+                side: 0 | 1;
+                seconds: number;
+                points: number;
+            }[];
+        };
+        AppendUnitsRequest: {
+            games: components["schemas"]["GameSubmission"][];
+        };
+        UploadMatchRequest: {
+            /** @description Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'. */
+            matchId: string;
+            /** @description When the match started, in milliseconds since the Unix epoch. */
+            startedAt: number;
+            games: components["schemas"]["GameSubmission"][];
         };
         BeginMatchResponse: {
             /** @description Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'. */
@@ -387,249 +530,6 @@ export interface components {
              * @constant
              */
             dryRun?: true;
-        };
-        Error: {
-            /**
-             * @description A stable code to branch on.
-             * @enum {string}
-             */
-            error: "not-available" | "unauthorized" | "forbidden" | "rate-limited" | "live-session-limit" | "invalid-request" | "rejected" | "conflict" | "not-found" | "too-large" | "unavailable";
-            /** @description A sentence for a person. Its wording can change. */
-            message: string;
-            /** @description For a complete match that cannot be read (`invalid-request`) or does not add up (`rejected`): each field that is wrong, when Heir can name it. */
-            issues?: {
-                path: string;
-                message: string;
-            }[];
-        };
-        GamemodeCatalog: {
-            gameKey: string;
-            identity: {
-                credential: string;
-                label: string;
-                pattern: string;
-            } | null;
-            gamemodes: {
-                /** Format: uuid */
-                id: string;
-                key: string;
-                name: string;
-                builtin: boolean;
-                /** @enum {string} */
-                playedBy: "team" | "individual";
-                rounds: boolean;
-                /** @enum {string} */
-                decidedBy: "winner" | "placement" | "none";
-                version: number;
-                stats: {
-                    key: string;
-                    name: string;
-                    /** @enum {string} */
-                    scope: "player" | "team";
-                    /** @enum {string} */
-                    direction: "higher" | "lower" | "none";
-                    /** @enum {string} */
-                    format: "integer" | "decimal";
-                    gauge: boolean;
-                    hidden: boolean;
-                    min?: number;
-                    max?: number;
-                    added?: boolean;
-                }[];
-            }[];
-            template: {
-                /** @constant */
-                format: "heir-match-v1";
-                gamemode?: {
-                    /** Format: uuid */
-                    id?: string;
-                    key?: string;
-                    name?: string;
-                    version?: number;
-                };
-                /**
-                 * @default pug
-                 * @enum {string}
-                 */
-                type?: "pug" | "scrim" | "competitive";
-                rosters?: {
-                    a: {
-                        /** Format: uuid */
-                        id?: string;
-                        name?: string;
-                    };
-                    b: {
-                        /** Format: uuid */
-                        id?: string;
-                        name?: string;
-                    };
-                };
-                fixtureId?: string | null;
-                reference?: string;
-                /** Format: date-time */
-                startedAt: string;
-                /** Format: date-time */
-                endedAt?: string;
-                maps: {
-                    gamemode?: {
-                        /** Format: uuid */
-                        id?: string;
-                        key?: string;
-                        name?: string;
-                        version?: number;
-                    };
-                    map?: string | null;
-                    /** Format: date-time */
-                    startedAt?: string;
-                    /** Format: date-time */
-                    endedAt?: string;
-                    winner?: (string | "draw") | null;
-                    /** @enum {string} */
-                    attacker?: "a" | "b";
-                    /** @constant */
-                    tiebreak?: true;
-                    score?: {
-                        a: number;
-                        b: number;
-                    } & {
-                        [key: string]: number;
-                    };
-                    placements?: {
-                        identity?: string;
-                        member?: string;
-                        /** @description A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two. */
-                        side?: string;
-                        place: number | null;
-                    }[];
-                    players: {
-                        identity?: string;
-                        member?: string;
-                        name?: string;
-                        /** @description A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two. */
-                        side?: string;
-                        /** @default {} */
-                        stats?: {
-                            [key: string]: number | null;
-                        };
-                    }[];
-                    rounds?: {
-                        index: number;
-                        winner?: string | null;
-                        players: {
-                            identity?: string;
-                            member?: string;
-                            name?: string;
-                            /** @description A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two. */
-                            side?: string;
-                            /** @default {} */
-                            stats?: {
-                                [key: string]: number | null;
-                            };
-                        }[];
-                    }[];
-                }[];
-                note?: string;
-            };
-        };
-        BeginMatchRequest: {
-            /** @description Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'. */
-            matchId: string;
-            /** @description When the match started, in milliseconds since the Unix epoch. */
-            startedAt: number;
-        };
-        AppendUnitsRequest: {
-            games: {
-                /** @description The gamemode schema this game follows, as `<schema id>@<version>`, for example `mordhau.skirmish@1`. */
-                schemaRef: string;
-                /** @description Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'. */
-                gameId: string;
-                map?: string | null;
-                /** @description When the game started, in milliseconds since the Unix epoch. */
-                startedAt?: number | null;
-                /** @description Round units, for a gamemode submitted round by round. */
-                rounds?: {
-                    /** @description The round's number within its game, from 0. Rounds may be sent in any order. */
-                    index: number;
-                    /** @description The side that won the round; null if nobody did. */
-                    winnerSide?: (0 | 1) | null;
-                    players: {
-                        [key: string]: unknown;
-                    }[];
-                    /** @description Kill events, when the gamemode takes them. Heir derives clutches and Round Impact from these. */
-                    kills?: {
-                        [key: string]: unknown;
-                    }[];
-                }[];
-                /** @description Ends the game. For a gamemode submitted as a whole game, this is the unit. */
-                result?: {
-                    winnerSide: (0 | 1) | null;
-                    finalScore?: {
-                        side0: number;
-                        side1: number;
-                    } | null;
-                    /** @description When the game ended, in milliseconds since the Unix epoch. */
-                    endedAt?: number | null;
-                    attackingSide?: (0 | 1) | null;
-                    /** @description Player lines, for a gamemode submitted as a whole game. */
-                    players?: {
-                        [key: string]: unknown;
-                    }[];
-                    segments?: {
-                        side: 0 | 1;
-                        seconds: number;
-                        points: number;
-                    }[];
-                };
-            }[];
-        };
-        UploadMatchRequest: {
-            /** @description Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'. */
-            matchId: string;
-            /** @description When the match started, in milliseconds since the Unix epoch. */
-            startedAt: number;
-            games: {
-                /** @description The gamemode schema this game follows, as `<schema id>@<version>`, for example `mordhau.skirmish@1`. */
-                schemaRef: string;
-                /** @description Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'. */
-                gameId: string;
-                map?: string | null;
-                /** @description When the game started, in milliseconds since the Unix epoch. */
-                startedAt?: number | null;
-                /** @description Round units, for a gamemode submitted round by round. */
-                rounds?: {
-                    /** @description The round's number within its game, from 0. Rounds may be sent in any order. */
-                    index: number;
-                    /** @description The side that won the round; null if nobody did. */
-                    winnerSide?: (0 | 1) | null;
-                    players: {
-                        [key: string]: unknown;
-                    }[];
-                    /** @description Kill events, when the gamemode takes them. Heir derives clutches and Round Impact from these. */
-                    kills?: {
-                        [key: string]: unknown;
-                    }[];
-                }[];
-                /** @description Ends the game. For a gamemode submitted as a whole game, this is the unit. */
-                result?: {
-                    winnerSide: (0 | 1) | null;
-                    finalScore?: {
-                        side0: number;
-                        side1: number;
-                    } | null;
-                    /** @description When the game ended, in milliseconds since the Unix epoch. */
-                    endedAt?: number | null;
-                    attackingSide?: (0 | 1) | null;
-                    /** @description Player lines, for a gamemode submitted as a whole game. */
-                    players?: {
-                        [key: string]: unknown;
-                    }[];
-                    segments?: {
-                        side: 0 | 1;
-                        seconds: number;
-                        points: number;
-                    }[];
-                };
-            }[];
         };
     };
     responses: never;

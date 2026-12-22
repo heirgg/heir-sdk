@@ -6,8 +6,9 @@ only its Python spelling:
 - each request and response body named in ../spec/type-names.json (`<operationId> request`, `<operationId> <status>`)
   becomes the component of that name, whether the document writes it inline or under another component name;
 - every inline object becomes a named component, so a caller can name the type (the names in ../spec/type-names.json,
-  shared with the other SDKs' generators, otherwise <Parent><Field>); a named type's own fields are listed under its
-  name (`Player.mmr`), wherever the type appears;
+  shared with the other SDKs' generators, otherwise <Parent><Field>); a field is listed by its place in the document
+  (`GamemodeCatalog.gamemodes[].stats[]`), or under the name of the named type it belongs to (`Gamemode.decidedBy`),
+  wherever that type appears; two keys for one place must agree;
 - a union of numeric literals (0 | 1) or of a string with a literal collapses to one primitive; a boolean literal
   becomes a plain boolean; a nullable primitive is written in the form the generator reads as `X | None`;
 - objects are left open, so a field the API adds later is ignored rather than refused;
@@ -150,9 +151,9 @@ def init_module(classes: dict[str, list[str]]) -> str:
 def name_operations(doc: Schema, names: dict[str, str]) -> None:
     """Make each request and response body named in `names` the component of that name.
 
-    The backend writes most bodies inline, and some under names of its own; the SDKs name them the same way in every
-    language. A body with no documented fields cannot become a model and is refused, so the gap is fixed in the backend
-    document rather than shipped as an empty type.
+    The backend can write a body inline, or under a name of its own; the SDKs name it the same way in every language. A
+    body with no documented fields cannot become a model and is refused, so the gap is fixed in the backend document
+    rather than shipped as an empty type.
     """
     schemas: Schema = doc["components"]["schemas"]
     for path, methods in sorted(doc.get("paths", {}).items()):
@@ -212,17 +213,26 @@ def reshape(schemas: Schema, names: dict[str, str]) -> None:
     for root in sorted(schemas):
         if root not in reshaped:
             reshaped.add(root)
-            walk(schemas, names, root, root, schemas[root])
+            walk(schemas, names, root, root, root, schemas[root])
 
 
-def walk(schemas: Schema, names: dict[str, str], path: str, type_name: str, node: Schema) -> None:
-    """Reshape one object schema's properties. `path` is its place in the document and `type_name` its class."""
+def walk(schemas: Schema, names: dict[str, str], path: str, within: str, type_name: str, node: Schema) -> None:
+    """Reshape one object schema's properties. `path` is its place in the document, `within` the same place counted
+    from the nearest named type, and `type_name` its class."""
     collapse(node)
     for field, slot in sorted(node.get("properties", {}).items()):
-        place(schemas, names, f"{path}.{field}", type_name + field[:1].upper() + field[1:], slot)
+        place(schemas, names, f"{path}.{field}", f"{within}.{field}", type_name + field[:1].upper() + field[1:], slot)
 
 
-def place(schemas: Schema, names: dict[str, str], path: str, auto_name: str, slot: Schema) -> None:
+def name_at(names: dict[str, str], path: str, within: str) -> str | None:
+    """The name `names` gives the place `path`, which is `within` counted from the nearest named type."""
+    found = {key: names[key] for key in dict.fromkeys((path, within)) if key in names}
+    if len(set(found.values())) > 1:
+        raise SystemExit(f"{' and '.join(found)} name one place differently: {', '.join(found.values())}")
+    return next(iter(found.values()), None)
+
+
+def place(schemas: Schema, names: dict[str, str], path: str, within: str, auto_name: str, slot: Schema) -> None:
     """Reshape the schema at `path` (a field, an array's items or a map's values), hoisting an inline object."""
     inner, set_ref = unwrap_nullable(slot)
     collapse(inner)
@@ -232,22 +242,24 @@ def place(schemas: Schema, names: dict[str, str], path: str, auto_name: str, slo
     kind = inner.get("type")
     if (kind == "array" or (isinstance(kind, list) and "array" in kind)) and isinstance(inner.get("items"), dict):
         unconstrain(inner["items"])
-        place(schemas, names, f"{path}[]", auto_name + "Item", inner["items"])
+        place(schemas, names, f"{path}[]", f"{within}[]", auto_name + "Item", inner["items"])
     values = inner.get("additionalProperties")
     if isinstance(values, dict):
         unconstrain(values)
         if "properties" in values:
-            place(schemas, names, f"{path}{{}}", auto_name + "Value", values)
+            place(schemas, names, f"{path}{{}}", f"{within}{{}}", auto_name + "Value", values)
     inner.pop("propertyNames", None)
     if "properties" in inner:
-        name = names.get(path, auto_name)
-        # A named type's fields are listed under its name, so it is spelled the same wherever it appears.
-        within = name if path in names else path
+        named = name_at(names, path, within)
+        name = named or auto_name
+        if named:
+            # A named type's fields can be listed under its name, so it is spelled the same wherever it appears.
+            within = name
         known = name in schemas
-        hoisted = hoist(schemas, names, within, name, inner)
+        hoisted = hoist(schemas, names, path, within, name, inner)
         set_ref(name)
         if not known:
-            walk(schemas, names, within, name, hoisted)
+            walk(schemas, names, path, within, name, hoisted)
 
 
 def unconstrain(node: Schema) -> None:
@@ -260,17 +272,18 @@ def unconstrain(node: Schema) -> None:
             del node["format"]
 
 
-def hoist(schemas: Schema, names: dict[str, str], path: str, name: str, node: Schema) -> Schema:
-    """Store `node` as the component `name`, or check it agrees with the one already there; return the stored copy."""
+def hoist(schemas: Schema, names: dict[str, str], path: str, within: str, name: str, node: Schema) -> Schema:
+    """Store `node` as the component `name`, or check it agrees with the one already there; return the stored copy.
+    `path` is the node's place in the document and `within` the place its own fields are listed under."""
     copied = deepcopy(node)
     copied.pop("description", None)
     if name in schemas:
         stored: Schema = schemas[name]
         if name not in reshaped:
             reshaped.add(name)
-            walk(schemas, names, name, name, stored)
+            walk(schemas, names, name, name, name, stored)
         # The stored one has been reshaped all the way down; reshape the newcomer the same way before comparing.
-        walk(schemas, names, path, name, copied)
+        walk(schemas, names, path, within, name, copied)
         if {key: value for key, value in stored.items() if key != "description"} != copied:
             raise SystemExit(f"two different shapes are both named {name}: reshaping needs a second name")
         return stored

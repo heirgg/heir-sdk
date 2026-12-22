@@ -4,7 +4,7 @@
     "title": "Heir stat submission API",
     "version": "1.0.0",
     "summary": "Submit your game's stats to a League.",
-    "description": "Send match stats from your own software to a League on Heir, for any gamemode the League plays. A League Organizer creates an **API key** and selects its gamemode permissions under Manage League, Developer.\n\n- **Complete matches, any gamemode:** send one finished match as a `heir-match-v1` document to `/stats/matches/complete`. It names the gamemode (a built-in mode or one the League made), the match type, each map's result and every Player's stats by the gamemode's stat keys. A match may change gamemode between maps: name the match's gamemode at the top as the default, and a map's own on that map. Discover the League's gamemodes and their stat keys at `/stats/gamemodes`. Nothing has to be activated first: a gamemode works the moment the League saves it, and any version it has ever had is accepted.\n- **Match type.** Manual/API entry keeps the selected type, or Casual when omitted. Casual and Exhibition never settle a League fixture; native Watcher automatic filing is separate.\n- **Sides.** A Teams map's Players are on side `a` or `b`, the two recorded sides. Competitive requires two League Rosters; Exhibition may name two or leave both out. A Casual match of a custom Teams gamemode may have more sides, `c` to `z` and then `aa` onwards, up to 64: one side wins (`winner`), or each side gets its place (`placements: [{\"side\": \"c\", \"place\": 1}]`), and `score` may give each side a number. A draw is between two sides only. Heir's built-in gamemodes are played by `a` and `b`.\n- **Forgiving by design.** A stat you leave out is unmeasured, never zero (a built-in gamemode's core counters count as 0); a Player you name by game identity who has not linked it yet is kept and attached when they do. A match that cannot be read or does not add up is refused and nothing is stored; a smaller problem, such as a Player without a side, holds the match for review instead.\n- **Repeats are safe.** Set `reference` to your own id for the match: the same reference with the same contents is a no-op; different contents under one reference are refused rather than overwritten.\n- **Stat tracking endpoints below** report a Teams match as it is played, a round at a time, with incremental units and `Idempotency-Key` behavior. Deathmatch has no tracking endpoints: a finished game is sent as a `heir-match-v1` document like any other gamemode.\n- **Send raw counters only.** Each gamemode has a schema that lists the counters a Player line may carry. Heir works out game totals, clutches, ratings and every rate; a request that includes one is refused.\n- **Units.** A round-based gamemode is tracked one round at a time; a gamemode without rounds is sent as one whole game when it ends. Units may arrive in any order, and an accepted unit is final.\n- **Live sessions.** A tracked match is a session from when you begin it until you finalize it. A League's plan sets how many may be open at once. Send a heartbeat if no unit is ready for a while: a session closes after 30 minutes of silence and is held for review.\n- **Retries are safe.** Every tracking write takes an `Idempotency-Key`.\n- **Dry runs.** Every tracking write (begin, units, heartbeat, finalize, upload) takes `?dryRun=true`: it is checked in full and answered with what would have happened and `dryRun: true`, and nothing is stored, no live session is taken and the `Idempotency-Key` is not used up.\n- **Approval.** Whether a match counts at once or waits for an Organizer is the League's setting, not something a request can say."
+    "description": "Send match stats from your own software to a League on Heir, for any gamemode the League plays. A League Organizer creates an **API key** and selects its gamemode permissions under the League's Settings → Developer.\n\n- **Complete matches, any gamemode:** send one finished match as a `heir-match-v1` document to `/stats/matches/complete`. It names the gamemode (a built-in mode or one the League made), the match type, each map's result and every Player's stats by the gamemode's stat keys. A match may change gamemode between maps: name the match's gamemode at the top as the default, and a map's own on that map. Discover the League's gamemodes and their stat keys at `/stats/gamemodes`. Nothing has to be activated first: a gamemode works the moment the League saves it, and any version it has ever had is accepted.\n- **Match type.** Manual/API entry keeps the selected type, or Casual when omitted. Casual and Exhibition never settle a League fixture; native Watcher automatic filing is separate.\n- **Sides.** A Teams map's Players are on side `a` or `b`, the two recorded sides. Competitive requires two League Rosters; Exhibition may name two or leave both out. A Casual match of a custom Teams gamemode may have more sides, `c` to `z` and then `aa` onwards, up to 64: one side wins (`winner`), or each side gets its place (`placements: [{\"side\": \"c\", \"place\": 1}]`), and `score` may give each side a number. A draw is between two sides only. Heir's built-in gamemodes are played by `a` and `b`.\n- **Forgiving by design.** A stat you leave out is unmeasured, never zero (a built-in gamemode's core counters count as 0); a Player you name by game identity who has not linked it yet is kept and attached when they do. A match that cannot be read or does not add up is refused and nothing is stored; a smaller problem, such as a Player without a side, holds the match for review instead.\n- **Repeats are safe.** Set `reference` to your own id for the match: the same reference with the same contents is a no-op; different contents under one reference are refused rather than overwritten.\n- **Stat tracking endpoints below** report a Teams match as it is played, a round at a time, with incremental units and `Idempotency-Key` behavior. Deathmatch has no tracking endpoints: a finished game is sent as a `heir-match-v1` document like any other gamemode.\n- **Send raw counters only.** Each gamemode has a schema that lists the counters a Player line may carry. Heir works out game totals, clutches, ratings and every rate; a request that includes one is refused.\n- **Units.** A round-based gamemode is tracked one round at a time; a gamemode without rounds is sent as one whole game when it ends. Units may arrive in any order, and an accepted unit is final.\n- **Live sessions.** A tracked match is a session from when you begin it until you finalize it. A League's plan sets how many may be open at once. Send a heartbeat if no unit is ready for a while: a session closes after 30 minutes of silence and is held for review.\n- **Retries are safe.** Every tracking write takes an `Idempotency-Key`.\n- **Dry runs.** Every tracking write (begin, units, heartbeat, finalize, upload) takes `?dryRun=true`: it is checked in full and answered with what would have happened and `dryRun: true`, and nothing is stored, no live session is taken and the `Idempotency-Key` is not used up.\n- **Approval.** Whether a match counts at once or waits for an Organizer is the League's setting, not something a request can say."
   },
   "servers": [
     {
@@ -38,7 +38,7 @@
           }
         ],
         "summary": "Submit one finished match",
-        "description": "One `heir-match-v1` document: the gamemode, the match type, each map with its result and every Player's stats. Built-in and custom gamemodes alike, and a map may name a gamemode of its own, as long as every map in the match is played the same way (all Teams or all Individuals) and by the same kind of gamemode (Heir's built-ins or the League's own). Whether it counts at once or waits in the League's Match Queue is the League's approval setting.",
+        "description": "One `heir-match-v1` document: the gamemode, the match type, each map with its result and every Player's stats. Built-in and custom gamemodes alike, and a map may name a gamemode of its own, when the maps share compatible competitors and series rules. The key must allow every map. Whether it counts at once or waits in the League's Match Queue is the League's approval setting.",
         "requestBody": {
           "required": true,
           "content": {
@@ -260,7 +260,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PublicGamemodeCatalog"
+                  "$ref": "#/components/schemas/GamemodeCatalog"
                 }
               }
             }
@@ -452,7 +452,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BeginMatch"
+                "$ref": "#/components/schemas/BeginMatchRequest"
               },
               "example": {
                 "matchId": "lobby-42-1790000000",
@@ -647,7 +647,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AppendUnits"
+                "$ref": "#/components/schemas/AppendUnitsRequest"
               },
               "example": {
                 "games": [
@@ -1226,7 +1226,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UploadMatch"
+                "$ref": "#/components/schemas/UploadMatchRequest"
               },
               "example": {
                 "matchId": "lobby-42-1790000000",
@@ -1420,10 +1420,327 @@
       "developerKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "A developer key from Manage League, Developer, API keys. It is shown once when created."
+        "description": "A developer key from the League's Settings → Developer → API keys. It is shown once when created."
       }
     },
     "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "not-available",
+              "unauthorized",
+              "forbidden",
+              "rate-limited",
+              "live-session-limit",
+              "invalid-request",
+              "rejected",
+              "conflict",
+              "not-found",
+              "too-large",
+              "unavailable"
+            ],
+            "description": "A stable code to branch on."
+          },
+          "message": {
+            "type": "string",
+            "description": "A sentence for a person. Its wording can change."
+          },
+          "issues": {
+            "description": "For a complete match that cannot be read (`invalid-request`) or does not add up (`rejected`): each field that is wrong, when Heir can name it.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "error",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "HeirMatchGamemode": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "HeirMatchMap": {
+        "type": "object",
+        "properties": {
+          "clockEvidence": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "inferred"
+            ]
+          },
+          "gamemode": {
+            "$ref": "#/components/schemas/HeirMatchGamemode"
+          },
+          "map": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "winner": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z]{1,2}$",
+                    "description": "A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two."
+                  },
+                  {
+                    "type": "string",
+                    "const": "draw"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attacker": {
+            "type": "string",
+            "enum": [
+              "a",
+              "b"
+            ]
+          },
+          "tiebreak": {
+            "type": "boolean",
+            "const": true
+          },
+          "score": {
+            "type": "object",
+            "properties": {
+              "a": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "b": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              }
+            },
+            "required": [
+              "a",
+              "b"
+            ],
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          },
+          "placements": {
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "identity": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "member": {
+                  "type": "string",
+                  "pattern": "^\\d{17,20}$"
+                },
+                "side": {
+                  "type": "string",
+                  "pattern": "^[a-z]{1,2}$",
+                  "description": "A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two."
+                },
+                "place": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "dnf",
+                    "dns",
+                    "dsq"
+                  ]
+                }
+              },
+              "required": [
+                "place"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "fieldSize": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 1000
+          },
+          "players": {
+            "minItems": 1,
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeirMatchPlayer"
+            }
+          },
+          "rounds": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeirMatchRound"
+            }
+          }
+        },
+        "required": [
+          "players"
+        ],
+        "additionalProperties": false
+      },
+      "HeirMatchPlayer": {
+        "type": "object",
+        "properties": {
+          "identity": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "member": {
+            "type": "string",
+            "pattern": "^\\d{17,20}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "side": {
+            "type": "string",
+            "pattern": "^[a-z]{1,2}$",
+            "description": "A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two."
+          },
+          "stats": {
+            "default": {},
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "HeirMatchRound": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          },
+          "voided": {
+            "type": "boolean"
+          },
+          "winner": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z]{1,2}$",
+                "description": "A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "players": {
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeirMatchPlayer"
+            }
+          }
+        },
+        "required": [
+          "index",
+          "players"
+        ],
+        "additionalProperties": false
+      },
       "HeirMatchFile": {
         "type": "object",
         "properties": {
@@ -1432,29 +1749,7 @@
             "const": "heir-match-v1"
           },
           "gamemode": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "key": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 100
-              },
-              "name": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 40
-              },
-              "version": {
-                "type": "integer",
-                "exclusiveMinimum": 0
-              }
-            },
-            "additionalProperties": false
+            "$ref": "#/components/schemas/HeirMatchGamemode"
           },
           "type": {
             "default": "pug",
@@ -1536,277 +1831,7 @@
             "maxItems": 32,
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "gamemode": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "key": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 100
-                    },
-                    "name": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 40
-                    },
-                    "version": {
-                      "type": "integer",
-                      "exclusiveMinimum": 0
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                "map": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "maxLength": 120
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "startedAt": {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-                },
-                "endedAt": {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-                },
-                "winner": {
-                  "anyOf": [
-                    {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "pattern": "^[a-z]{1,2}$",
-                          "description": "A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two."
-                        },
-                        {
-                          "type": "string",
-                          "const": "draw"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "attacker": {
-                  "type": "string",
-                  "enum": [
-                    "a",
-                    "b"
-                  ]
-                },
-                "tiebreak": {
-                  "type": "boolean",
-                  "const": true
-                },
-                "score": {
-                  "type": "object",
-                  "properties": {
-                    "a": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 100000
-                    },
-                    "b": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 100000
-                    }
-                  },
-                  "required": [
-                    "a",
-                    "b"
-                  ],
-                  "additionalProperties": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100000
-                  }
-                },
-                "placements": {
-                  "maxItems": 256,
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "identity": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 256
-                      },
-                      "member": {
-                        "type": "string",
-                        "pattern": "^\\d{17,20}$"
-                      },
-                      "side": {
-                        "type": "string",
-                        "pattern": "^[a-z]{1,2}$",
-                        "description": "A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two."
-                      },
-                      "place": {
-                        "anyOf": [
-                          {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 256
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      }
-                    },
-                    "required": [
-                      "place"
-                    ],
-                    "additionalProperties": false
-                  }
-                },
-                "players": {
-                  "minItems": 1,
-                  "maxItems": 256,
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "identity": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 256
-                      },
-                      "member": {
-                        "type": "string",
-                        "pattern": "^\\d{17,20}$"
-                      },
-                      "name": {
-                        "type": "string",
-                        "maxLength": 80
-                      },
-                      "side": {
-                        "type": "string",
-                        "pattern": "^[a-z]{1,2}$",
-                        "description": "A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two."
-                      },
-                      "stats": {
-                        "default": {},
-                        "type": "object",
-                        "propertyNames": {
-                          "type": "string",
-                          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
-                        },
-                        "additionalProperties": {
-                          "anyOf": [
-                            {
-                              "type": "number"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        }
-                      }
-                    },
-                    "additionalProperties": false
-                  }
-                },
-                "rounds": {
-                  "maxItems": 500,
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "index": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 999
-                      },
-                      "winner": {
-                        "anyOf": [
-                          {
-                            "type": "string",
-                            "pattern": "^[a-z]{1,2}$",
-                            "description": "A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two."
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "players": {
-                        "maxItems": 256,
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "identity": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 256
-                            },
-                            "member": {
-                              "type": "string",
-                              "pattern": "^\\d{17,20}$"
-                            },
-                            "name": {
-                              "type": "string",
-                              "maxLength": 80
-                            },
-                            "side": {
-                              "type": "string",
-                              "pattern": "^[a-z]{1,2}$",
-                              "description": "A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two."
-                            },
-                            "stats": {
-                              "default": {},
-                              "type": "object",
-                              "propertyNames": {
-                                "type": "string",
-                                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
-                              },
-                              "additionalProperties": {
-                                "anyOf": [
-                                  {
-                                    "type": "number"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ]
-                              }
-                            }
-                          },
-                          "additionalProperties": false
-                        }
-                      }
-                    },
-                    "required": [
-                      "index",
-                      "players"
-                    ],
-                    "additionalProperties": false
-                  }
-                }
-              },
-              "required": [
-                "players"
-              ],
-              "additionalProperties": false
+              "$ref": "#/components/schemas/HeirMatchMap"
             }
           },
           "note": {
@@ -1870,7 +1895,7 @@
         ],
         "additionalProperties": false
       },
-      "PublicGamemodeCatalog": {
+      "GamemodeCatalog": {
         "type": "object",
         "properties": {
           "gameKey": {
@@ -1949,11 +1974,30 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "required": {
+                        "type": "boolean"
+                      },
+                      "heirDirection": {
+                        "type": "string",
+                        "enum": [
+                          "higher",
+                          "lower",
+                          "none"
+                        ]
+                      },
                       "key": {
                         "type": "string"
                       },
                       "name": {
                         "type": "string"
+                      },
+                      "unit": {
+                        "type": "string"
+                      },
+                      "decimalPlaces": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 6
                       },
                       "scope": {
                         "type": "string",
@@ -2028,29 +2072,7 @@
                 "const": "heir-match-v1"
               },
               "gamemode": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "format": "uuid",
-                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                  },
-                  "key": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 100
-                  },
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 40
-                  },
-                  "version": {
-                    "type": "integer",
-                    "exclusiveMinimum": 0
-                  }
-                },
-                "additionalProperties": false
+                "$ref": "#/components/schemas/HeirMatchGamemode"
               },
               "type": {
                 "default": "pug",
@@ -2132,277 +2154,7 @@
                 "maxItems": 32,
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "gamemode": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "format": "uuid",
-                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                        },
-                        "key": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 100
-                        },
-                        "name": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 40
-                        },
-                        "version": {
-                          "type": "integer",
-                          "exclusiveMinimum": 0
-                        }
-                      },
-                      "additionalProperties": false
-                    },
-                    "map": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 120
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "startedAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-                    },
-                    "endedAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-                    },
-                    "winner": {
-                      "anyOf": [
-                        {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "pattern": "^[a-z]{1,2}$",
-                              "description": "A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two."
-                            },
-                            {
-                              "type": "string",
-                              "const": "draw"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "attacker": {
-                      "type": "string",
-                      "enum": [
-                        "a",
-                        "b"
-                      ]
-                    },
-                    "tiebreak": {
-                      "type": "boolean",
-                      "const": true
-                    },
-                    "score": {
-                      "type": "object",
-                      "properties": {
-                        "a": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 100000
-                        },
-                        "b": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 100000
-                        }
-                      },
-                      "required": [
-                        "a",
-                        "b"
-                      ],
-                      "additionalProperties": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 100000
-                      }
-                    },
-                    "placements": {
-                      "maxItems": 256,
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "identity": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 256
-                          },
-                          "member": {
-                            "type": "string",
-                            "pattern": "^\\d{17,20}$"
-                          },
-                          "side": {
-                            "type": "string",
-                            "pattern": "^[a-z]{1,2}$",
-                            "description": "A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two."
-                          },
-                          "place": {
-                            "anyOf": [
-                              {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 256
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          }
-                        },
-                        "required": [
-                          "place"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "players": {
-                      "minItems": 1,
-                      "maxItems": 256,
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "identity": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 256
-                          },
-                          "member": {
-                            "type": "string",
-                            "pattern": "^\\d{17,20}$"
-                          },
-                          "name": {
-                            "type": "string",
-                            "maxLength": 80
-                          },
-                          "side": {
-                            "type": "string",
-                            "pattern": "^[a-z]{1,2}$",
-                            "description": "A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two."
-                          },
-                          "stats": {
-                            "default": {},
-                            "type": "object",
-                            "propertyNames": {
-                              "type": "string",
-                              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
-                            },
-                            "additionalProperties": {
-                              "anyOf": [
-                                {
-                                  "type": "number"
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            }
-                          }
-                        },
-                        "additionalProperties": false
-                      }
-                    },
-                    "rounds": {
-                      "maxItems": 500,
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "index": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 999
-                          },
-                          "winner": {
-                            "anyOf": [
-                              {
-                                "type": "string",
-                                "pattern": "^[a-z]{1,2}$",
-                                "description": "A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two."
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ]
-                          },
-                          "players": {
-                            "maxItems": 256,
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "identity": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 256
-                                },
-                                "member": {
-                                  "type": "string",
-                                  "pattern": "^\\d{17,20}$"
-                                },
-                                "name": {
-                                  "type": "string",
-                                  "maxLength": 80
-                                },
-                                "side": {
-                                  "type": "string",
-                                  "pattern": "^[a-z]{1,2}$",
-                                  "description": "A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two."
-                                },
-                                "stats": {
-                                  "default": {},
-                                  "type": "object",
-                                  "propertyNames": {
-                                    "type": "string",
-                                    "pattern": "^[a-z][a-z0-9_-]{0,63}$"
-                                  },
-                                  "additionalProperties": {
-                                    "anyOf": [
-                                      {
-                                        "type": "number"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ]
-                                  }
-                                }
-                              },
-                              "additionalProperties": false
-                            }
-                          }
-                        },
-                        "required": [
-                          "index",
-                          "players"
-                        ],
-                        "additionalProperties": false
-                      }
-                    }
-                  },
-                  "required": [
-                    "players"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/HeirMatchMap"
                 }
               },
               "note": {
@@ -2426,545 +2178,95 @@
         ],
         "additionalProperties": false
       },
-      "BeginMatch": {
+      "StatSchema": {
         "type": "object",
         "properties": {
-          "matchId": {
+          "schemaRef": {
             "type": "string",
-            "pattern": "^[A-Za-z0-9._:-]{1,120}$",
-            "description": "Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'."
+            "description": "Send this as a game's `schemaRef`."
           },
-          "startedAt": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "description": "When the match started, in milliseconds since the Unix epoch."
-          }
-        },
-        "required": [
-          "matchId",
-          "startedAt"
-        ],
-        "additionalProperties": false
-      },
-      "AppendUnits": {
-        "type": "object",
-        "properties": {
-          "games": {
-            "minItems": 1,
-            "maxItems": 16,
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "description": "The gamemode's key."
+          },
+          "label": {
+            "type": "string"
+          },
+          "record": {
+            "type": "string",
+            "const": "match"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "round",
+              "game"
+            ],
+            "description": "What one unit is: a round, or the whole game once it has ended."
+          },
+          "counters": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "schemaRef": {
-                  "type": "string",
-                  "maxLength": 120,
-                  "description": "The gamemode schema this game follows, as `<schema id>@<version>`, for example `mordhau.skirmish@1`."
+                "name": {
+                  "type": "string"
                 },
-                "gameId": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z0-9._:-]{1,120}$",
-                  "description": "Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'."
+                "required": {
+                  "type": "boolean"
                 },
-                "map": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "maxLength": 120
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
+                "signed": {
+                  "description": "Present when the counter may be below 0.",
+                  "type": "boolean",
+                  "const": true
                 },
-                "startedAt": {
-                  "description": "When the game started, in milliseconds since the Unix epoch.",
-                  "anyOf": [
-                    {
-                      "type": "integer",
-                      "exclusiveMinimum": 0
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "rounds": {
-                  "description": "Round units, for a gamemode submitted round by round.",
-                  "maxItems": 64,
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "index": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 200,
-                        "description": "The round's number within its game, from 0. Rounds may be sent in any order."
-                      },
-                      "winnerSide": {
-                        "description": "The side that won the round; null if nobody did.",
-                        "anyOf": [
-                          {
-                            "anyOf": [
-                              {
-                                "type": "number",
-                                "const": 0
-                              },
-                              {
-                                "type": "number",
-                                "const": 1
-                              }
-                            ]
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "players": {
-                        "minItems": 1,
-                        "maxItems": 128,
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "propertyNames": {
-                            "type": "string"
-                          },
-                          "additionalProperties": {},
-                          "description": "One Player's line: their game account id, and the counters the gamemode's schema lists."
-                        }
-                      },
-                      "kills": {
-                        "description": "Kill events, when the gamemode takes them. Heir derives clutches and Round Impact from these.",
-                        "maxItems": 512,
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "propertyNames": {
-                            "type": "string"
-                          },
-                          "additionalProperties": {}
-                        }
-                      }
-                    },
-                    "required": [
-                      "index",
-                      "players"
-                    ],
-                    "additionalProperties": false
-                  }
-                },
-                "result": {
-                  "description": "Ends the game. For a gamemode submitted as a whole game, this is the unit.",
-                  "type": "object",
-                  "properties": {
-                    "winnerSide": {
-                      "anyOf": [
-                        {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "const": 0
-                            },
-                            {
-                              "type": "number",
-                              "const": 1
-                            }
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "finalScore": {
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "side0": {
-                              "type": "number",
-                              "minimum": 0
-                            },
-                            "side1": {
-                              "type": "number",
-                              "minimum": 0
-                            }
-                          },
-                          "required": [
-                            "side0",
-                            "side1"
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "endedAt": {
-                      "description": "When the game ended, in milliseconds since the Unix epoch.",
-                      "anyOf": [
-                        {
-                          "type": "integer",
-                          "exclusiveMinimum": 0
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "attackingSide": {
-                      "anyOf": [
-                        {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "const": 0
-                            },
-                            {
-                              "type": "number",
-                              "const": 1
-                            }
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "players": {
-                      "description": "Player lines, for a gamemode submitted as a whole game.",
-                      "minItems": 1,
-                      "maxItems": 128,
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "propertyNames": {
-                          "type": "string"
-                        },
-                        "additionalProperties": {},
-                        "description": "One Player's line: their game account id, and the counters the gamemode's schema lists."
-                      }
-                    },
-                    "segments": {
-                      "maxItems": 512,
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "side": {
-                            "anyOf": [
-                              {
-                                "type": "number",
-                                "const": 0
-                              },
-                              {
-                                "type": "number",
-                                "const": 1
-                              }
-                            ]
-                          },
-                          "seconds": {
-                            "type": "number",
-                            "minimum": 0
-                          },
-                          "points": {
-                            "type": "number",
-                            "minimum": 0
-                          }
-                        },
-                        "required": [
-                          "side",
-                          "seconds",
-                          "points"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "winnerSide"
-                  ],
-                  "additionalProperties": false
+                "whole": {
+                  "description": "Present when the counter takes whole numbers only.",
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
-                "schemaRef",
-                "gameId"
+                "name",
+                "required"
               ],
               "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "games"
-        ],
-        "additionalProperties": false
-      },
-      "UploadMatch": {
-        "type": "object",
-        "properties": {
-          "matchId": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9._:-]{1,120}$",
-            "description": "Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'."
+            },
+            "description": "Every counter a Player line may carry."
           },
-          "startedAt": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "description": "When the match started, in milliseconds since the Unix epoch."
-          },
-          "games": {
-            "minItems": 1,
-            "maxItems": 16,
+          "events": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "schemaRef": {
-                  "type": "string",
-                  "maxLength": 120,
-                  "description": "The gamemode schema this game follows, as `<schema id>@<version>`, for example `mordhau.skirmish@1`."
-                },
-                "gameId": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z0-9._:-]{1,120}$",
-                  "description": "Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'."
-                },
-                "map": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "maxLength": 120
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "startedAt": {
-                  "description": "When the game started, in milliseconds since the Unix epoch.",
-                  "anyOf": [
-                    {
-                      "type": "integer",
-                      "exclusiveMinimum": 0
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "rounds": {
-                  "description": "Round units, for a gamemode submitted round by round.",
-                  "maxItems": 64,
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "index": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 200,
-                        "description": "The round's number within its game, from 0. Rounds may be sent in any order."
-                      },
-                      "winnerSide": {
-                        "description": "The side that won the round; null if nobody did.",
-                        "anyOf": [
-                          {
-                            "anyOf": [
-                              {
-                                "type": "number",
-                                "const": 0
-                              },
-                              {
-                                "type": "number",
-                                "const": 1
-                              }
-                            ]
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "players": {
-                        "minItems": 1,
-                        "maxItems": 128,
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "propertyNames": {
-                            "type": "string"
-                          },
-                          "additionalProperties": {},
-                          "description": "One Player's line: their game account id, and the counters the gamemode's schema lists."
-                        }
-                      },
-                      "kills": {
-                        "description": "Kill events, when the gamemode takes them. Heir derives clutches and Round Impact from these.",
-                        "maxItems": 512,
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "propertyNames": {
-                            "type": "string"
-                          },
-                          "additionalProperties": {}
-                        }
-                      }
-                    },
-                    "required": [
-                      "index",
-                      "players"
-                    ],
-                    "additionalProperties": false
-                  }
-                },
-                "result": {
-                  "description": "Ends the game. For a gamemode submitted as a whole game, this is the unit.",
-                  "type": "object",
-                  "properties": {
-                    "winnerSide": {
-                      "anyOf": [
-                        {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "const": 0
-                            },
-                            {
-                              "type": "number",
-                              "const": 1
-                            }
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "finalScore": {
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "side0": {
-                              "type": "number",
-                              "minimum": 0
-                            },
-                            "side1": {
-                              "type": "number",
-                              "minimum": 0
-                            }
-                          },
-                          "required": [
-                            "side0",
-                            "side1"
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "endedAt": {
-                      "description": "When the game ended, in milliseconds since the Unix epoch.",
-                      "anyOf": [
-                        {
-                          "type": "integer",
-                          "exclusiveMinimum": 0
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "attackingSide": {
-                      "anyOf": [
-                        {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "const": 0
-                            },
-                            {
-                              "type": "number",
-                              "const": 1
-                            }
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "players": {
-                      "description": "Player lines, for a gamemode submitted as a whole game.",
-                      "minItems": 1,
-                      "maxItems": 128,
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "propertyNames": {
-                          "type": "string"
-                        },
-                        "additionalProperties": {},
-                        "description": "One Player's line: their game account id, and the counters the gamemode's schema lists."
-                      }
-                    },
-                    "segments": {
-                      "maxItems": 512,
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "side": {
-                            "anyOf": [
-                              {
-                                "type": "number",
-                                "const": 0
-                              },
-                              {
-                                "type": "number",
-                                "const": 1
-                              }
-                            ]
-                          },
-                          "seconds": {
-                            "type": "number",
-                            "minimum": 0
-                          },
-                          "points": {
-                            "type": "number",
-                            "minimum": 0
-                          }
-                        },
-                        "required": [
-                          "side",
-                          "seconds",
-                          "points"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "winnerSide"
-                  ],
-                  "additionalProperties": false
-                }
+              "type": "string"
+            },
+            "description": "The kinds of event a round may carry, such as `kill`."
+          },
+          "scoreCeiling": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
               },
-              "required": [
-                "schemaRef",
-                "gameId"
-              ],
-              "additionalProperties": false
-            }
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The score that takes a map, or null when there is none."
           }
         },
         "required": [
-          "matchId",
-          "startedAt",
-          "games"
+          "schemaRef",
+          "id",
+          "key",
+          "label",
+          "record",
+          "unit",
+          "counters",
+          "events",
+          "scoreCeiling"
         ],
         "additionalProperties": false
       },
@@ -2988,96 +2290,7 @@
           "schemas": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "schemaRef": {
-                  "type": "string",
-                  "description": "Send this as a game's `schemaRef`."
-                },
-                "id": {
-                  "type": "string"
-                },
-                "key": {
-                  "type": "string",
-                  "description": "The gamemode's key."
-                },
-                "label": {
-                  "type": "string"
-                },
-                "record": {
-                  "type": "string",
-                  "const": "match"
-                },
-                "unit": {
-                  "type": "string",
-                  "enum": [
-                    "round",
-                    "game"
-                  ],
-                  "description": "What one unit is: a round, or the whole game once it has ended."
-                },
-                "counters": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "name": {
-                        "type": "string"
-                      },
-                      "required": {
-                        "type": "boolean"
-                      },
-                      "signed": {
-                        "description": "Present when the counter may be below 0.",
-                        "type": "boolean",
-                        "const": true
-                      },
-                      "whole": {
-                        "description": "Present when the counter takes whole numbers only.",
-                        "type": "boolean",
-                        "const": true
-                      }
-                    },
-                    "required": [
-                      "name",
-                      "required"
-                    ],
-                    "additionalProperties": false
-                  },
-                  "description": "Every counter a Player line may carry."
-                },
-                "events": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "description": "The kinds of event a round may carry, such as `kill`."
-                },
-                "scoreCeiling": {
-                  "anyOf": [
-                    {
-                      "type": "number",
-                      "minimum": 0
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "description": "The score that takes a map, or null when there is none."
-                }
-              },
-              "required": [
-                "schemaRef",
-                "id",
-                "key",
-                "label",
-                "record",
-                "unit",
-                "counters",
-                "events",
-                "scoreCeiling"
-              ],
-              "additionalProperties": false
+              "$ref": "#/components/schemas/StatSchema"
             },
             "description": "The gamemode schemas this key may track a match under."
           }
@@ -3087,6 +2300,325 @@
           "liveSessions",
           "requestsPerMinute",
           "schemas"
+        ],
+        "additionalProperties": false
+      },
+      "BeginMatchRequest": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,120}$",
+            "description": "Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'."
+          },
+          "startedAt": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "When the match started, in milliseconds since the Unix epoch."
+          }
+        },
+        "required": [
+          "matchId",
+          "startedAt"
+        ],
+        "additionalProperties": false
+      },
+      "GameSubmission": {
+        "type": "object",
+        "properties": {
+          "modeKey": {
+            "description": "The permitted target gamemode key when more than one gamemode can consume this schema.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "schemaRef": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "The gamemode schema this game follows, as `<schema id>@<version>`, for example `mordhau.skirmish@1`."
+          },
+          "gameId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,120}$",
+            "description": "Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'."
+          },
+          "map": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startedAt": {
+            "description": "When the game started, in milliseconds since the Unix epoch.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rounds": {
+            "description": "Round units, for a gamemode submitted round by round.",
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoundUnit"
+            }
+          },
+          "result": {
+            "description": "Ends the game. For a gamemode submitted as a whole game, this is the unit.",
+            "$ref": "#/components/schemas/GameResult"
+          }
+        },
+        "required": [
+          "schemaRef",
+          "gameId"
+        ],
+        "additionalProperties": false
+      },
+      "RoundUnit": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200,
+            "description": "The round's number within its game, from 0. Rounds may be sent in any order."
+          },
+          "winnerSide": {
+            "description": "The side that won the round; null if nobody did.",
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": 0
+                  },
+                  {
+                    "type": "number",
+                    "const": 1
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "players": {
+            "minItems": 1,
+            "maxItems": 128,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {},
+              "description": "One Player's line: their game account id, and the counters the gamemode's schema lists."
+            }
+          },
+          "kills": {
+            "description": "Kill events, when the gamemode takes them. Heir derives clutches and Round Impact from these.",
+            "maxItems": 512,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "index",
+          "players"
+        ],
+        "additionalProperties": false
+      },
+      "GameResult": {
+        "type": "object",
+        "properties": {
+          "winnerSide": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": 0
+                  },
+                  {
+                    "type": "number",
+                    "const": 1
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finalScore": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "side0": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "side1": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "side0",
+                  "side1"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endedAt": {
+            "description": "When the game ended, in milliseconds since the Unix epoch.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attackingSide": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": 0
+                  },
+                  {
+                    "type": "number",
+                    "const": 1
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "players": {
+            "description": "Player lines, for a gamemode submitted as a whole game.",
+            "minItems": 1,
+            "maxItems": 128,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {},
+              "description": "One Player's line: their game account id, and the counters the gamemode's schema lists."
+            }
+          },
+          "segments": {
+            "maxItems": 512,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "side": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "const": 0
+                    },
+                    {
+                      "type": "number",
+                      "const": 1
+                    }
+                  ]
+                },
+                "seconds": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "points": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "side",
+                "seconds",
+                "points"
+              ]
+            }
+          }
+        },
+        "required": [
+          "winnerSide"
+        ],
+        "additionalProperties": false
+      },
+      "AppendUnitsRequest": {
+        "type": "object",
+        "properties": {
+          "games": {
+            "minItems": 1,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameSubmission"
+            }
+          }
+        },
+        "required": [
+          "games"
+        ],
+        "additionalProperties": false
+      },
+      "UploadMatchRequest": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,120}$",
+            "description": "Your own id for this, stable across requests. 1-120 letters, digits, '.', '_', ':' or '-'."
+          },
+          "startedAt": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "description": "When the match started, in milliseconds since the Unix epoch."
+          },
+          "games": {
+            "minItems": 1,
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameSubmission"
+            }
+          }
+        },
+        "required": [
+          "matchId",
+          "startedAt",
+          "games"
         ],
         "additionalProperties": false
       },
@@ -3246,57 +2778,6 @@
           "created",
           "status",
           "heldForReview"
-        ],
-        "additionalProperties": false
-      },
-      "Error": {
-        "type": "object",
-        "properties": {
-          "error": {
-            "type": "string",
-            "enum": [
-              "not-available",
-              "unauthorized",
-              "forbidden",
-              "rate-limited",
-              "live-session-limit",
-              "invalid-request",
-              "rejected",
-              "conflict",
-              "not-found",
-              "too-large",
-              "unavailable"
-            ],
-            "description": "A stable code to branch on."
-          },
-          "message": {
-            "type": "string",
-            "description": "A sentence for a person. Its wording can change."
-          },
-          "issues": {
-            "description": "For a complete match that cannot be read (`invalid-request`) or does not add up (`rejected`): each field that is wrong, when Heir can name it.",
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "path": {
-                  "type": "string"
-                },
-                "message": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "path",
-                "message"
-              ],
-              "additionalProperties": false
-            }
-          }
-        },
-        "required": [
-          "error",
-          "message"
         ],
         "additionalProperties": false
       }

@@ -50,6 +50,27 @@ func (e DecidedBy) Valid() bool {
 	}
 }
 
+// Defines values for GamemodeStatHeirDirection.
+const (
+	GamemodeStatHeirDirectionHigher GamemodeStatHeirDirection = "higher"
+	GamemodeStatHeirDirectionLower  GamemodeStatHeirDirection = "lower"
+	GamemodeStatHeirDirectionNone   GamemodeStatHeirDirection = "none"
+)
+
+// Valid indicates whether the value is a known member of the GamemodeStatHeirDirection enum.
+func (e GamemodeStatHeirDirection) Valid() bool {
+	switch e {
+	case GamemodeStatHeirDirectionHigher:
+		return true
+	case GamemodeStatHeirDirectionLower:
+		return true
+	case GamemodeStatHeirDirectionNone:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HeirMatchFormat.
 const (
 	HeirMatchFormatHeirMatchV1 HeirMatchFormat = "heir-match-v1"
@@ -59,6 +80,45 @@ const (
 func (e HeirMatchFormat) Valid() bool {
 	switch e {
 	case HeirMatchFormatHeirMatchV1:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HeirMatchMapClockEvidence.
+const (
+	HeirMatchMapClockEvidenceInferred HeirMatchMapClockEvidence = "inferred"
+	HeirMatchMapClockEvidenceObserved HeirMatchMapClockEvidence = "observed"
+)
+
+// Valid indicates whether the value is a known member of the HeirMatchMapClockEvidence enum.
+func (e HeirMatchMapClockEvidence) Valid() bool {
+	switch e {
+	case HeirMatchMapClockEvidenceInferred:
+		return true
+	case HeirMatchMapClockEvidenceObserved:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HeirMatchPlacementStatus.
+const (
+	HeirMatchPlacementStatusDNS HeirMatchPlacementStatus = "dns"
+	HeirMatchPlacementStatusDnf HeirMatchPlacementStatus = "dnf"
+	HeirMatchPlacementStatusDsq HeirMatchPlacementStatus = "dsq"
+)
+
+// Valid indicates whether the value is a known member of the HeirMatchPlacementStatus enum.
+func (e HeirMatchPlacementStatus) Valid() bool {
+	switch e {
+	case HeirMatchPlacementStatusDNS:
+		return true
+	case HeirMatchPlacementStatusDnf:
+		return true
+	case HeirMatchPlacementStatusDsq:
 		return true
 	default:
 		return false
@@ -358,6 +418,9 @@ type GameSubmission struct {
 	GameID string  `json:"gameId"`
 	Map    *string `json:"map,omitempty"`
 
+	// ModeKey The permitted target gamemode key when more than one gamemode can consume this schema.
+	ModeKey *string `json:"modeKey,omitempty"`
+
 	// Result Ends the game. For a gamemode submitted as a whole game, this is the unit.
 	Result *GameResult `json:"result,omitempty"`
 
@@ -401,17 +464,24 @@ type GamemodeIdentity struct {
 
 // GamemodeStat defines model for GamemodeStat.
 type GamemodeStat struct {
-	Added     *bool         `json:"added,omitempty"`
-	Direction StatDirection `json:"direction"`
-	Format    StatFormat    `json:"format"`
-	Gauge     bool          `json:"gauge"`
-	Hidden    bool          `json:"hidden"`
-	Key       string        `json:"key"`
-	Max       *float64      `json:"max,omitempty"`
-	Min       *float64      `json:"min,omitempty"`
-	Name      string        `json:"name"`
-	Scope     StatScope     `json:"scope"`
+	Added         *bool                      `json:"added,omitempty"`
+	DecimalPlaces *int64                     `json:"decimalPlaces,omitempty"`
+	Direction     StatDirection              `json:"direction"`
+	Format        StatFormat                 `json:"format"`
+	Gauge         bool                       `json:"gauge"`
+	HeirDirection *GamemodeStatHeirDirection `json:"heirDirection,omitempty"`
+	Hidden        bool                       `json:"hidden"`
+	Key           string                     `json:"key"`
+	Max           *float64                   `json:"max,omitempty"`
+	Min           *float64                   `json:"min,omitempty"`
+	Name          string                     `json:"name"`
+	Required      *bool                      `json:"required,omitempty"`
+	Scope         StatScope                  `json:"scope"`
+	Unit          *string                    `json:"unit,omitempty"`
 }
+
+// GamemodeStatHeirDirection defines model for GamemodeStat.HeirDirection.
+type GamemodeStatHeirDirection string
 
 // HeartbeatMatchResponse defines model for HeartbeatMatchResponse.
 type HeartbeatMatchResponse struct {
@@ -452,18 +522,23 @@ type HeirMatchGamemode struct {
 
 // HeirMatchMap defines model for HeirMatchMap.
 type HeirMatchMap struct {
-	Attacker   *Side                `json:"attacker,omitempty"`
-	EndedAt    *time.Time           `json:"endedAt,omitempty"`
-	Gamemode   *HeirMatchGamemode   `json:"gamemode,omitempty"`
-	Map        *string              `json:"map,omitempty"`
-	Placements []HeirMatchPlacement `json:"placements,omitempty"`
-	Players    []HeirMatchPlayer    `json:"players"`
-	Rounds     []HeirMatchRound     `json:"rounds,omitempty"`
-	Score      *HeirMatchScore      `json:"score,omitempty"`
-	StartedAt  *time.Time           `json:"startedAt,omitempty"`
-	Tiebreak   *bool                `json:"tiebreak,omitempty"`
-	Winner     *string              `json:"winner,omitempty"`
+	Attacker      *Side                      `json:"attacker,omitempty"`
+	ClockEvidence *HeirMatchMapClockEvidence `json:"clockEvidence,omitempty"`
+	EndedAt       *time.Time                 `json:"endedAt,omitempty"`
+	FieldSize     *int64                     `json:"fieldSize,omitempty"`
+	Gamemode      *HeirMatchGamemode         `json:"gamemode,omitempty"`
+	Map           *string                    `json:"map,omitempty"`
+	Placements    []HeirMatchPlacement       `json:"placements,omitempty"`
+	Players       []HeirMatchPlayer          `json:"players"`
+	Rounds        []HeirMatchRound           `json:"rounds,omitempty"`
+	Score         *HeirMatchScore            `json:"score,omitempty"`
+	StartedAt     *time.Time                 `json:"startedAt,omitempty"`
+	Tiebreak      *bool                      `json:"tiebreak,omitempty"`
+	Winner        *string                    `json:"winner,omitempty"`
 }
+
+// HeirMatchMapClockEvidence defines model for HeirMatchMap.ClockEvidence.
+type HeirMatchMapClockEvidence string
 
 // HeirMatchPlacement defines model for HeirMatchPlacement.
 type HeirMatchPlacement struct {
@@ -472,8 +547,12 @@ type HeirMatchPlacement struct {
 	Place    *int64  `json:"place"`
 
 	// Side A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two.
-	Side *string `json:"side,omitempty"`
+	Side   *string                   `json:"side,omitempty"`
+	Status *HeirMatchPlacementStatus `json:"status,omitempty"`
 }
+
+// HeirMatchPlacementStatus defines model for HeirMatchPlacement.Status.
+type HeirMatchPlacementStatus string
 
 // HeirMatchPlayer defines model for HeirMatchPlayer.
 type HeirMatchPlayer struct {
@@ -502,6 +581,7 @@ type HeirMatchRosters struct {
 type HeirMatchRound struct {
 	Index   int64             `json:"index"`
 	Players []HeirMatchPlayer `json:"players"`
+	Voided  *bool             `json:"voided,omitempty"`
 	Winner  *string           `json:"winner,omitempty"`
 }
 

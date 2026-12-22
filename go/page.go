@@ -18,14 +18,15 @@ type Page[Item any, Body any] struct {
 	Body  Body
 
 	hasMore   bool
+	numbered  bool
 	nextToken string
 	fetchNext func(ctx context.Context, nextToken string) (*Page[Item, Body], error)
 }
 
 // HasMore reports whether a page follows this one.
-func (p *Page[Item, Body]) HasMore() bool { return p.hasMore && p.nextToken != "" }
+func (p *Page[Item, Body]) HasMore() bool { return p.hasMore && (p.nextToken != "" || p.numbered) }
 
-// NextToken continues the list in a later process; it is empty at the end.
+// NextToken continues the list in a later process; it is empty at the end or during numbered pagination.
 func (p *Page[Item, Body]) NextToken() string { return p.nextToken }
 
 // Next returns the page after this one, or nil at the end of the list.

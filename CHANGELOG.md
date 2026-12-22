@@ -4,6 +4,11 @@ User-visible changes are recorded here before release. TypeScript, Python, and G
 
 ## Unreleased
 
+### Added
+
+- League configuration includes optional ranked stats for each gamemode, with the field key, display name, direction and aggregation. Stat leaderboards accept a gamemode and category together. Leaderboard responses can identify the resolved gamemode.
+- Stat submissions can select a compatible gamemode with `modeKey`. Completed Games can report field size, finish status, clock evidence and voided Rounds.
+
 ### Fixed
 
 - TypeScript timeouts and caller cancellation now cover response-body reads and retry waits. Retry timers keep pending Node operations alive.
@@ -15,7 +20,9 @@ User-visible changes are recorded here before release. TypeScript, Python, and G
 
 ### Added
 
-- League config models include `recognition`, Heir's verified or official mark for a League. Player reads, lookups and eligibility verdicts include `canonicalIdentifier`.
+- League leaderboards carry `cohort` for a Heir Rating board under a League formula: how many Players it compares, the minimum before anyone is rated, and the recent-map window (`LeaderboardRatingCohort`).
+- League config carries the League's `recognition` (`verified`, `official` or null). Player reads, lookups and eligibility verdicts carry `canonicalIdentifier`, the identifier in the form match detail names Players by.
+- League config carries the League's team rating rules: `teamMmrSource` (`players` or `roster`, `TeamMmrSource`), `teamMmrByGamemode`, `standingsOrder` (`record`, `mmr` or `wins`, `StandingsOrder`), `mmrPlacementMatches` and `mmrStartingMmr`. Rosters carry `gamemodeTeamMmrs` (`RosterGamemodeTeamMmr`) when the League rates each Roster per gamemode. In a League where Rosters have their own rating, a Roster's Casual Team MMR is null. Standings rows arrive in the League's standings order.
 - Python `heartbeat` and `finalize` (sync and async) accept `dry_run`, as every other tracking write does; the API has always accepted it there.
 - Shared fixtures covering every documented operation, transport regressions, installed-package consumer checks, and runnable integration examples.
 - Explicit spec synchronization with filename mapping, backend revision/hash provenance, and release checks for committed source snapshots.
@@ -24,9 +31,7 @@ User-visible changes are recorded here before release. TypeScript, Python, and G
 
 ### Changed
 
-- Models are generated from the backend's current documents, which write most bodies inline; `spec/type-names.json` names each body by operation so the existing type names are kept. Whole-number fields (pagination, standings, scores, season, `batchMax`) stay integers in Go and Python, and the stat tracking answers (`StatSchemaCatalog`, `BeginMatchResponse`, `AppendUnitsResponse`, `HeartbeatMatchResponse`, `FinalizeMatchResponse`, `UploadMatchResponse`) keep their fields, now taken from the backend's documented answers.
-- MMR fields (`mmr.value`, history `mmrBefore`/`mmrAfter`/`mmrDelta`, Roster and standings `teamMmr`) are integers in Go and Python, as the API always rounds them. No SDK has been released, so no published type changes.
-- Match detail of an official result includes the per-map Player stats of the tracked matches and recordings that settled it, and names a linked Player by their Heir name while they are a Member of the League. Its `stats` are documented as counters for built-in gamemodes and stat keys for custom ones.
+- MMR values are whole numbers, as the API documents them: a Player's MMR, a rated match's MMR before, after and change, and Roster and standing Team MMR are `int` in Python and `int64` in Go. TypeScript types are unchanged.
 - Invalid retry/timeout settings and empty explicit idempotency keys now fail before sending requests.
 - TypeScript creates League wrappers on demand and snapshots pagination filters/options. Cached responses with `Vary` bypass storage conservatively.
 - TypeScript uses the native TypeScript 7 checker, Vitest 5, tsup 9, and patched esbuild 0.28.2. Compiler-API generation tools are isolated from the primary checker; the published runtime remains dependency-free and supports Node 20.

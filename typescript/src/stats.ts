@@ -81,6 +81,6 @@ export class Stats {
 
 /** A fresh idempotency key: a UUID. */
 export const newIdempotencyKey = (): string => {
-  if (typeof globalThis.crypto?.randomUUID !== "function") throw new HeirInputError("This runtime requires crypto.randomUUID(), or an explicit idempotencyKey for tracking writes.");
+  if (typeof globalThis.crypto?.randomUUID !== "function") throw new HeirInputError("This runtime requires crypto.randomUUID(), or an explicit idempotencyKey for writes.");
   return globalThis.crypto.randomUUID();
 };
