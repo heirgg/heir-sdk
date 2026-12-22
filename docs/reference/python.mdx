@@ -1,7 +1,7 @@
 ---
 title: Python SDK reference
 description: Complete source-generated exports, signatures, attributes, and model fields.
-sdkSourceHash: "9d86b8331f3e977a78faa223ae69616b1ed716641a2824cac0a952598e25da26"
+sdkSourceHash: "fe3a3c88dbe2cd34299f0bae1361b16c82e574020da62c36d1e71a9a297b37a6"
 ---
 
 This reference is generated from Python source without importing Pydantic or the SDK. It describes the current source checkout. See [installation](/sdk/python) for package availability.
@@ -1101,13 +1101,14 @@ See [stat submission](/sdk/python/stats) for behavior, examples, idempotency, an
 #### AsyncStats heartbeat
 
 ```text
-async def AsyncStats.heartbeat(match_id: str, *, idempotency_key: str | None = None, options: RequestOptions | None = None) -> HeartbeatMatchResponse
+async def AsyncStats.heartbeat(match_id: str, *, idempotency_key: str | None = None, dry_run: bool = False, options: RequestOptions | None = None) -> HeartbeatMatchResponse
 ```
 
 | Parameter | Type | Default | Passing style |
 | --- | --- | --- | --- |
 | `match_id` | `str` | `required` | positional or keyword |
 | `idempotency_key` | `str \| None` | `None` | keyword only |
+| `dry_run` | `bool` | `False` | keyword only |
 | `options` | `RequestOptions \| None` | `None` | keyword only |
 
 Returns: `HeartbeatMatchResponse`.
@@ -1117,13 +1118,14 @@ See [stat submission](/sdk/python/stats) for behavior, examples, idempotency, an
 #### AsyncStats finalize
 
 ```text
-async def AsyncStats.finalize(match_id: str, *, idempotency_key: str | None = None, options: RequestOptions | None = None) -> FinalizeMatchResponse
+async def AsyncStats.finalize(match_id: str, *, idempotency_key: str | None = None, dry_run: bool = False, options: RequestOptions | None = None) -> FinalizeMatchResponse
 ```
 
 | Parameter | Type | Default | Passing style |
 | --- | --- | --- | --- |
 | `match_id` | `str` | `required` | positional or keyword |
 | `idempotency_key` | `str \| None` | `None` | keyword only |
+| `dry_run` | `bool` | `False` | keyword only |
 | `options` | `RequestOptions \| None` | `None` | keyword only |
 
 Returns: `FinalizeMatchResponse`.
@@ -2229,13 +2231,14 @@ See [stat submission](/sdk/python/stats) for behavior, examples, idempotency, an
 #### Stats heartbeat
 
 ```text
-def Stats.heartbeat(match_id: str, *, idempotency_key: str | None = None, options: RequestOptions | None = None) -> HeartbeatMatchResponse
+def Stats.heartbeat(match_id: str, *, idempotency_key: str | None = None, dry_run: bool = False, options: RequestOptions | None = None) -> HeartbeatMatchResponse
 ```
 
 | Parameter | Type | Default | Passing style |
 | --- | --- | --- | --- |
 | `match_id` | `str` | `required` | positional or keyword |
 | `idempotency_key` | `str \| None` | `None` | keyword only |
+| `dry_run` | `bool` | `False` | keyword only |
 | `options` | `RequestOptions \| None` | `None` | keyword only |
 
 Returns: `HeartbeatMatchResponse`.
@@ -2247,13 +2250,14 @@ See [stat submission](/sdk/python/stats) for behavior, examples, idempotency, an
 #### Stats finalize
 
 ```text
-def Stats.finalize(match_id: str, *, idempotency_key: str | None = None, options: RequestOptions | None = None) -> FinalizeMatchResponse
+def Stats.finalize(match_id: str, *, idempotency_key: str | None = None, dry_run: bool = False, options: RequestOptions | None = None) -> FinalizeMatchResponse
 ```
 
 | Parameter | Type | Default | Passing style |
 | --- | --- | --- | --- |
 | `match_id` | `str` | `required` | positional or keyword |
 | `idempotency_key` | `str \| None` | `None` | keyword only |
+| `dry_run` | `bool` | `False` | keyword only |
 | `options` | `RequestOptions \| None` | `None` | keyword only |
 
 Returns: `FinalizeMatchResponse`.
@@ -2441,8 +2445,8 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
-| `side0` | `side0` | `float` | `required` | no |
-| `side1` | `side1` | `float` | `required` | no |
+| `side0` | `side0` | `int \| float` | `required` | no |
+| `side1` | `side1` | `int \| float` | `required` | no |
 
 ### FinalizeMatchResponse
 
@@ -2594,8 +2598,8 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
 | `side` | `side` | `int` | `required` | no |
-| `seconds` | `seconds` | `float` | `required` | no |
-| `points` | `points` | `float` | `required` | no |
+| `seconds` | `seconds` | `int \| float` | `required` | no |
+| `points` | `points` | `int \| float` | `required` | no |
 
 ### GameSubmission
 
@@ -2675,8 +2679,8 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `format` | `format` | `Literal["integer", "decimal"]` | `required` | no |
 | `gauge` | `gauge` | `bool` | `required` | no |
 | `hidden` | `hidden` | `bool` | `required` | no |
-| `min` | `min` | `float \| None` | `None` | yes |
-| `max` | `max` | `float \| None` | `None` | yes |
+| `min` | `min` | `int \| float \| None` | `None` | yes |
+| `max` | `max` | `int \| float \| None` | `None` | yes |
 | `added` | `added` | `bool \| None` | `None` | yes |
 
 ### HeartbeatMatchResponse
@@ -2771,7 +2775,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `member` | `member` | `str \| None` | `None` | yes |
 | `name` | `name` | `str \| None` | `None` | yes |
 | `side` | `side` | `str \| None` | `None` | yes |
-| `stats` | `stats` | `dict[str, float \| None] \| None` | `{}` | yes |
+| `stats` | `stats` | `dict[str, int \| float \| None] \| None` | `{}` | yes |
 
 ### HeirMatchRoster
 
@@ -2946,7 +2950,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `position` | `position` | `int` | `required` | no |
 | `display_name` | `displayName` | `str` | `required` | no |
 | `profile_url` | `profileUrl` | `str \| None` | `required` | yes |
-| `value` | `value` | `float` | `required` | no |
+| `value` | `value` | `int \| float` | `required` | no |
 | `provisional` | `provisional` | `bool` | `required` | no |
 
 ### LeaderboardRatingCohort
@@ -3177,7 +3181,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | --- | --- | --- | --- | --- |
 | `identifier` | `identifier` | `str \| None` | `required` | yes |
 | `display_name` | `displayName` | `str` | `required` | no |
-| `stats` | `stats` | `dict[str, float]` | `required` | no |
+| `stats` | `stats` | `dict[str, int \| float]` | `required` | no |
 
 ### MatchResponse
 
@@ -3259,7 +3263,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `looking_for_team` | `lookingForTeam` | `bool` | `required` | no |
 | `region` | `region` | `str \| None` | `required` | yes |
 | `mmr` | `mmr` | `int \| None` | `required` | yes |
-| `heir_rating` | `heirRating` | `float \| None` | `required` | yes |
+| `heir_rating` | `heirRating` | `int \| float \| None` | `required` | yes |
 | `wins` | `wins` | `int` | `required` | no |
 | `losses` | `losses` | `int` | `required` | no |
 | `identity_linked` | `identityLinked` | `bool` | `required` | no |
@@ -3315,7 +3319,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
-| `value` | `value` | `float` | `required` | no |
+| `value` | `value` | `int \| float` | `required` | no |
 | `provisional` | `provisional` | `bool` | `required` | no |
 | `category` | `category` | `str` | `required` | no |
 | `gamemode` | `gamemode` | `str \| None` | `required` | yes |
@@ -3444,7 +3448,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `player` | `player` | `Player \| None` | `required` | yes |
 | `category` | `category` | `str` | `required` | no |
 | `record` | `record` | `PlayerRecord \| None` | `required` | yes |
-| `totals` | `totals` | `dict[str, float] \| None` | `required` | yes |
+| `totals` | `totals` | `dict[str, int \| float] \| None` | `required` | yes |
 
 ### Rank
 
@@ -3484,7 +3488,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
 | `on` | `on` | `str` | `required` | no |
-| `score` | `score` | `float` | `required` | no |
+| `score` | `score` | `int \| float` | `required` | no |
 | `maps` | `maps` | `int \| None` | `required` | yes |
 
 ### Result
@@ -3782,7 +3786,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `unit` | `unit` | `Literal["round", "game"]` | `required` | no |
 | `counters` | `counters` | `list[StatCounter]` | `required` | no |
 | `events` | `events` | `list[str]` | `required` | no |
-| `score_ceiling` | `scoreCeiling` | `float \| None` | `required` | yes |
+| `score_ceiling` | `scoreCeiling` | `int \| float \| None` | `required` | yes |
 
 ### StatSchemaCatalog
 
@@ -3873,7 +3877,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | --- | --- | --- | --- | --- |
 | `participant_id` | `participantId` | `str \| None` | `required` | yes |
 | `name` | `name` | `str \| None` | `required` | yes |
-| `score` | `score` | `float \| None` | `required` | yes |
+| `score` | `score` | `int \| float \| None` | `required` | yes |
 
 ### TournamentParticipantCreateRequest
 
@@ -4035,9 +4039,9 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `wins` | `wins` | `int` | `required` | no |
 | `losses` | `losses` | `int` | `required` | no |
 | `draws` | `draws` | `int` | `required` | no |
-| `points` | `points` | `float` | `required` | no |
-| `score_for` | `scoreFor` | `float` | `required` | no |
-| `score_against` | `scoreAgainst` | `float` | `required` | no |
+| `points` | `points` | `int \| float` | `required` | no |
+| `score_for` | `scoreFor` | `int \| float` | `required` | no |
+| `score_against` | `scoreAgainst` | `int \| float` | `required` | no |
 
 ### TournamentsResponse
 

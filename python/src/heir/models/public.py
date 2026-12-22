@@ -236,7 +236,7 @@ class LeaderboardEntry(HeirModel):
     position: int
     display_name: str = Field(..., alias="displayName")
     profile_url: str | None = Field(..., alias="profileUrl")
-    value: float
+    value: int | float
     provisional: bool
 
 
@@ -328,7 +328,7 @@ class MatchGamePlayer(HeirModel):
         alias="displayName",
         description="A current Member of the League by their Heir name. Anyone else (an unlinked game account, or a Player who has left the League) by the name they played under, else their identifier, else `Player`.",
     )
-    stats: dict[str, float] = Field(
+    stats: dict[str, int | float] = Field(
         ...,
         description="The Player's stats. A built-in gamemode's are named by counter, as the stat tracking calls take them (`teamKills`, `damageDealt`), and the stats the League added to it by their stat key; the `counter` of each stat in the built-in gamemode catalog (`builtin-gamemodes.json`, published beside this reference) maps its stat key to its counter. A custom gamemode's are named by stat key. Bookkeeping such as the Player's side is not a stat.",
     )
@@ -356,7 +356,7 @@ class PlayerHeirRating(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    value: float
+    value: int | float
     provisional: bool
     category: str
     gamemode: str | None
@@ -407,7 +407,7 @@ class RatingHistoryResponsePointsItem(HeirModel):
         populate_by_name=True,
     )
     on: str = Field(..., description="The day (YYYY-MM-DD).")
-    score: float
+    score: int | float
     maps: int | None
 
 
@@ -543,7 +543,7 @@ class TournamentMatchesResponseMatchesItemSidesItem(HeirModel):
     )
     participant_id: str | None = Field(..., alias="participantId")
     name: str | None
-    score: float | None
+    score: int | float | None
 
 
 class TournamentParticipantsResponseParticipantsItemPlayersItem(HeirModel):
@@ -581,9 +581,9 @@ class TournamentStandingsResponseGroupsItemStandingsItem(HeirModel):
     wins: int
     losses: int
     draws: int
-    points: float
-    score_for: float = Field(..., alias="scoreFor")
-    score_against: float = Field(..., alias="scoreAgainst")
+    points: int | float
+    score_for: int | float = Field(..., alias="scoreFor")
+    score_against: int | float = Field(..., alias="scoreAgainst")
 
 
 class Item(HeirModel):
@@ -668,7 +668,7 @@ class PlayerStatsResponse(HeirModel):
     player: Player | None
     category: str
     record: PlayerRecord | None
-    totals: dict[str, float] | None
+    totals: dict[str, int | float] | None
 
 
 class PlayerMatchesResponse(HeirModel):
@@ -888,7 +888,7 @@ class Member(HeirModel):
     looking_for_team: bool = Field(..., alias="lookingForTeam")
     region: str | None
     mmr: int | None
-    heir_rating: float | None = Field(..., alias="heirRating")
+    heir_rating: int | float | None = Field(..., alias="heirRating")
     wins: int
     losses: int
     identity_linked: bool = Field(..., alias="identityLinked")

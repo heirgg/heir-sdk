@@ -426,6 +426,42 @@ func TestTrackingWritesCarryIdempotencyKeysAndDryRun(t *testing.T) {
 	}
 }
 
+func TestHeartbeatAndFinalizeTakeDryRun(t *testing.T) {
+	h := newHarness([]step{
+		respond(200, `{"deadline":1790001800000,"dryRun":true}`),
+		respond(200, `{"closed":true,"status":"pending","heldForReview":true,"dryRun":true}`),
+	}, WithAPIKey("k"))
+	ctx := context.Background()
+	beat, err := h.Stats.Heartbeat(ctx, "m1", DryRun())
+	if err != nil || beat.DryRun == nil || !*beat.DryRun {
+		t.Fatalf("beat=%+v err=%v", beat, err)
+	}
+	closed, err := h.Stats.Finalize(ctx, "m1", DryRun())
+	if err != nil || closed.DryRun == nil || !*closed.DryRun {
+		t.Fatalf("closed=%+v err=%v", closed, err)
+	}
+	for i, want := range []string{"https://api.heir.gg/public/v1/stats/matches/m1/heartbeat?dryRun=true", "https://api.heir.gg/public/v1/stats/matches/m1/finalize?dryRun=true"} {
+		if got := h.api.requests[i].URL.String(); got != want {
+			t.Errorf("request %d url = %s, want %s", i, got, want)
+		}
+	}
+}
+
+func TestMMRFieldsAreWholeNumbers(t *testing.T) {
+	var history PlayerMatch
+	if err := json.Unmarshal([]byte(`{"sourceKey":"official:x","matchId":null,"playedAt":"2026-10-30T12:00:00.000Z","mmrBefore":1500,"mmrAfter":1512,"mmrDelta":12}`), &history); err != nil {
+		t.Fatal(err)
+	}
+	// Each call compiles only while the field is an integer.
+	wholeNumber := func(value int64) int64 { return value }
+	optionalWholeNumber := func(value *int64) *int64 { return value }
+	delta, before, after := wholeNumber(history.MMRDelta), wholeNumber(history.MMRBefore), wholeNumber(history.MMRAfter)
+	standing, mmr, roster := wholeNumber(Standing{}.TeamMMR), wholeNumber(PlayerMMR{}.Value), optionalWholeNumber(Roster{}.TeamMMR)
+	if delta != 12 || before != 1500 || after != 1512 || standing != 0 || mmr != 0 || roster != nil {
+		t.Errorf("history=%+v", history)
+	}
+}
+
 func TestTrackingWriteRetriesWithTheSameKey(t *testing.T) {
 	h := newHarness([]step{broken, respond(200, `{"deadline":1,"replayed":false}`)}, WithAPIKey("k"))
 	if _, err := h.Stats.Heartbeat(context.Background(), "m1"); err != nil {

@@ -28,7 +28,7 @@ class HeirMatchPlayer(HeirModel):
         None,
         description="A side: a and b first, then c to z, aa, ab and on. Only a Casual match of a custom Teams gamemode has more than two.",
     )
-    stats: dict[str, float | None] | None = {}
+    stats: dict[str, int | float | None] | None = {}
 
 
 class HeirMatchRound(HeirModel):
@@ -220,8 +220,8 @@ class FinalScore(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    side0: float
-    side1: float
+    side0: int | float
+    side1: int | float
 
 
 class GameSegment(HeirModel):
@@ -229,8 +229,8 @@ class GameSegment(HeirModel):
         populate_by_name=True,
     )
     side: int
-    seconds: float
-    points: float
+    seconds: int | float
+    points: int | float
 
 
 class GamemodeStat(HeirModel):
@@ -250,8 +250,8 @@ class GamemodeStat(HeirModel):
     format: Literal["integer", "decimal"]
     gauge: bool
     hidden: bool
-    min: float | None = None
-    max: float | None = None
+    min: int | float | None = None
+    max: int | float | None = None
     added: bool | None = None
 
 
@@ -362,7 +362,7 @@ class StatSchema(HeirModel):
     events: list[str] = Field(
         ..., description="The kinds of event a round may carry, such as `kill`."
     )
-    score_ceiling: float | None = Field(
+    score_ceiling: int | float | None = Field(
         ...,
         alias="scoreCeiling",
         description="The score that takes a map, or null when there is none.",

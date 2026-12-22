@@ -37,6 +37,7 @@ export type FixtureResponse = PublicSchema<"FixtureResponse">;
 export type MatchResponse = PublicSchema<"MatchResponse">;
 export type Match = MatchResponse["match"];
 export type LeagueConfigResponse = PublicSchema<"LeagueConfigResponse">;
+/** Heir's mark on a League: `verified` or `official`. A League without one has no `recognition`, or null. */
 export type LeagueRecognition = NonNullable<LeagueConfigResponse["recognition"]>;
 export type TeamMmrSource = NonNullable<LeagueConfigResponse["teamMmrSource"]>;
 export type StandingsOrder = NonNullable<LeagueConfigResponse["standingsOrder"]>;

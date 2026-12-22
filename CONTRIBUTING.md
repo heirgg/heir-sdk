@@ -89,7 +89,7 @@ Regenerate from each package directory:
 | `python/` | `python scripts/generate.py` |
 | `go/` | `go generate ./...` |
 
-Update `spec/type-names.json` when a new inline schema needs a stable shared name. Update `tests/contracts.json` and every language's operation mapping when adding an endpoint. Generated models do not update handwritten endpoint wrappers automatically. Commit the source documents, provenance, generated files, wrapper changes, and fixtures together.
+Update `spec/type-names.json` when a new inline schema needs a stable shared name. A key is a place inside a backend component: `"LeagueConfigResponse.recognition"`, `"GamemodeCatalog.gamemodes[].stats[]"` for an array's items, or `"InventoryBatchResponse.players{}"` for a map's values. A field inside a named type can instead be listed under that type's name (`"Gamemode.decidedBy"`), which names it wherever the type appears; two keys for one place must give the same name. A request or response body the backend writes inline, or under a different component name, is named by operation: `"getLeagueConfig 200": "LeagueConfigResponse"` or `"beginMatch request": "BeginMatchRequest"`. Every generator refuses a named body that documents no fields; fix that in the backend document rather than shipping an empty type. Update `tests/contracts.json` and every language's operation mapping when adding an endpoint. Generated models do not update handwritten endpoint wrappers automatically. Commit the source documents, provenance, generated files, wrapper changes, and fixtures together.
 
 ## Submit a change
 
