@@ -14,7 +14,7 @@ import {Stats} from "./stats.js";
  * for await (const roster of await nacl.rosters()) console.log(roster.name, roster.teamMmr);
  * ```
  *
- * Public display reads work without a key. Developer key scopes govern eligibility, stat submission, exports and changes.
+ * Every API request requires a League developer key. Developer key scopes govern eligibility, stat submission, exports and changes.
  */
 export class Heir {
   /** Stat submission for the key's League. */

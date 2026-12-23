@@ -4,8 +4,19 @@ User-visible changes are recorded here before release. TypeScript, Python, and G
 
 ## Unreleased
 
+### Changed
+
+- A Season where Players enter on their own can have a Player champion, who has no Roster. In honours, that champion's `rosterId` is now `null` in TypeScript, `roster_id` is `None` in Python and `RosterID` is `nil` in Go, where it changed from `string` to `*string`. The new `kind` says whether the champion is a `roster` or a `player`.
+
+- The tracking catalog now represents unlimited concurrent live Matches as `null`. Check for `null` in TypeScript, `None` in Python, and `nil` before dereferencing Go’s `LiveSessions`, which changed from `int64` to `*int64`. Connected servers and live API sessions share the allowance.
+
+- Every developer API call now requires a League-issued bearer key, including reads. Pass it with `apiKey` in TypeScript, `api_key` in Python or `WithAPIKey` in Go. Existing key permissions still apply.
+
 ### Added
 
+- Members, Player stats and the win and loss leaderboards name a Season run from Manage in `managedSeason`, because their records don't count its results yet. After that Season ends, standings name it in `finishedSeason` until the next one has a result.
+- Tournament details can include each published stage’s ordered Games, default gamemode and series length before participants are assigned. Read `stageRotations` in TypeScript, `stage_rotations` in Python or `StageRotations` in Go.
+- TypeScript, Python and Go support mixed gamemode rotations and Fixture scorecards. Optional scoring rules, assignments, awards, Season points and exact tournament standings are available on existing reads. Older responses can omit these fields.
 - League configuration includes optional ranked stats for each gamemode, with the field key, display name, direction and aggregation. Stat leaderboards accept a gamemode and category together. Leaderboard responses can identify the resolved gamemode.
 - Stat submissions can select a compatible gamemode with `modeKey`. Completed Games can report field size, finish status, clock evidence and voided Rounds.
 

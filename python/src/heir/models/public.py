@@ -55,52 +55,6 @@ class EligibilityRequest(HeirModel):
     gamemode: str
 
 
-class ScheduleWeek(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    week: str = Field(
-        ...,
-        description="The day the week starts (YYYY-MM-DD). Pass it to fixtures as `week`.",
-    )
-    regions: list[str]
-    fixtures: int
-    played: int
-    cancelled: int
-    first_at: str | None = Field(
-        ..., alias="firstAt", description="The earliest scheduled time in the week."
-    )
-    last_at: str | None = Field(
-        ..., alias="lastAt", description="The latest scheduled time in the week."
-    )
-
-
-class SchedulesResponse(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    weeks: list[ScheduleWeek]
-    page: int
-    page_size: int = Field(..., alias="pageSize")
-    has_more: bool = Field(..., alias="hasMore")
-    next_token: str | None = Field(..., alias="nextToken")
-
-
-class FixtureCreateRequest(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    week: date = Field(
-        ..., description="The schedule week to add it to (a week from schedules)."
-    )
-    roster_a_id: str = Field(..., alias="rosterAId")
-    roster_b_id: str = Field(..., alias="rosterBId")
-    day: str = Field(
-        ..., description="A day the week's schedule plays on, as fixtures name it."
-    )
-    slot: int = Field(..., description="The time slot of that day, from 0.")
-
-
 class FixtureUpdateRequest(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -110,21 +64,6 @@ class FixtureUpdateRequest(HeirModel):
     stream_url: str | None = Field(
         None, alias="streamUrl", description="A stream link, or null to clear it."
     )
-
-
-class FixtureResultRequest(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    winner_roster_id: str = Field(..., alias="winnerRosterId")
-    winner_score: int = Field(..., alias="winnerScore")
-    loser_score: int = Field(..., alias="loserScore")
-    forfeited_roster_id: str | None = Field(
-        None,
-        alias="forfeitedRosterId",
-        description="The Roster that forfeited: the other one wins 1–0 unless scores say otherwise.",
-    )
-    gamemode: str | None = None
 
 
 class TournamentParticipantCreateRequest(HeirModel):
@@ -165,6 +104,21 @@ class FixtureChangeResponse(HeirModel):
     stream: Any = None
 
 
+class GamemodeScoringRules(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    score_unit: Literal["rounds", "ticks", "points"] | None = Field(
+        None, alias="scoreUnit"
+    )
+    target: int | None = None
+    limit: int | None = None
+    lead: int | None = None
+    rounds_to_win: int | None = Field(None, alias="roundsToWin")
+    allow_ruling: bool | None = Field(None, alias="allowRuling")
+    scoring: Literal["standard", "custom"]
+
+
 class EligibilityVerdict(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -187,13 +141,41 @@ class FixtureRoster(HeirModel):
     name: str
 
 
+class FixturesResponseManagedSeason(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    name: str
+
+
+class RotationGame(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    gamemode: str | None = None
+    counts_margin: bool | None = Field(None, alias="countsMargin")
+
+
 class HonoursResponseSeasonsItemChampionsItem(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    roster_id: str = Field(..., alias="rosterId")
+    roster_id: str | None = Field(
+        ...,
+        alias="rosterId",
+        description="Null for a Player champion, who has no Roster in that Season.",
+    )
+    kind: Literal["roster", "player"] | None = Field(
+        None,
+        description="What competed for the title: a Roster, or a Player in a Season where Players enter on their own.",
+    )
     name: str
     region: str | None
+    title: str | None = Field(
+        None,
+        description="The title awarded, for a Season run from Manage. Its region is null.",
+    )
 
 
 class HonoursResponseTournamentsItem(HeirModel):
@@ -238,6 +220,14 @@ class LeaderboardEntry(HeirModel):
     profile_url: str | None = Field(..., alias="profileUrl")
     value: float
     provisional: bool
+
+
+class LeaderboardResponseManagedSeason(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    name: str
 
 
 class LeagueConfigCredential(HeirModel):
@@ -315,6 +305,32 @@ class LiveResponseSession(HeirModel):
     sides: list[str]
 
 
+class AssignedGame(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    ref: str
+    gamemode: str
+    unit: Literal["rounds", "ticks", "points"]
+    name: str
+    counts_margin: bool = Field(..., alias="countsMargin")
+    allow_ruling: bool = Field(..., alias="allowRuling")
+    target: int | None
+    limit: int | None
+    lead: int
+
+
+class MatchAwardBreakdown(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    match: list[str]
+    game_wins: list[str] = Field(..., alias="gameWins")
+    units: list[str]
+    bonus: list[str]
+    withheld: str | None
+
+
 class MatchGamePlayer(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -344,7 +360,25 @@ class MatchResult(HeirModel):
     loser_score: int = Field(..., alias="loserScore")
 
 
+class ScorecardGame(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    ref: str
+    gamemode: str
+    unit: Literal["rounds", "ticks", "points"]
+    scores: list[int] | None
+
+
 class MemberRoster(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    name: str
+
+
+class MembersResponseManagedSeason(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
@@ -394,6 +428,14 @@ class PlayerMatch(HeirModel):
     mmr_delta: int = Field(..., alias="mmrDelta")
 
 
+class PlayerStatsResponseManagedSeason(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    name: str
+
+
 class PlayerRecord(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -428,6 +470,14 @@ class ResultTournament(HeirModel):
 
 
 class ResultWinner(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    name: str
+
+
+class ResultsResponseManagedSeason(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
@@ -514,6 +564,37 @@ class SeasonsResponseSeasonsItem(HeirModel):
     current: bool
 
 
+class StageGame(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    gamemode: str
+    unit: Literal["rounds", "ticks", "points"]
+    name: str
+    counts_margin: bool = Field(..., alias="countsMargin")
+    allow_ruling: bool = Field(..., alias="allowRuling")
+    target: int | None
+    limit: int | None
+    lead: int
+
+
+class StandingsResponseFinishedSeason(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    season: int = Field(..., description="The number to pass as season.")
+    id: str
+    name: str
+
+
+class StandingsResponseManagedSeason(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    name: str
+
+
 class Standing(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -521,6 +602,11 @@ class Standing(HeirModel):
     roster_id: str = Field(..., alias="rosterId")
     name: str
     position: int
+    standings_points: str | None = Field(
+        None,
+        alias="standingsPoints",
+        description="Exact Season total. Absent until this Roster has a counted award.",
+    )
     wins: int
     losses: int
     rounds_won: int = Field(..., alias="roundsWon")
@@ -574,6 +660,9 @@ class TournamentStandingsResponseGroupsItemStandingsItem(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
+    exact_points: str | None = Field(None, alias="exactPoints")
+    exact_buchholz: str | None = Field(None, alias="exactBuchholz")
+    exact_sonneborn_berger: str | None = Field(None, alias="exactSonnebornBerger")
     participant_id: str = Field(..., alias="participantId")
     name: str
     position: int
@@ -669,6 +758,11 @@ class PlayerStatsResponse(HeirModel):
     category: str
     record: PlayerRecord | None
     totals: dict[str, float] | None
+    managed_season: PlayerStatsResponseManagedSeason | None = Field(
+        None,
+        alias="managedSeason",
+        description="Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.",
+    )
 
 
 class PlayerMatchesResponse(HeirModel):
@@ -750,6 +844,11 @@ class LeaderboardResponse(HeirModel):
         None,
         description="For heirRating while a League formula rates the gamemode and its ratings are built: the Players it compares and the minimum before anyone is rated. Absent otherwise.",
     )
+    managed_season: LeaderboardResponseManagedSeason | None = Field(
+        None,
+        alias="managedSeason",
+        description="Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.",
+    )
 
 
 class StandingsResponse(HeirModel):
@@ -757,6 +856,16 @@ class StandingsResponse(HeirModel):
         populate_by_name=True,
     )
     season: int | None
+    managed_season: StandingsResponseManagedSeason | None = Field(
+        None,
+        alias="managedSeason",
+        description="Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.",
+    )
+    finished_season: StandingsResponseFinishedSeason | None = Field(
+        None,
+        alias="finishedSeason",
+        description="The Season run from Manage that ended last, named until the new Season has a result. Every Roster starts the new one at 0 and 0. Read the champions from honours.",
+    )
     standings: list[Standing]
     page: int
     page_size: int = Field(..., alias="pageSize")
@@ -764,60 +873,6 @@ class StandingsResponse(HeirModel):
     next_token: str | None = Field(..., alias="nextToken")
     snapshot_at: AwareDatetime = Field(..., alias="snapshotAt")
     snapshot_expires_at: AwareDatetime = Field(..., alias="snapshotExpiresAt")
-
-
-class Fixture(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    id: str
-    code: str | None
-    roster_a: FixtureRoster = Field(..., alias="rosterA")
-    roster_b: FixtureRoster = Field(..., alias="rosterB")
-    scheduled_at: str | None = Field(..., alias="scheduledAt")
-    status: str
-    result_match_id: str | None = Field(..., alias="resultMatchId")
-    score_a: int | None = Field(..., alias="scoreA")
-    score_b: int | None = Field(..., alias="scoreB")
-    stream_url: str | None = Field(..., alias="streamUrl")
-    week: str | None = Field(
-        None,
-        description="The schedule week the fixture belongs to, as the day it starts (YYYY-MM-DD). Pass it as `week` to list that week.",
-    )
-    region: str | None = Field(
-        None,
-        description="The server location the fixture is played in, as the schedule names it.",
-    )
-    day: str | None = Field(
-        None,
-        description="The day of the week the schedule put the fixture on, as the schedule names it.",
-    )
-    slot: int | None = Field(
-        None, description="The time slot of that day, counted from 0."
-    )
-    winner_roster_id: str | None = Field(
-        None,
-        alias="winnerRosterId",
-        description="The Roster that won a played fixture; null before then.",
-    )
-
-
-class FixturesResponse(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    fixtures: list[Fixture]
-    page: int
-    page_size: int = Field(..., alias="pageSize")
-    has_more: bool = Field(..., alias="hasMore")
-    next_token: str | None = Field(..., alias="nextToken")
-
-
-class FixtureResponse(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    fixture: Fixture
 
 
 class EligibilityResponse(HeirModel):
@@ -828,41 +883,6 @@ class EligibilityResponse(HeirModel):
     roster_id: str = Field(..., alias="rosterId")
     checked_at: str = Field(..., alias="checkedAt")
     players: list[EligibilityVerdict]
-
-
-class Result(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    id: str = Field(
-        ...,
-        description="The result's id. Pass it to the match read for its maps and stats.",
-    )
-    played_at: str = Field(..., alias="playedAt")
-    season: int | None
-    winner: ResultWinner
-    loser: ResultLoser
-    winner_score: int = Field(..., alias="winnerScore")
-    loser_score: int = Field(..., alias="loserScore")
-    forfeit: bool = Field(
-        ..., description="True when the loser forfeited rather than played."
-    )
-    source: Literal["fixture", "tournament", "reported"] = Field(
-        ...,
-        description="What the result settled: a schedule fixture, a tournament match, or a result reported on its own.",
-    )
-    fixture_id: str | None = Field(..., alias="fixtureId")
-    tournament: ResultTournament | None
-
-
-class ResultsResponse(HeirModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    results: list[Result]
-    page: int
-    page_size: int = Field(..., alias="pageSize")
-    has_more: bool = Field(..., alias="hasMore")
 
 
 class SeasonsResponse(HeirModel):
@@ -904,6 +924,11 @@ class MembersResponse(HeirModel):
     page: int
     page_size: int = Field(..., alias="pageSize")
     has_more: bool = Field(..., alias="hasMore")
+    managed_season: MembersResponseManagedSeason | None = Field(
+        None,
+        alias="managedSeason",
+        description="Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.",
+    )
 
 
 class LiveResponse(HeirModel):
@@ -975,6 +1000,61 @@ class TournamentPlacementsResponse(HeirModel):
     placements: list[TournamentPlacementsResponsePlacementsItem]
 
 
+class GamemodeRotation(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    default_gamemode: str = Field(..., alias="defaultGamemode")
+    wins_needed: int = Field(..., alias="winsNeeded")
+    games: list[RotationGame] | None = None
+
+
+class MatchScorecard(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    sides: list[str]
+    games: list[ScorecardGame]
+
+
+class StageRotation(HeirModel):
+    """
+    The published Game order for a tournament stage. Use the Match assignment for reporting references.
+    """
+
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    stage_id: str = Field(..., alias="stageId")
+    default_gamemode: str = Field(..., alias="defaultGamemode")
+    best_of: int = Field(..., alias="bestOf")
+    games: list[StageGame]
+
+
+class MatchAssignmentView(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    sides: list[str]
+    default_gamemode: str = Field(..., alias="defaultGamemode")
+    wins_needed: int = Field(..., alias="winsNeeded")
+    games: list[AssignedGame]
+
+
+class MatchAward(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    status: Literal["complete"]
+    winner_id: str = Field(..., alias="winnerId")
+    score: list[int]
+    points: list[str]
+    reason: Literal["played", "bye", "forfeit", "ruling"]
+    breakdown: MatchAwardBreakdown
+
+
 class HonoursResponseSeasonsItem(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -1000,6 +1080,7 @@ class LeagueGamemode(HeirModel):
     )
     key: str
     name: str
+    rules: GamemodeScoringRules | None = None
     leaderboard_stats: list[LeagueLeaderboardStat] | None = Field(
         None,
         alias="leaderboardStats",
@@ -1033,6 +1114,9 @@ class TournamentMatchesResponseMatchesItem(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
+    stage_id: str | None = Field(None, alias="stageId")
+    assignment: MatchAssignmentView | None = None
+    award: MatchAward | None = None
     id: str = Field(..., description="The match within the tournament.")
     stage: str | None
     group: str | None
@@ -1087,6 +1171,7 @@ class TournamentResponseTournament(HeirModel):
     completed_at: str | None = Field(..., alias="completedAt")
     champion: str | None
     prize_pool: Any = Field(..., alias="prizePool")
+    stage_rotations: list[StageRotation] | None = Field(None, alias="stageRotations")
     description: str | None
     rules_md: str | None = Field(..., alias="rulesMd")
     key_rules: list[str] = Field(
@@ -1106,6 +1191,9 @@ class TournamentStandingsResponseGroupsItem(HeirModel):
         populate_by_name=True,
     )
     name: str
+    stage_id: str | None = Field(None, alias="stageId")
+    group: str | None = None
+    cut_order: Literal["standard", "custom"] | None = Field(None, alias="cutOrder")
     standings: list[TournamentStandingsResponseGroupsItemStandingsItem]
 
 
@@ -1124,6 +1212,67 @@ class PlayerLookupResponse(HeirModel):
         populate_by_name=True,
     )
     players: list[PlayerLookupResult]
+
+
+class Fixture(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    assignment: MatchAssignmentView | None = None
+    award: MatchAward | None = None
+    id: str
+    code: str | None
+    roster_a: FixtureRoster = Field(..., alias="rosterA")
+    roster_b: FixtureRoster = Field(..., alias="rosterB")
+    scheduled_at: str | None = Field(..., alias="scheduledAt")
+    status: str
+    result_match_id: str | None = Field(..., alias="resultMatchId")
+    score_a: int | None = Field(..., alias="scoreA")
+    score_b: int | None = Field(..., alias="scoreB")
+    stream_url: str | None = Field(..., alias="streamUrl")
+    week: str | None = Field(
+        None,
+        description="The schedule week the fixture belongs to, as the day it starts (YYYY-MM-DD). Pass it as `week` to list that week.",
+    )
+    region: str | None = Field(
+        None,
+        description="The server location the fixture is played in, as the schedule names it.",
+    )
+    day: str | None = Field(
+        None,
+        description="The day of the week the schedule put the fixture on, as the schedule names it.",
+    )
+    slot: int | None = Field(
+        None, description="The time slot of that day, counted from 0."
+    )
+    winner_roster_id: str | None = Field(
+        None,
+        alias="winnerRosterId",
+        description="The Roster that won a played fixture; null before then.",
+    )
+
+
+class FixturesResponse(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    fixtures: list[Fixture]
+    page: int
+    page_size: int = Field(..., alias="pageSize")
+    has_more: bool = Field(..., alias="hasMore")
+    next_token: str | None = Field(..., alias="nextToken")
+    managed_season: FixturesResponseManagedSeason | None = Field(
+        None,
+        alias="managedSeason",
+        description="Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.",
+    )
+
+
+class FixtureResponse(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    fixture: Fixture
 
 
 class LeagueConfigResponse(HeirModel):
@@ -1159,7 +1308,7 @@ class LeagueConfigResponse(HeirModel):
     standings_order: Literal["record", "mmr", "wins"] | None = Field(
         None,
         alias="standingsOrder",
-        description="How standings rows are ordered: record (games played this Season, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).",
+        description="Default League order. Options are record (played, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).",
     )
     mmr_placement_matches: int | None = Field(
         None,
@@ -1170,6 +1319,85 @@ class LeagueConfigResponse(HeirModel):
         None,
         alias="mmrStartingMmr",
         description="The MMR a new Player or Roster starts at, 0 to 10,000. Heir's default rank thresholds move with it; ranks gives the thresholds in use.",
+    )
+
+
+class ScheduleWeek(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    gamemode_rotation: GamemodeRotation | None = Field(None, alias="gamemodeRotation")
+    week: str = Field(
+        ...,
+        description="The day the week starts (YYYY-MM-DD). Pass it to fixtures as `week`.",
+    )
+    regions: list[str]
+    fixtures: int
+    played: int
+    cancelled: int
+    first_at: str | None = Field(
+        ..., alias="firstAt", description="The earliest scheduled time in the week."
+    )
+    last_at: str | None = Field(
+        ..., alias="lastAt", description="The latest scheduled time in the week."
+    )
+
+
+class SchedulesResponse(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    weeks: list[ScheduleWeek]
+    page: int
+    page_size: int = Field(..., alias="pageSize")
+    has_more: bool = Field(..., alias="hasMore")
+    next_token: str | None = Field(..., alias="nextToken")
+
+
+class Result(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    award: MatchAward | None = None
+    award_sides: list[str] | None = Field(
+        None,
+        alias="awardSides",
+        description="Roster IDs in the exact order used by the award and breakdown.",
+    )
+    points_season: int | None = Field(None, alias="pointsSeason")
+    id: str = Field(
+        ...,
+        description="The result's id. Pass it to the match read for its maps and stats.",
+    )
+    played_at: str = Field(..., alias="playedAt")
+    season: int | None
+    winner: ResultWinner
+    loser: ResultLoser
+    winner_score: int = Field(..., alias="winnerScore")
+    loser_score: int = Field(..., alias="loserScore")
+    forfeit: bool = Field(
+        ..., description="True when the loser forfeited rather than played."
+    )
+    source: Literal["fixture", "tournament", "reported"] = Field(
+        ...,
+        description="What the result settled: a schedule fixture, a tournament match, or a result reported on its own.",
+    )
+    fixture_id: str | None = Field(..., alias="fixtureId")
+    tournament: ResultTournament | None
+
+
+class ResultsResponse(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    results: list[Result]
+    page: int
+    page_size: int = Field(..., alias="pageSize")
+    has_more: bool = Field(..., alias="hasMore")
+    managed_season: ResultsResponseManagedSeason | None = Field(
+        None,
+        alias="managedSeason",
+        description="Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.",
     )
 
 
@@ -1195,6 +1423,45 @@ class TournamentParticipantsResponse(HeirModel):
     participants: list[TournamentParticipantsResponseParticipantsItem]
 
 
+class FixtureCreateRequest(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    gamemode_rotation: GamemodeRotation | None = Field(
+        None,
+        alias="gamemodeRotation",
+        description="Override this week’s Game order. A Custom default must already be approved for Season points.",
+    )
+    week: date = Field(
+        ..., description="The schedule week to add it to (a week from schedules)."
+    )
+    roster_a_id: str = Field(..., alias="rosterAId")
+    roster_b_id: str = Field(..., alias="rosterBId")
+    day: str = Field(
+        ..., description="A day the week's schedule plays on, as fixtures name it."
+    )
+    slot: int = Field(..., description="The time slot of that day, from 0.")
+
+
+class FixtureResultRequest(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    scorecard: MatchScorecard | None = Field(
+        None,
+        description="Required for a played result when the Fixture has an assignment. Copy its ID, sides and ordered Game references.",
+    )
+    winner_roster_id: str = Field(..., alias="winnerRosterId")
+    winner_score: int = Field(..., alias="winnerScore")
+    loser_score: int = Field(..., alias="loserScore")
+    forfeited_roster_id: str | None = Field(
+        None,
+        alias="forfeitedRosterId",
+        description="The Roster that forfeited: the other one wins 1–0 unless scores say otherwise.",
+    )
+    gamemode: str | None = None
+
+
 class TournamentMatchesResponse(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -1213,6 +1480,13 @@ class Match(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
+    award: MatchAward | None = None
+    award_sides: list[str] | None = Field(
+        None,
+        alias="awardSides",
+        description="Roster IDs in the exact order used by the award and breakdown.",
+    )
+    points_season: int | None = Field(None, alias="pointsSeason")
     id: str
     kind: Literal["official", "tracked", "recording"]
     status: str

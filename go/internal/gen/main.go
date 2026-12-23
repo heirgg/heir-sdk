@@ -41,7 +41,8 @@ var documents = []struct {
 }{
 	// The error envelopes are written by hand (APIError), so both documents' `Error` schemas are left out.
 	{file: "public-openapi.json", out: "types_public.gen.go", exclude: []string{"Error", "LeagueError"}},
-	{file: "stat-submission-openapi.json", out: "types_stats.gen.go", exclude: []string{"Error"}},
+	// Both documents use the same rules. Generate them once in the public package file.
+	{file: "stat-submission-openapi.json", out: "types_stats.gen.go", exclude: []string{"Error", "GamemodeScoringRules"}},
 }
 
 func main() {

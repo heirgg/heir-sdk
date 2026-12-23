@@ -436,15 +436,16 @@ type GameSubmission struct {
 
 // Gamemode defines model for Gamemode.
 type Gamemode struct {
-	Builtin   bool           `json:"builtin"`
-	DecidedBy DecidedBy      `json:"decidedBy"`
-	ID        string         `json:"id"`
-	Key       string         `json:"key"`
-	Name      string         `json:"name"`
-	PlayedBy  PlayedBy       `json:"playedBy"`
-	Rounds    bool           `json:"rounds"`
-	Stats     []GamemodeStat `json:"stats"`
-	Version   int64          `json:"version"`
+	Builtin   bool                  `json:"builtin"`
+	DecidedBy DecidedBy             `json:"decidedBy"`
+	ID        string                `json:"id"`
+	Key       string                `json:"key"`
+	Name      string                `json:"name"`
+	PlayedBy  PlayedBy              `json:"playedBy"`
+	Rounds    bool                  `json:"rounds"`
+	Rules     *GamemodeScoringRules `json:"rules,omitempty"`
+	Stats     []GamemodeStat        `json:"stats"`
+	Version   int64                 `json:"version"`
 }
 
 // GamemodeCatalog defines model for GamemodeCatalog.
@@ -526,15 +527,18 @@ type HeirMatchMap struct {
 	ClockEvidence *HeirMatchMapClockEvidence `json:"clockEvidence,omitempty"`
 	EndedAt       *time.Time                 `json:"endedAt,omitempty"`
 	FieldSize     *int64                     `json:"fieldSize,omitempty"`
-	Gamemode      *HeirMatchGamemode         `json:"gamemode,omitempty"`
-	Map           *string                    `json:"map,omitempty"`
-	Placements    []HeirMatchPlacement       `json:"placements,omitempty"`
-	Players       []HeirMatchPlayer          `json:"players"`
-	Rounds        []HeirMatchRound           `json:"rounds,omitempty"`
-	Score         *HeirMatchScore            `json:"score,omitempty"`
-	StartedAt     *time.Time                 `json:"startedAt,omitempty"`
-	Tiebreak      *bool                      `json:"tiebreak,omitempty"`
-	Winner        *string                    `json:"winner,omitempty"`
+
+	// GameRef When the Fixture has an assignment, copy this Game’s ref from it. Supply the exact score and winning side.
+	GameRef    *string              `json:"gameRef,omitempty"`
+	Gamemode   *HeirMatchGamemode   `json:"gamemode,omitempty"`
+	Map        *string              `json:"map,omitempty"`
+	Placements []HeirMatchPlacement `json:"placements,omitempty"`
+	Players    []HeirMatchPlayer    `json:"players"`
+	Rounds     []HeirMatchRound     `json:"rounds,omitempty"`
+	Score      *HeirMatchScore      `json:"score,omitempty"`
+	StartedAt  *time.Time           `json:"startedAt,omitempty"`
+	Tiebreak   *bool                `json:"tiebreak,omitempty"`
+	Winner     *string              `json:"winner,omitempty"`
 }
 
 // HeirMatchMapClockEvidence defines model for HeirMatchMap.ClockEvidence.
@@ -706,8 +710,8 @@ type StatSchemaCatalog struct {
 	// Game The League's game.
 	Game string `json:"game"`
 
-	// LiveSessions How many tracked matches the League's plan allows open at once.
-	LiveSessions int64 `json:"liveSessions"`
+	// LiveSessions Concurrent live matches shared by connected servers and live API sessions. Each connected server reserves one slot. Null means unlimited.
+	LiveSessions *int64 `json:"liveSessions"`
 
 	// RequestsPerMinute How many requests this key may make a minute.
 	RequestsPerMinute int64 `json:"requestsPerMinute"`

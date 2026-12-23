@@ -1,6 +1,6 @@
 # @heirgg/sdk
 
-The official TypeScript client for the [Heir public API](https://api.heir.gg/public/v1/openapi.json) covers League data, tournaments, fixture changes, exports, eligibility and stat submission. Node 20 or later, or a modern runtime with `fetch`, `AbortController`, and `crypto.randomUUID`. ESM and CommonJS, fully typed from the API's own OpenAPI document. Declarations are tested with TypeScript 5.9 and 7 using Node16 and NodeNext module resolution.
+The official TypeScript client for the [Heir public API](https://docs.heir.gg/api) covers League data, tournaments, fixture changes, exports, eligibility and stat submission. Node 20 or later, or a modern runtime with `fetch`, `AbortController`, and `crypto.randomUUID`. ESM and CommonJS, fully typed from the API's own OpenAPI document. Declarations are tested with TypeScript 5.9 and 7 using Node16 and NodeNext module resolution.
 
 ## Install
 
@@ -8,14 +8,18 @@ The official TypeScript client for the [Heir public API](https://api.heir.gg/pub
 npm install @heirgg/sdk
 ```
 
+These examples follow the SDK source snapshot. Check the package version before installing from a registry.
+
 ## Read a League
 
-Public display reads need no key. Without one, each address may make 120 requests a minute across every League.
+For an existing integration, check that `HEIR_API_KEY` is present before startup. Run `await client.league(ref).config()` with the issuing League’s vanity name or ID to verify access. Confirm the required scopes separately.
+
+Every request requires a League developer key. An Organizer creates it under **Manage → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401.
 
 ```ts
 import {Heir} from "@heirgg/sdk";
 
-const heir = new Heir();
+const heir = new Heir({apiKey: process.env.HEIR_API_KEY});
 const nacl = heir.league("nacl"); // vanity name or Discord server ID
 
 const {player} = await nacl.player("mordhau", "A1B2C3D4E5F67890");
@@ -30,7 +34,7 @@ Answers the API marks cacheable are kept for its `max-age`, reduced by `Age` and
 
 ## Use a developer key
 
-A League Organizer creates a developer key under the League's Settings, Developer. A key uses the League plan's read allowance. Grant `stats` and the relevant gamemode for eligibility checks and stat submission, `read` for exports and Member Discord IDs, or `write` for changes and their status. Changes act on behalf of the Organizer who made the key. Call from your server. Never put a key in a game client or a browser.
+A League Organizer creates a developer key under the League's Manage, Developer. A key uses the League plan's read allowance. Grant `stats` and the relevant gamemode for eligibility checks and stat submission, `read` for exports and Member Discord IDs, or `write` for changes and their status. Changes act on behalf of the Organizer who made the key. Call from your server. Never put a key in a game client or a browser.
 
 ```ts
 const heir = new Heir({apiKey: process.env.HEIR_API_KEY});
@@ -139,7 +143,7 @@ The SDK retries a 429 or 503 up to `maxRetries` times (default 2), waiting as `R
 
 ```ts
 new Heir({
-  apiKey,                 // a League developer key; leave out to read without one
+  apiKey,                 // a League developer key; required on every request
   baseUrl,                // default https://api.heir.gg
   fetch,                  // your own fetch (proxy, agent, tests)
   maxRetries: 2,
@@ -169,7 +173,7 @@ node examples/tracking.mjs
 
 All four run offline with shared fixtures by default. They cover reads/pagination, fixture eligibility, catalog discovery and complete-match submission, and persisted tracking requests with repeatable keys. The [example sources](https://github.com/heirgg/heir-sdk/tree/main/typescript/examples) also show per-operation deadlines.
 
-To contact an API, deliberately supply `--live` and set `HEIR_BASE_URL` to its URL; authenticated examples also require `HEIR_API_KEY`. `HEIR_LEAGUE` selects the League for read examples. Supply your real request with `--file request.json`. The complete-match example only previews until `--submit` is added. The tracking example uses a dry-run upload until `--submit` is added; then it begins, appends, heartbeats, and finalizes. The input tracking journal contains `matchId`, millisecond `startedAt`, and `games` with actual units/results. Never use fixture data as real match statistics.
+To contact an API, deliberately supply `--live` and set `HEIR_BASE_URL` to its URL; all live examples require `HEIR_API_KEY`. `HEIR_LEAGUE` selects the League for read examples. Supply your real request with `--file request.json`. The complete-match example only previews until `--submit` is added. The tracking example uses a dry-run upload until `--submit` is added; then it begins, appends, heartbeats, and finalizes. The input tracking journal contains `matchId`, millisecond `startedAt`, and `games` with actual units/results. Never use fixture data as real match statistics.
 
 ## Types
 

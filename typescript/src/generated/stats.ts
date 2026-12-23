@@ -12,7 +12,7 @@ export interface paths {
         put?: never;
         /**
          * Submit one finished match
-         * @description One `heir-match-v1` document: the gamemode, the match type, each map with its result and every Player's stats. Built-in and custom gamemodes alike, and a map may name a gamemode of its own, when the maps share compatible competitors and series rules. The key must allow every map. Whether it counts at once or waits in the League's Match Queue is the League's approval setting.
+         * @description Send one `heir-match-v1` file with the match type, gamemode, results for each map and individual Player stats. Built-in and custom gamemodes alike, and a map may name a gamemode of its own, when the maps share compatible competitors and series rules. The key must allow every map. Whether it counts at once or waits in the League's Match Queue is the League's approval setting.
          */
         post: operations["submitCompleteMatch"];
         delete?: never;
@@ -30,7 +30,7 @@ export interface paths {
         };
         /**
          * The gamemodes this key may submit, with their stat keys
-         * @description Every gamemode the key is allowed to submit: built-in modes and the League's custom ones, each with the stat keys a Player line may carry, plus an empty `heir-match-v1` document to fill in. A built-in gamemode lists the stats the League added to it after Heir's own, marked `added: true` and named as the League names them; they go on a map's Player lines (never a Round's) and are recorded only from files and this API, never by Heir Watcher. A key the gamemode does not list is refused.
+         * @description List the built-in and custom gamemodes this key can submit. Each entry includes the stat keys for a Player and a blank `heir-match-v1` file to fill in. A built-in gamemode lists the stats the League added to it after Heir's own, marked `added: true` and named as the League names them; they go on a map's Player lines (never a Round's) and are recorded only from files and this API, never by Heir Watcher. A key the gamemode does not list is refused.
          */
         get: operations["listGamemodes"];
         put?: never;
@@ -50,7 +50,7 @@ export interface paths {
         };
         /**
          * The gamemode schemas your key may submit
-         * @description Each schema's reference (send it as `schemaRef`), what one unit is, and every counter a Player line may carry; a `whole` counter takes whole numbers only.
+         * @description Find the `schemaRef` to send, what counts as one unit and which counters each Player can report. A `whole` counter accepts only integers.
          */
         get: operations["listStatSchemas"];
         put?: never;
@@ -72,7 +72,7 @@ export interface paths {
         put?: never;
         /**
          * Begin a live match
-         * @description Opens a match and takes one of the League's live sessions. Beginning the same match again returns it and takes nothing more.
+         * @description Start tracking a match in one of the League's live sessions. Beginning the same match again returns it and takes nothing more.
          */
         post: operations["beginMatch"];
         delete?: never;
@@ -92,7 +92,7 @@ export interface paths {
         put?: never;
         /**
          * Send units
-         * @description Adds rounds (or a whole game, for a gamemode without rounds) to an open match. The whole request is accepted or refused together.
+         * @description Add rounds to an open match. For a gamemode without rounds, send the whole Game. The whole request is accepted or refused together.
          */
         post: operations["appendUnits"];
         delete?: never;
@@ -112,7 +112,7 @@ export interface paths {
         put?: never;
         /**
          * Keep a match open
-         * @description Says the match is still being played when no unit is ready.
+         * @description Keep the session open while play continues and you have no new units to send.
          */
         post: operations["heartbeatMatch"];
         delete?: never;
@@ -132,7 +132,7 @@ export interface paths {
         put?: never;
         /**
          * Finalize a match
-         * @description Closes the match and frees its live session. A match with a game that never got its result, or with a round missing, is held for an Organizer's review.
+         * @description Close the match and free its live session. A match with a game that never got its result, or with a round missing, is held for an Organizer's review.
          */
         post: operations["finalizeMatch"];
         delete?: never;
@@ -152,7 +152,7 @@ export interface paths {
         put?: never;
         /**
          * Upload a finished match
-         * @description A complete match in one request. It never holds a live session. Sending the same upload again changes nothing; a different upload under the same id is refused.
+         * @description Upload a complete tracked match in one request. It never holds a live session. Sending the same upload again changes nothing; a different upload under the same id is refused.
          */
         post: operations["uploadMatch"];
         delete?: never;
@@ -187,6 +187,8 @@ export interface components {
             version?: number;
         };
         HeirMatchMap: {
+            /** @description When the Fixture has an assignment, copy this Game’s ref from it. Supply the exact score and winning side. */
+            gameRef?: string;
             /** @enum {string} */
             clockEvidence?: "observed" | "inferred";
             gamemode?: components["schemas"]["HeirMatchGamemode"];
@@ -295,6 +297,7 @@ export interface components {
                 /** @enum {string} */
                 playedBy: "team" | "individual";
                 rounds: boolean;
+                rules?: components["schemas"]["GamemodeScoringRules"];
                 /** @enum {string} */
                 decidedBy: "winner" | "placement" | "none";
                 version: number;
@@ -387,8 +390,8 @@ export interface components {
         StatSchemaCatalog: {
             /** @description The League's game. */
             game: string;
-            /** @description How many tracked matches the League's plan allows open at once. */
-            liveSessions: number;
+            /** @description Concurrent live matches shared by connected servers and live API sessions. Each connected server reserves one slot. Null means unlimited. */
+            liveSessions: number | null;
             /** @description How many requests this key may make a minute. */
             requestsPerMinute: number;
             /** @description The gamemode schemas this key may track a match under. */
@@ -530,6 +533,17 @@ export interface components {
              * @constant
              */
             dryRun?: true;
+        };
+        GamemodeScoringRules: {
+            /** @enum {string} */
+            scoreUnit?: "rounds" | "ticks" | "points";
+            target?: number | null;
+            limit?: number | null;
+            lead?: number;
+            roundsToWin?: number | null;
+            allowRuling?: boolean;
+            /** @enum {string} */
+            scoring: "standard" | "custom";
         };
     };
     responses: never;

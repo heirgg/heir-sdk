@@ -21,7 +21,7 @@ export interface LeagueWriteOptions extends RequestOptions {
 
 /**
  * One League's public data, exports and Organizer changes. Get one from `heir.league("nacl")` by vanity name or
- * Discord server ID. Public display reads need no key. Exports and writes require the appropriate developer key scope.
+ * Discord server ID. All reads require this League's developer key. Exports and writes require the appropriate developer key scope.
  */
 export class League {
   private readonly base: string;
@@ -130,7 +130,7 @@ export class League {
     return this.get(`/tournaments/${segment(id)}/matches`, {}, options);
   }
 
-  /** Tournament standings by group. */
+  /** Tournament standings by stage and group. Keep optional exact points and tiebreaks as decimal strings. */
   tournamentStandings(id: string, options?: RequestOptions): Promise<TournamentStandingsResponse> {
     return this.get(`/tournaments/${segment(id)}/standings`, {}, options);
   }
@@ -161,7 +161,10 @@ export class League {
     return this.write("DELETE", `/fixtures/${segment(id)}`, undefined, options);
   }
 
-  /** Record a result or forfeit with write scope. If queued, poll change(response.id). */
+  /** Record a result or forfeit with write scope. If queued, poll change(response.id).
+   * For played results, copy any Fixture assignment into a scorecard in side order.
+   * The key must cover each Game. Reuse the same idempotencyKey for retries of this report.
+   */
   reportFixtureResult(id: string, request: FixtureResultRequest, options?: LeagueWriteOptions): Promise<ChangeResponse> {
     return this.write("POST", `/fixtures/${segment(id)}/result`, request, options);
   }

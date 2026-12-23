@@ -1,11 +1,15 @@
 import {readFileSync} from "node:fs";
 import {describe, expect, it} from "vitest";
 import {Heir, Page, type LeaderboardRatingCohort, type LeagueRecognition, type PublicOperations, type RosterGamemodeTeamMmr, type StandingsOrder, type StatOperations, type TeamMmrSource} from "../src/index.js";
+import type {FixtureResultRequest, MatchAward, MatchResponse, MatchScorecard} from "../src/index.js";
 
 // Webhook deliveries are inbound notifications, not endpoints callers invoke.
 type Operation = Exclude<keyof PublicOperations, `webhook_${string}`> | keyof StatOperations;
 interface ContractCase {operationId: Operation; method: string; path: string; requestBody?: unknown; responseBody: unknown}
-const cases = (JSON.parse(readFileSync(new URL("../../tests/contracts.json", import.meta.url), "utf8")) as {cases: ContractCase[]}).cases;
+const {cases, scoring} = JSON.parse(readFileSync(new URL("../../tests/contracts.json", import.meta.url), "utf8")) as {
+  cases: ContractCase[];
+  scoring: {correctedAward: MatchAward; forbidden: {message: string}; missing: {error: string}};
+};
 const id = "9f6d2a70-0000-4000-8000-000000000000";
 const identity = "A1B2C3D4E5F67890";
 
@@ -113,4 +117,64 @@ describe("League reads added after the first SDK release", () => {
     expect(gamemodes).toEqual([{gamemode: "example", teamMmr: 1550, provisional: false}]);
     expect((await answer("listLeagueRosters").rosters()).body.rosters[0]?.gamemodeTeamMmrs).toBeUndefined();
   });
+
+  it("keeps old Fixtures unassigned and distinguishes exact zero points from omitted values", async () => {
+    expect((await answer("listLeagueFixtures").fixtures()).body.fixtures[0]?.assignment).toBeUndefined();
+    const table = (await answer("getLeagueStandings").standings()).body;
+    expect(table.standings[0]).toMatchObject({standingsPoints: "0", position: 2, wins: 0, losses: 1});
+    const [swiss] = (await answer("getLeagueTournamentStandings").tournamentStandings(id)).groups;
+    expect(swiss?.cutOrder).toBe("custom");
+    expect(swiss?.standings[0]).toMatchObject({
+      points: 6, exactPoints: "40.125", exactBuchholz: "10.000001", exactSonnebornBerger: "9.0000005"
+    });
+  });
+
+  it("keeps the same published Game references on retry and surfaces refusals and corrected awards", async () => {
+    const assignment = (await answer("getLeagueFixture").fixture(id)).fixture.assignment!;
+    const scores = [[7, 3], [90, 150], [7, 4]];
+    const scorecard: MatchScorecard = {
+      id: assignment.id, sides: assignment.sides,
+      games: assignment.games.map(({ref, gamemode, unit}, i) => ({ref, gamemode, unit, scores: scores[i]!}))
+    };
+    const summary = {winnerRosterId: assignment.sides[0]!, winnerScore: 2, loserScore: 1};
+    const report: FixtureResultRequest = {...summary, scorecard};
+    const expected = cases.find(test => test.operationId === "reportLeagueFixtureResult")!;
+    const {match} = cases.find(test => test.operationId === "getLeagueMatch")!.responseBody as MatchResponse;
+    const replies: [number, unknown][] = [
+      [403, scoring.forbidden], [400, scoring.missing], [503, {error: "busy"}], [202, expected.responseBody],
+      [200, {match}], [200, {match: {...match, award: scoring.correctedAward}}]
+    ];
+    const requests: Request[] = [];
+    const league = new Heir({apiKey: "test-key", fetch: async (url, init) => {
+      requests.push(new Request(url, init));
+      const [status, body] = replies.shift()!;
+      return new Response(JSON.stringify(body), {status, headers: {"content-type": "application/json", "retry-after": "0"}});
+    }}).league("nacl");
+    await expect(league.reportFixtureResult(id, report)).rejects.toMatchObject({status: 403, code: "forbidden", message: scoring.forbidden.message});
+    await expect(league.reportFixtureResult(id, summary)).rejects.toMatchObject({status: 400, code: "failed", message: scoring.missing.error});
+    const job = await league.reportFixtureResult(id, report, {idempotencyKey: "mixed-week-1"});
+    expect(job.status).toBe("queued");
+    for (const request of requests.slice(2)) {
+      expect(request.headers.get("idempotency-key")).toBe("mixed-week-1");
+      expect(await request.json()).toEqual(expected.requestBody);
+    }
+    expect((await league.match(id)).match.award?.points).toEqual(["24", "9"]);
+    expect((await league.match(id)).match.award?.points).toEqual(["24", "8"]);
+    expect(requests).toHaveLength(6);
+  });
+});
+
+// Synthetic public reads captured from the PostgreSQL schedule tests. Only IDs have been normalized.
+it("replays Standard, mixed, voided, corrected, ruled and fractional official results", async () => {
+  const rows = JSON.parse(readFileSync(new URL("../../tests/scoring-replay.json", import.meta.url), "utf8")) as MatchResponse[];
+  const points = [undefined, ["24","9"], undefined, ["9","24"], ["10","4"], ["17.1","12"]];
+  expect(rows[1]!.match.id).toBe(rows[2]!.match.id);
+  for (const [index, row] of rows.entries()) {
+    const league = new Heir({apiKey:"test-key", fetch:async () => Response.json(row)}).league("nacl");
+    const {match} = await league.match(row.match.id);
+    expect(match.status).toBe(index===2 ? "voided" : "approved");
+    expect(match.award?.points).toEqual(points[index]);
+    expect(match.awardSides).toEqual(row.match.awardSides);
+    if (index===4) expect(match.award?.reason).toBe("ruling");
+  }
 });

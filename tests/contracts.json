@@ -152,18 +152,19 @@
       "method": "GET",
       "path": "/public/v1/leagues/nacl/standings",
       "responseBody": {
-        "season": null,
+        "season": 1,
         "standings": [
           {
             "rosterId": "9f6d2a70-0000-4000-8000-000000000000",
-            "name": "Example",
-            "position": 0,
+            "name": "Revival",
+            "position": 2,
             "wins": 0,
-            "losses": 0,
+            "losses": 1,
             "roundsWon": 0,
             "roundsLost": 0,
             "teamMmr": 0,
-            "provisional": false
+            "provisional": false,
+            "standingsPoints": "0"
           }
         ],
         "page": 0,
@@ -215,18 +216,62 @@
           "code": null,
           "rosterA": {
             "id": "9f6d2a70-0000-4000-8000-000000000000",
-            "name": "Example"
+            "name": "Hollow Crown"
           },
           "rosterB": {
-            "id": "9f6d2a70-0000-4000-8000-000000000000",
-            "name": "Example"
+            "id": "9f6d2a70-0000-4000-8000-000000000001",
+            "name": "Ironclad"
           },
           "scheduledAt": null,
-          "status": "example",
+          "status": "scheduled",
           "resultMatchId": null,
           "scoreA": null,
           "scoreB": null,
-          "streamUrl": null
+          "streamUrl": null,
+          "assignment": {
+            "id": "mixed-week-1",
+            "sides": [
+              "9f6d2a70-0000-4000-8000-000000000000",
+              "9f6d2a70-0000-4000-8000-000000000001"
+            ],
+            "winsNeeded": 2,
+            "defaultGamemode": "SKM",
+            "games": [
+              {
+                "ref": "mixed-game-1",
+                "gamemode": "SKM",
+                "unit": "rounds",
+                "name": "Skirmish",
+                "countsMargin": true,
+                "allowRuling": false,
+                "target": 7,
+                "limit": 7,
+                "lead": 1
+              },
+              {
+                "ref": "mixed-game-2",
+                "gamemode": "HPT",
+                "unit": "ticks",
+                "name": "Hardpoint",
+                "countsMargin": false,
+                "allowRuling": false,
+                "target": 150,
+                "limit": 150,
+                "lead": 1
+              },
+              {
+                "ref": "mixed-game-3",
+                "gamemode": "SKM",
+                "unit": "rounds",
+                "name": "Skirmish",
+                "countsMargin": true,
+                "allowRuling": false,
+                "target": 7,
+                "limit": 7,
+                "lead": 1
+              }
+            ]
+          }
         }
       }
     },
@@ -238,14 +283,39 @@
         "match": {
           "id": "9f6d2a70-0000-4000-8000-000000000000",
           "kind": "official",
-          "status": "example",
-          "playedAt": null,
+          "status": "completed",
+          "playedAt": "2026-12-07T16:30:00.000Z",
           "officialMatchId": null,
-          "result": null,
+          "result": {
+            "winnerRosterId": "9f6d2a70-0000-4000-8000-000000000000",
+            "winnerScore": 2,
+            "loserRosterId": "9f6d2a70-0000-4000-8000-000000000001",
+            "loserScore": 1
+          },
           "ratingStatus": "rated",
           "games": [
             {
-              "gamemode": null,
+              "gamemode": "SKM",
+              "players": [
+                {
+                  "identifier": null,
+                  "displayName": "Ada",
+                  "stats": {}
+                }
+              ]
+            },
+            {
+              "gamemode": "HPT",
+              "players": [
+                {
+                  "identifier": null,
+                  "displayName": "Ada",
+                  "stats": {}
+                }
+              ]
+            },
+            {
+              "gamemode": "SKM",
               "players": [
                 {
                   "identifier": null,
@@ -254,7 +324,44 @@
                 }
               ]
             }
-          ]
+          ],
+          "award": {
+            "status": "complete",
+            "winnerId": "9f6d2a70-0000-4000-8000-000000000000",
+            "score": [
+              2,
+              1
+            ],
+            "points": [
+              "24",
+              "9"
+            ],
+            "reason": "played",
+            "breakdown": {
+              "match": [
+                "3",
+                "0"
+              ],
+              "gameWins": [
+                "4",
+                "2"
+              ],
+              "units": [
+                "14",
+                "7"
+              ],
+              "bonus": [
+                "3",
+                "0"
+              ],
+              "withheld": null
+            }
+          },
+          "awardSides": [
+            "9f6d2a70-0000-4000-8000-000000000000",
+            "9f6d2a70-0000-4000-8000-000000000001"
+          ],
+          "pointsSeason": 1
         }
       }
     },
@@ -281,8 +388,16 @@
         ],
         "gamemodes": [
           {
-            "key": "example",
-            "name": "Example"
+            "key": "SKM",
+            "name": "Skirmish",
+            "rules": {
+              "scoring": "custom",
+              "scoreUnit": "rounds",
+              "target": 7,
+              "limit": 7,
+              "lead": 1,
+              "allowRuling": false
+            }
           }
         ],
         "ranks": null,
@@ -387,27 +502,109 @@
         "kind": "match",
         "id": "9f6d2a70-0000-4000-8000-000000000000",
         "status": "pending",
-        "created": false,
+        "created": true,
         "replayed": false,
         "problems": [
-          "example"
+          "One player needs review."
         ]
       },
       "requestBody": {
         "format": "heir-match-v1",
-        "startedAt": "2026-10-30T12:00:00.000Z",
+        "startedAt": "2026-12-07T16:00:00.000Z",
         "maps": [
           {
+            "gameRef": "mixed-game-1",
+            "gamemode": {
+              "key": "SKM"
+            },
+            "score": {
+              "a": 7,
+              "b": 3
+            },
+            "winner": "a",
             "players": [
               {
                 "identity": "A1B2C3D4E5F67890",
+                "side": "a",
                 "stats": {
                   "kills": 2
+                }
+              },
+              {
+                "identity": "0F1E2D3C4B5A6978",
+                "side": "b",
+                "stats": {
+                  "kills": 1
+                }
+              }
+            ]
+          },
+          {
+            "gameRef": "mixed-game-2",
+            "gamemode": {
+              "key": "HPT"
+            },
+            "score": {
+              "a": 90,
+              "b": 150
+            },
+            "winner": "b",
+            "players": [
+              {
+                "identity": "A1B2C3D4E5F67890",
+                "side": "a",
+                "stats": {
+                  "kills": 2
+                }
+              },
+              {
+                "identity": "0F1E2D3C4B5A6978",
+                "side": "b",
+                "stats": {
+                  "kills": 1
+                }
+              }
+            ]
+          },
+          {
+            "gameRef": "mixed-game-3",
+            "gamemode": {
+              "key": "SKM"
+            },
+            "score": {
+              "a": 7,
+              "b": 4
+            },
+            "winner": "a",
+            "players": [
+              {
+                "identity": "A1B2C3D4E5F67890",
+                "side": "a",
+                "stats": {
+                  "kills": 2
+                }
+              },
+              {
+                "identity": "0F1E2D3C4B5A6978",
+                "side": "b",
+                "stats": {
+                  "kills": 1
                 }
               }
             ]
           }
-        ]
+        ],
+        "fixtureId": "9f6d2a70-0000-4000-8000-000000000000",
+        "rosters": {
+          "a": {
+            "id": "9f6d2a70-0000-4000-8000-000000000000"
+          },
+          "b": {
+            "id": "9f6d2a70-0000-4000-8000-000000000001"
+          }
+        },
+        "type": "competitive",
+        "reference": "fixture-demo-week-1"
       }
     },
     {
@@ -420,8 +617,8 @@
         "gamemodes": [
           {
             "id": "9f6d2a70-0000-4000-8000-000000000000",
-            "key": "example",
-            "name": "Example",
+            "key": "SKM",
+            "name": "Skirmish",
             "builtin": false,
             "playedBy": "team",
             "rounds": false,
@@ -437,7 +634,15 @@
                 "gauge": false,
                 "hidden": false
               }
-            ]
+            ],
+            "rules": {
+              "scoring": "custom",
+              "scoreUnit": "rounds",
+              "target": 7,
+              "limit": 7,
+              "lead": 1,
+              "allowRuling": false
+            }
           }
         ],
         "template": {
@@ -464,7 +669,7 @@
       "path": "/public/v1/stats/schemas",
       "responseBody": {
         "game": "example",
-        "liveSessions": 0,
+        "liveSessions": null,
         "requestsPerMinute": 0,
         "schemas": [
           {
@@ -572,7 +777,19 @@
         "rosterAId": "9f6d2a70-0000-4000-8000-000000000000",
         "rosterBId": "9f6d2a70-0000-4000-8000-000000000001",
         "day": "monday",
-        "slot": 0
+        "slot": 0,
+        "gamemodeRotation": {
+          "defaultGamemode": "SKM",
+          "winsNeeded": 2,
+          "games": [
+            {},
+            {
+              "gamemode": "HPT",
+              "countsMargin": false
+            },
+            {}
+          ]
+        }
       }
     },
     {
@@ -580,7 +797,31 @@
       "method": "GET",
       "path": "/public/v1/leagues/nacl/schedules",
       "responseBody": {
-        "weeks": [],
+        "weeks": [
+          {
+            "week": "2026-12-07",
+            "regions": [
+              "NA"
+            ],
+            "fixtures": 1,
+            "played": 1,
+            "cancelled": 0,
+            "firstAt": null,
+            "lastAt": null,
+            "gamemodeRotation": {
+              "defaultGamemode": "SKM",
+              "winsNeeded": 2,
+              "games": [
+                {},
+                {
+                  "gamemode": "HPT",
+                  "countsMargin": false
+                },
+                {}
+              ]
+            }
+          }
+        ],
         "nextToken": null,
         "page": 0,
         "pageSize": 25,
@@ -592,7 +833,64 @@
       "method": "GET",
       "path": "/public/v1/leagues/nacl/results",
       "responseBody": {
-        "results": [],
+        "results": [
+          {
+            "id": "9f6d2a70-0000-4000-8000-000000000003",
+            "playedAt": "2026-12-07T16:30:00.000Z",
+            "season": 1,
+            "winner": {
+              "id": "9f6d2a70-0000-4000-8000-000000000000",
+              "name": "Hollow Crown"
+            },
+            "loser": {
+              "id": "9f6d2a70-0000-4000-8000-000000000001",
+              "name": "Ironclad"
+            },
+            "winnerScore": 2,
+            "loserScore": 1,
+            "forfeit": false,
+            "source": "fixture",
+            "fixtureId": "9f6d2a70-0000-4000-8000-000000000000",
+            "tournament": null,
+            "award": {
+              "status": "complete",
+              "winnerId": "9f6d2a70-0000-4000-8000-000000000000",
+              "score": [
+                2,
+                1
+              ],
+              "points": [
+                "24",
+                "9"
+              ],
+              "reason": "played",
+              "breakdown": {
+                "match": [
+                  "3",
+                  "0"
+                ],
+                "gameWins": [
+                  "4",
+                  "2"
+                ],
+                "units": [
+                  "14",
+                  "7"
+                ],
+                "bonus": [
+                  "3",
+                  "0"
+                ],
+                "withheld": null
+              }
+            },
+            "awardSides": [
+              "9f6d2a70-0000-4000-8000-000000000000",
+              "9f6d2a70-0000-4000-8000-000000000001"
+            ],
+            "pointsSeason": 1
+          }
+        ],
         "page": 0,
         "pageSize": 25,
         "hasMore": false
@@ -632,7 +930,16 @@
       "method": "GET",
       "path": "/public/v1/leagues/nacl/honours",
       "responseBody": {
-        "seasons": [],
+        "seasons": [
+          {
+            "season": 1,
+            "endedAt": "2026-12-01T00:00:00.000Z",
+            "champions": [
+              {"rosterId": "11111111-1111-4111-8111-111111111111", "kind": "roster", "name": "Tempest", "region": null, "title": "Champion"},
+              {"rosterId": null, "kind": "player", "name": "Ada", "region": null, "title": "Duel champion"}
+            ]
+          }
+        ],
         "tournaments": []
       }
     },
@@ -686,7 +993,63 @@
           "rulesMd": null,
           "keyRules": [],
           "bestOf": 3,
-          "format": "Single elimination"
+          "format": "swiss then double",
+          "stageRotations": [
+            {
+              "stageId": "swiss",
+              "defaultGamemode": "SKM",
+              "bestOf": 3,
+              "games": [
+                {
+                  "gamemode": "SKM",
+                  "unit": "rounds",
+                  "name": "Skirmish",
+                  "countsMargin": true,
+                  "allowRuling": false,
+                  "target": 7,
+                  "limit": 7,
+                  "lead": 1
+                },
+                {
+                  "gamemode": "HPT",
+                  "unit": "ticks",
+                  "name": "Hardpoint",
+                  "countsMargin": false,
+                  "allowRuling": false,
+                  "target": 150,
+                  "limit": 150,
+                  "lead": 1
+                },
+                {
+                  "gamemode": "SKM",
+                  "unit": "rounds",
+                  "name": "Skirmish",
+                  "countsMargin": true,
+                  "allowRuling": false,
+                  "target": 7,
+                  "limit": 7,
+                  "lead": 1
+                }
+              ]
+            },
+            {
+              "stageId": "finals",
+              "defaultGamemode": "SKM",
+              "bestOf": 1,
+              "games": [
+                {
+                  "gamemode": "SKM",
+                  "unit": "rounds",
+                  "name": "Skirmish",
+                  "countsMargin": true,
+                  "allowRuling": false,
+                  "target": 7,
+                  "limit": 7,
+                  "lead": 1
+                }
+              ]
+            }
+          ]
         }
       }
     },
@@ -718,7 +1081,107 @@
       "method": "GET",
       "path": "/public/v1/leagues/nacl/tournaments/9f6d2a70-0000-4000-8000-000000000000/matches",
       "responseBody": {
-        "matches": []
+        "matches": [
+          {
+            "id": "9f6d2a70-0000-4000-8000-000000000002",
+            "stage": "Swiss",
+            "stageId": "swiss",
+            "group": null,
+            "round": 1,
+            "status": "completed",
+            "scheduledAt": null,
+            "streamUrl": null,
+            "sides": [
+              {
+                "participantId": "9f6d2a70-0000-4000-8000-000000000000",
+                "name": "Hollow Crown",
+                "score": 2
+              },
+              {
+                "participantId": "9f6d2a70-0000-4000-8000-000000000001",
+                "name": "Ironclad",
+                "score": 1
+              }
+            ],
+            "winnerParticipantId": "9f6d2a70-0000-4000-8000-000000000000",
+            "assignment": {
+              "id": "mixed-week-1",
+              "sides": [
+                "9f6d2a70-0000-4000-8000-000000000000",
+                "9f6d2a70-0000-4000-8000-000000000001"
+              ],
+              "winsNeeded": 2,
+              "defaultGamemode": "SKM",
+              "games": [
+                {
+                  "ref": "mixed-game-1",
+                  "gamemode": "SKM",
+                  "unit": "rounds",
+                  "name": "Skirmish",
+                  "countsMargin": true,
+                  "allowRuling": false,
+                  "target": 7,
+                  "limit": 7,
+                  "lead": 1
+                },
+                {
+                  "ref": "mixed-game-2",
+                  "gamemode": "HPT",
+                  "unit": "ticks",
+                  "name": "Hardpoint",
+                  "countsMargin": false,
+                  "allowRuling": false,
+                  "target": 150,
+                  "limit": 150,
+                  "lead": 1
+                },
+                {
+                  "ref": "mixed-game-3",
+                  "gamemode": "SKM",
+                  "unit": "rounds",
+                  "name": "Skirmish",
+                  "countsMargin": true,
+                  "allowRuling": false,
+                  "target": 7,
+                  "limit": 7,
+                  "lead": 1
+                }
+              ]
+            },
+            "award": {
+              "status": "complete",
+              "winnerId": "9f6d2a70-0000-4000-8000-000000000000",
+              "score": [
+                2,
+                1
+              ],
+              "points": [
+                "24",
+                "9"
+              ],
+              "reason": "played",
+              "breakdown": {
+                "match": [
+                  "3",
+                  "0"
+                ],
+                "gameWins": [
+                  "4",
+                  "2"
+                ],
+                "units": [
+                  "14",
+                  "7"
+                ],
+                "bonus": [
+                  "3",
+                  "0"
+                ],
+                "withheld": null
+              }
+            }
+          }
+        ]
       }
     },
     {
@@ -726,7 +1189,37 @@
       "method": "GET",
       "path": "/public/v1/leagues/nacl/tournaments/9f6d2a70-0000-4000-8000-000000000000/standings",
       "responseBody": {
-        "groups": []
+        "groups": [
+          {
+            "name": "Swiss",
+            "stageId": "swiss",
+            "cutOrder": "custom",
+            "standings": [
+              {
+                "participantId": "9f6d2a70-0000-4000-8000-000000000000",
+                "name": "Hollow Crown",
+                "position": 1,
+                "played": 2,
+                "wins": 2,
+                "losses": 0,
+                "draws": 0,
+                "points": 6,
+                "scoreFor": 4,
+                "scoreAgainst": 2,
+                "exactPoints": "40.125",
+                "exactBuchholz": "10.000001",
+                "exactSonnebornBerger": "9.0000005"
+              }
+            ]
+          },
+          {
+            "name": "Pool B",
+            "stageId": "groups",
+            "group": "2",
+            "cutOrder": "standard",
+            "standings": []
+          }
+        ]
       }
     },
     {
@@ -782,7 +1275,43 @@
       "requestBody": {
         "winnerRosterId": "9f6d2a70-0000-4000-8000-000000000000",
         "winnerScore": 2,
-        "loserScore": 1
+        "loserScore": 1,
+        "scorecard": {
+          "id": "mixed-week-1",
+          "sides": [
+            "9f6d2a70-0000-4000-8000-000000000000",
+            "9f6d2a70-0000-4000-8000-000000000001"
+          ],
+          "games": [
+            {
+              "ref": "mixed-game-1",
+              "gamemode": "SKM",
+              "unit": "rounds",
+              "scores": [
+                7,
+                3
+              ]
+            },
+            {
+              "ref": "mixed-game-2",
+              "gamemode": "HPT",
+              "unit": "ticks",
+              "scores": [
+                90,
+                150
+              ]
+            },
+            {
+              "ref": "mixed-game-3",
+              "gamemode": "SKM",
+              "unit": "rounds",
+              "scores": [
+                7,
+                4
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -799,5 +1328,47 @@
         "error": null
       }
     }
-  ]
+  ],
+  "scoring": {
+    "correctedAward": {
+      "status": "complete",
+      "winnerId": "9f6d2a70-0000-4000-8000-000000000000",
+      "score": [
+        2,
+        1
+      ],
+      "points": [
+        "24",
+        "8"
+      ],
+      "reason": "played",
+      "breakdown": {
+        "match": [
+          "3",
+          "0"
+        ],
+        "gameWins": [
+          "4",
+          "2"
+        ],
+        "units": [
+          "14",
+          "6"
+        ],
+        "bonus": [
+          "3",
+          "0"
+        ],
+        "withheld": null
+      }
+    },
+    "forbidden": {
+      "error": "forbidden",
+      "message": "This key needs permission for every Game on the scorecard."
+    },
+    "missing": {
+      "status": "failed",
+      "error": "Report the scores of each Game using the published gamemodes."
+    }
+  }
 }

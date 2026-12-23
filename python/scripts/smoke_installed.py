@@ -21,6 +21,8 @@ from heir import (
     HeirMatchMap,
     HeirMatchPlayer,
     HeirProtocolError,
+    MatchScorecard,
+    ScorecardGame,
     __version__,
 )
 
@@ -61,6 +63,12 @@ def main() -> None:
     assert installed.version == __version__
     assert Path(str(installed.locate_file("heir/py.typed"))).is_file()
     assert HeirMatchFile.__module__ == "heir.models.stats"
+    scorecard = MatchScorecard(
+        id="match",
+        sides=["a", "b"],
+        games=[ScorecardGame(ref="game-1", gamemode="SKM", unit="rounds", scores=[7, 4])],
+    )
+    assert scorecard.games[0].scores == [7, 4]
     assert issubclass(HeirInputError, Exception) and issubclass(HeirProtocolError, Exception)
     with httpx.Client(transport=httpx.MockTransport(respond)) as http, Heir(http_client=http) as client:
         assert client.league("nacl").player("mordhau", "player").player is None

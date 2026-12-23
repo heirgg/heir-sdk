@@ -31,7 +31,8 @@ MODELS = HERE.parent / "src" / "heir" / "models"
 DOCUMENTS = [
     # The error envelopes are written by hand (HeirAPIError), so both documents' `Error` schemas are left out.
     ("public-openapi.json", "public", ["Error", "LeagueError"]),
-    ("stat-submission-openapi.json", "stats", ["Error"]),
+    # Reuse the League discovery model for rules returned by the stats catalog.
+    ("stat-submission-openapi.json", "stats", ["Error", "GamemodeScoringRules"]),
 ]
 PRIMITIVES = {"string", "number", "integer", "boolean"}
 CONSTRAINTS = (
@@ -86,6 +87,7 @@ def generate(path: Path, exclude: list[str], names: dict[str, str]) -> str:
         schemas.pop(name, None)
     reshape(schemas, names)
     doc.pop("paths", None)
+    mapping = ["--external-ref-mapping", "public-openapi.json=heir.models.public"]
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder) / path.name
         source.write_text(json.dumps(doc))
@@ -118,6 +120,7 @@ def generate(path: Path, exclude: list[str], names: dict[str, str]) -> str:
                 "--disable-timestamp",
                 "--base-class",
                 "heir.models._base.HeirModel",
+                *(mapping if "GamemodeScoringRules" in exclude else []),
             ],
             check=True,
             capture_output=True,
@@ -157,8 +160,10 @@ def place(schemas: Schema, names: dict[str, str], path: str, auto_name: str, slo
     inner, set_ref = unwrap_nullable(slot)
     collapse(inner)
     if "$ref" in inner:
+        if inner["$ref"] == "#/components/schemas/GamemodeScoringRules" and "GamemodeScoringRules" not in schemas:
+            inner["$ref"] = "public-openapi.json" + inner["$ref"]
         return
-    if inner.get("type") == "array" and isinstance(inner.get("items"), dict):
+    if inner.get("type") in ("array", ["array", "null"]) and isinstance(inner.get("items"), dict):
         unconstrain(inner["items"])
         place(schemas, names, f"{path}[]", auto_name + "Item", inner["items"])
     values = inner.get("additionalProperties")

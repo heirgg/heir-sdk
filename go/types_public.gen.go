@@ -51,6 +51,42 @@ func (e ChangeResponseStatus) Valid() bool {
 	}
 }
 
+// Defines values for GamemodeScoringRulesScoring.
+const (
+	GamemodeScoringRulesScoringCustom   GamemodeScoringRulesScoring = "custom"
+	GamemodeScoringRulesScoringStandard GamemodeScoringRulesScoring = "standard"
+)
+
+// Valid indicates whether the value is a known member of the GamemodeScoringRulesScoring enum.
+func (e GamemodeScoringRulesScoring) Valid() bool {
+	switch e {
+	case GamemodeScoringRulesScoringCustom:
+		return true
+	case GamemodeScoringRulesScoringStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for HonoursResponseSeasonsItemChampionsItemKind.
+const (
+	HonoursResponseSeasonsItemChampionsItemKindPlayer HonoursResponseSeasonsItemChampionsItemKind = "player"
+	HonoursResponseSeasonsItemChampionsItemKindRoster HonoursResponseSeasonsItemChampionsItemKind = "roster"
+)
+
+// Valid indicates whether the value is a known member of the HonoursResponseSeasonsItemChampionsItemKind enum.
+func (e HonoursResponseSeasonsItemChampionsItemKind) Valid() bool {
+	switch e {
+	case HonoursResponseSeasonsItemChampionsItemKindPlayer:
+		return true
+	case HonoursResponseSeasonsItemChampionsItemKindRoster:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ItemLasts.
 const (
 	ItemLastsPermanent      ItemLasts = "permanent"
@@ -117,6 +153,45 @@ func (e LookupStatus) Valid() bool {
 	case LookupStatusFound:
 		return true
 	case LookupStatusUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MatchAwardReason.
+const (
+	MatchAwardReasonBye     MatchAwardReason = "bye"
+	MatchAwardReasonForfeit MatchAwardReason = "forfeit"
+	MatchAwardReasonPlayed  MatchAwardReason = "played"
+	MatchAwardReasonRuling  MatchAwardReason = "ruling"
+)
+
+// Valid indicates whether the value is a known member of the MatchAwardReason enum.
+func (e MatchAwardReason) Valid() bool {
+	switch e {
+	case MatchAwardReasonBye:
+		return true
+	case MatchAwardReasonForfeit:
+		return true
+	case MatchAwardReasonPlayed:
+		return true
+	case MatchAwardReasonRuling:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MatchAwardStatus.
+const (
+	MatchAwardStatusComplete MatchAwardStatus = "complete"
+)
+
+// Valid indicates whether the value is a known member of the MatchAwardStatus enum.
+func (e MatchAwardStatus) Valid() bool {
+	switch e {
+	case MatchAwardStatusComplete:
 		return true
 	default:
 		return false
@@ -255,6 +330,27 @@ func (e RosterResponseReservesItemSeat) Valid() bool {
 	case RosterResponseReservesItemSeatReserve:
 		return true
 	case RosterResponseReservesItemSeatRostered:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ScoreUnit.
+const (
+	ScoreUnitPoints ScoreUnit = "points"
+	ScoreUnitRounds ScoreUnit = "rounds"
+	ScoreUnitTicks  ScoreUnit = "ticks"
+)
+
+// Valid indicates whether the value is a known member of the ScoreUnit enum.
+func (e ScoreUnit) Valid() bool {
+	switch e {
+	case ScoreUnitPoints:
+		return true
+	case ScoreUnitRounds:
+		return true
+	case ScoreUnitTicks:
 		return true
 	default:
 		return false
@@ -423,6 +519,24 @@ func (e TournamentResponseTournamentStatus) Valid() bool {
 	case TournamentResponseTournamentStatusDraft:
 		return true
 	case TournamentResponseTournamentStatusGroup:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TournamentStandingsResponseGroupsItemCutOrder.
+const (
+	TournamentStandingsResponseGroupsItemCutOrderCustom   TournamentStandingsResponseGroupsItemCutOrder = "custom"
+	TournamentStandingsResponseGroupsItemCutOrderStandard TournamentStandingsResponseGroupsItemCutOrder = "standard"
+)
+
+// Valid indicates whether the value is a known member of the TournamentStandingsResponseGroupsItemCutOrder enum.
+func (e TournamentStandingsResponseGroupsItemCutOrder) Valid() bool {
+	switch e {
+	case TournamentStandingsResponseGroupsItemCutOrderCustom:
+		return true
+	case TournamentStandingsResponseGroupsItemCutOrderStandard:
 		return true
 	default:
 		return false
@@ -819,6 +933,19 @@ func (e WebhookTournamentStartedJSONBodyType) Valid() bool {
 	}
 }
 
+// AssignedGame defines model for AssignedGame.
+type AssignedGame struct {
+	AllowRuling  bool      `json:"allowRuling"`
+	CountsMargin bool      `json:"countsMargin"`
+	Gamemode     string    `json:"gamemode"`
+	Lead         int64     `json:"lead"`
+	Limit        *int64    `json:"limit"`
+	Name         string    `json:"name"`
+	Ref          string    `json:"ref"`
+	Target       *int64    `json:"target"`
+	Unit         ScoreUnit `json:"unit"`
+}
+
 // Category defines model for Category.
 type Category string
 
@@ -866,7 +993,9 @@ type EligibilityVerdict struct {
 
 // Fixture defines model for Fixture.
 type Fixture struct {
-	Code *string `json:"code"`
+	Assignment *MatchAssignmentView `json:"assignment,omitempty"`
+	Award      *MatchAward          `json:"award,omitempty"`
+	Code       *string              `json:"code"`
 
 	// Day The day of the week the schedule put the fixture on, as the schedule names it.
 	Day *string `json:"day,omitempty"`
@@ -907,9 +1036,12 @@ type FixtureChangeResponse struct {
 // FixtureCreateRequest defines model for FixtureCreateRequest.
 type FixtureCreateRequest struct {
 	// Day A day the week's schedule plays on, as fixtures name it.
-	Day       string `json:"day"`
-	RosterAId string `json:"rosterAId"`
-	RosterBId string `json:"rosterBId"`
+	Day string `json:"day"`
+
+	// GamemodeRotation Override this week’s Game order. A Custom default must already be approved for Season points.
+	GamemodeRotation *GamemodeRotation `json:"gamemodeRotation,omitempty"`
+	RosterAId        string            `json:"rosterAId"`
+	RosterBId        string            `json:"rosterBId"`
 
 	// Slot The time slot of that day, from 0.
 	Slot int64 `json:"slot"`
@@ -929,8 +1061,11 @@ type FixtureResultRequest struct {
 	ForfeitedRosterID *string `json:"forfeitedRosterId,omitempty"`
 	Gamemode          *string `json:"gamemode,omitempty"`
 	LoserScore        int64   `json:"loserScore"`
-	WinnerRosterID    string  `json:"winnerRosterId"`
-	WinnerScore       int64   `json:"winnerScore"`
+
+	// Scorecard Required for a played result when the Fixture has an assignment. Copy its ID, sides and ordered Game references.
+	Scorecard      *MatchScorecard `json:"scorecard,omitempty"`
+	WinnerRosterID string          `json:"winnerRosterId"`
+	WinnerScore    int64           `json:"winnerScore"`
 }
 
 // FixtureRoster defines model for FixtureRoster.
@@ -950,12 +1085,42 @@ type FixtureUpdateRequest struct {
 
 // FixturesResponse defines model for FixturesResponse.
 type FixturesResponse struct {
-	Fixtures  []Fixture `json:"fixtures"`
-	HasMore   bool      `json:"hasMore"`
-	NextToken *string   `json:"nextToken"`
-	Page      int64     `json:"page"`
-	PageSize  int64     `json:"pageSize"`
+	Fixtures []Fixture `json:"fixtures"`
+	HasMore  bool      `json:"hasMore"`
+
+	// ManagedSeason Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.
+	ManagedSeason *FixturesResponseManagedSeason `json:"managedSeason,omitempty"`
+	NextToken     *string                        `json:"nextToken"`
+	Page          int64                          `json:"page"`
+	PageSize      int64                          `json:"pageSize"`
 }
+
+// FixturesResponseManagedSeason defines model for FixturesResponseManagedSeason.
+type FixturesResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// GamemodeRotation defines model for GamemodeRotation.
+type GamemodeRotation struct {
+	DefaultGamemode string         `json:"defaultGamemode"`
+	Games           []RotationGame `json:"games,omitempty"`
+	WinsNeeded      int64          `json:"winsNeeded"`
+}
+
+// GamemodeScoringRules defines model for GamemodeScoringRules.
+type GamemodeScoringRules struct {
+	AllowRuling *bool                       `json:"allowRuling,omitempty"`
+	Lead        *int64                      `json:"lead,omitempty"`
+	Limit       *int64                      `json:"limit,omitempty"`
+	RoundsToWin *int64                      `json:"roundsToWin,omitempty"`
+	ScoreUnit   *ScoreUnit                  `json:"scoreUnit,omitempty"`
+	Scoring     GamemodeScoringRulesScoring `json:"scoring"`
+	Target      *int64                      `json:"target,omitempty"`
+}
+
+// GamemodeScoringRulesScoring defines model for GamemodeScoringRules.Scoring.
+type GamemodeScoringRulesScoring string
 
 // HonoursResponse defines model for HonoursResponse.
 type HonoursResponse struct {
@@ -972,10 +1137,20 @@ type HonoursResponseSeasonsItem struct {
 
 // HonoursResponseSeasonsItemChampionsItem defines model for HonoursResponseSeasonsItemChampionsItem.
 type HonoursResponseSeasonsItemChampionsItem struct {
-	Name     string  `json:"name"`
-	Region   *string `json:"region"`
-	RosterID string  `json:"rosterId"`
+	// Kind What competed for the title: a Roster, or a Player in a Season where Players enter on their own.
+	Kind   *HonoursResponseSeasonsItemChampionsItemKind `json:"kind,omitempty"`
+	Name   string                                       `json:"name"`
+	Region *string                                      `json:"region"`
+
+	// RosterID Null for a Player champion, who has no Roster in that Season.
+	RosterID *string `json:"rosterId"`
+
+	// Title The title awarded, for a Season run from Manage. Its region is null.
+	Title *string `json:"title,omitempty"`
 }
+
+// HonoursResponseSeasonsItemChampionsItemKind What competed for the title: a Roster, or a Player in a Season where Players enter on their own.
+type HonoursResponseSeasonsItemChampionsItemKind string
 
 // HonoursResponseTournamentsItem defines model for HonoursResponseTournamentsItem.
 type HonoursResponseTournamentsItem struct {
@@ -1064,16 +1239,25 @@ type LeaderboardResponse struct {
 	Category string `json:"category"`
 
 	// Cohort For heirRating while a League formula rates the gamemode and its ratings are built: the Players it compares and the minimum before anyone is rated. Absent otherwise.
-	Cohort            *LeaderboardRatingCohort `json:"cohort,omitempty"`
-	Entries           []LeaderboardEntry       `json:"entries"`
-	Gamemode          *string                  `json:"gamemode,omitempty"`
-	HasMore           bool                     `json:"hasMore"`
-	Metric            string                   `json:"metric"`
-	NextToken         *string                  `json:"nextToken"`
-	Page              int64                    `json:"page"`
-	PageSize          int64                    `json:"pageSize"`
-	SnapshotAt        time.Time                `json:"snapshotAt"`
-	SnapshotExpiresAt time.Time                `json:"snapshotExpiresAt"`
+	Cohort   *LeaderboardRatingCohort `json:"cohort,omitempty"`
+	Entries  []LeaderboardEntry       `json:"entries"`
+	Gamemode *string                  `json:"gamemode,omitempty"`
+	HasMore  bool                     `json:"hasMore"`
+
+	// ManagedSeason Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.
+	ManagedSeason     *LeaderboardResponseManagedSeason `json:"managedSeason,omitempty"`
+	Metric            string                            `json:"metric"`
+	NextToken         *string                           `json:"nextToken"`
+	Page              int64                             `json:"page"`
+	PageSize          int64                             `json:"pageSize"`
+	SnapshotAt        time.Time                         `json:"snapshotAt"`
+	SnapshotExpiresAt time.Time                         `json:"snapshotExpiresAt"`
+}
+
+// LeaderboardResponseManagedSeason defines model for LeaderboardResponseManagedSeason.
+type LeaderboardResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // LeaderboardStatDirection defines model for LeaderboardStatDirection.
@@ -1110,7 +1294,7 @@ type LeagueConfigResponse struct {
 	Recognition    *LeagueRecognition `json:"recognition,omitempty"`
 	Season         *int64             `json:"season"`
 
-	// StandingsOrder How standings rows are ordered: record (games played this Season, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).
+	// StandingsOrder Default League order. Options are record (played, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).
 	StandingsOrder *StandingsOrder `json:"standingsOrder,omitempty"`
 
 	// TeamMMRByGamemode Where teamMmrSource is roster: whether each Roster also has a Team MMR per gamemode. Always false where teamMmrSource is players.
@@ -1140,6 +1324,7 @@ type LeagueGamemode struct {
 	// LeaderboardStats Visible ranked Player stats for this gamemode. Send gamemode, metric=stat and the stat key. Counters sum and gauges average measured values.
 	LeaderboardStats []LeagueLeaderboardStat `json:"leaderboardStats,omitempty"`
 	Name             string                  `json:"name"`
+	Rules            *GamemodeScoringRules   `json:"rules,omitempty"`
 }
 
 // LeagueItem defines model for LeagueItem.
@@ -1210,15 +1395,55 @@ type LookupStatus string
 
 // Match defines model for Match.
 type Match struct {
+	Award *MatchAward `json:"award,omitempty"`
+
+	// AwardSides Roster IDs in the exact order used by the award and breakdown.
+	AwardSides []string `json:"awardSides,omitempty"`
+
 	// Games The maps that count, in play order. An official result lists the maps of the approved tracked matches and recordings that settled it (each names this result as its `officialMatchId`), empty when none did or their stats are past the League's retention.
 	Games           []MatchGame  `json:"games"`
 	ID              string       `json:"id"`
 	Kind            MatchKind    `json:"kind"`
 	OfficialMatchID *string      `json:"officialMatchId"`
 	PlayedAt        *string      `json:"playedAt"`
+	PointsSeason    *int64       `json:"pointsSeason,omitempty"`
 	RatingStatus    RatingStatus `json:"ratingStatus"`
 	Result          *MatchResult `json:"result"`
 	Status          string       `json:"status"`
+}
+
+// MatchAssignmentView defines model for MatchAssignmentView.
+type MatchAssignmentView struct {
+	DefaultGamemode string         `json:"defaultGamemode"`
+	Games           []AssignedGame `json:"games"`
+	ID              string         `json:"id"`
+	Sides           []string       `json:"sides"`
+	WinsNeeded      int64          `json:"winsNeeded"`
+}
+
+// MatchAward defines model for MatchAward.
+type MatchAward struct {
+	Breakdown MatchAwardBreakdown `json:"breakdown"`
+	Points    []string            `json:"points"`
+	Reason    MatchAwardReason    `json:"reason"`
+	Score     []int64             `json:"score"`
+	Status    MatchAwardStatus    `json:"status"`
+	WinnerID  string              `json:"winnerId"`
+}
+
+// MatchAwardReason defines model for MatchAward.Reason.
+type MatchAwardReason string
+
+// MatchAwardStatus defines model for MatchAward.Status.
+type MatchAwardStatus string
+
+// MatchAwardBreakdown defines model for MatchAwardBreakdown.
+type MatchAwardBreakdown struct {
+	Bonus    []string `json:"bonus"`
+	GameWins []string `json:"gameWins"`
+	Match    []string `json:"match"`
+	Units    []string `json:"units"`
+	Withheld *string  `json:"withheld"`
 }
 
 // MatchGame defines model for MatchGame.
@@ -1255,6 +1480,13 @@ type MatchResult struct {
 	WinnerScore    int64  `json:"winnerScore"`
 }
 
+// MatchScorecard defines model for MatchScorecard.
+type MatchScorecard struct {
+	Games []ScorecardGame `json:"games"`
+	ID    string          `json:"id"`
+	Sides []string        `json:"sides"`
+}
+
 // Member defines model for Member.
 type Member struct {
 	// DiscordUserID Only with a developer key that has the read scope.
@@ -1281,11 +1513,20 @@ type MemberRoster struct {
 
 // MembersResponse defines model for MembersResponse.
 type MembersResponse struct {
-	HasMore  bool     `json:"hasMore"`
-	Members  []Member `json:"members"`
-	Page     int64    `json:"page"`
-	PageSize int64    `json:"pageSize"`
-	Total    int64    `json:"total"`
+	HasMore bool `json:"hasMore"`
+
+	// ManagedSeason Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.
+	ManagedSeason *MembersResponseManagedSeason `json:"managedSeason,omitempty"`
+	Members       []Member                      `json:"members"`
+	Page          int64                         `json:"page"`
+	PageSize      int64                         `json:"pageSize"`
+	Total         int64                         `json:"total"`
+}
+
+// MembersResponseManagedSeason defines model for MembersResponseManagedSeason.
+type MembersResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // Player defines model for Player.
@@ -1386,10 +1627,19 @@ type PlayerRoster struct {
 
 // PlayerStatsResponse defines model for PlayerStatsResponse.
 type PlayerStatsResponse struct {
-	Category string             `json:"category"`
-	Player   *Player            `json:"player"`
-	Record   *PlayerRecord      `json:"record"`
-	Totals   map[string]float64 `json:"totals"`
+	Category string `json:"category"`
+
+	// ManagedSeason Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.
+	ManagedSeason *PlayerStatsResponseManagedSeason `json:"managedSeason,omitempty"`
+	Player        *Player                           `json:"player"`
+	Record        *PlayerRecord                     `json:"record"`
+	Totals        map[string]float64                `json:"totals"`
+}
+
+// PlayerStatsResponseManagedSeason defines model for PlayerStatsResponseManagedSeason.
+type PlayerStatsResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // Rank defines model for Rank.
@@ -1430,17 +1680,22 @@ type RatingStatus string
 
 // Result defines model for Result.
 type Result struct {
-	FixtureID *string `json:"fixtureId"`
+	Award *MatchAward `json:"award,omitempty"`
+
+	// AwardSides Roster IDs in the exact order used by the award and breakdown.
+	AwardSides []string `json:"awardSides,omitempty"`
+	FixtureID  *string  `json:"fixtureId"`
 
 	// Forfeit True when the loser forfeited rather than played.
 	Forfeit bool `json:"forfeit"`
 
 	// ID The result's id. Pass it to the match read for its maps and stats.
-	ID         string      `json:"id"`
-	Loser      ResultLoser `json:"loser"`
-	LoserScore int64       `json:"loserScore"`
-	PlayedAt   string      `json:"playedAt"`
-	Season     *int64      `json:"season"`
+	ID           string      `json:"id"`
+	Loser        ResultLoser `json:"loser"`
+	LoserScore   int64       `json:"loserScore"`
+	PlayedAt     string      `json:"playedAt"`
+	PointsSeason *int64      `json:"pointsSeason,omitempty"`
+	Season       *int64      `json:"season"`
 
 	// Source What the result settled: a schedule fixture, a tournament match, or a result reported on its own.
 	Source      ResultSource      `json:"source"`
@@ -1472,10 +1727,19 @@ type ResultWinner struct {
 
 // ResultsResponse defines model for ResultsResponse.
 type ResultsResponse struct {
-	HasMore  bool     `json:"hasMore"`
-	Page     int64    `json:"page"`
-	PageSize int64    `json:"pageSize"`
-	Results  []Result `json:"results"`
+	HasMore bool `json:"hasMore"`
+
+	// ManagedSeason Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.
+	ManagedSeason *ResultsResponseManagedSeason `json:"managedSeason,omitempty"`
+	Page          int64                         `json:"page"`
+	PageSize      int64                         `json:"pageSize"`
+	Results       []Result                      `json:"results"`
+}
+
+// ResultsResponseManagedSeason defines model for ResultsResponseManagedSeason.
+type ResultsResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // Roster defines model for Roster.
@@ -1572,13 +1836,20 @@ type RostersResponse struct {
 	Rosters   []Roster `json:"rosters"`
 }
 
+// RotationGame defines model for RotationGame.
+type RotationGame struct {
+	CountsMargin *bool   `json:"countsMargin,omitempty"`
+	Gamemode     *string `json:"gamemode,omitempty"`
+}
+
 // ScheduleWeek defines model for ScheduleWeek.
 type ScheduleWeek struct {
 	Cancelled int64 `json:"cancelled"`
 
 	// FirstAt The earliest scheduled time in the week.
-	FirstAt  *string `json:"firstAt"`
-	Fixtures int64   `json:"fixtures"`
+	FirstAt          *string           `json:"firstAt"`
+	Fixtures         int64             `json:"fixtures"`
+	GamemodeRotation *GamemodeRotation `json:"gamemodeRotation,omitempty"`
 
 	// LastAt The latest scheduled time in the week.
 	LastAt  *string  `json:"lastAt"`
@@ -1598,6 +1869,17 @@ type SchedulesResponse struct {
 	Weeks     []ScheduleWeek `json:"weeks"`
 }
 
+// ScoreUnit defines model for ScoreUnit.
+type ScoreUnit string
+
+// ScorecardGame defines model for ScorecardGame.
+type ScorecardGame struct {
+	Gamemode string    `json:"gamemode"`
+	Ref      string    `json:"ref"`
+	Scores   []int64   `json:"scores"`
+	Unit     ScoreUnit `json:"unit"`
+}
+
 // SeasonsResponse defines model for SeasonsResponse.
 type SeasonsResponse struct {
 	Seasons []SeasonsResponseSeasonsItem `json:"seasons"`
@@ -1611,6 +1893,26 @@ type SeasonsResponseSeasonsItem struct {
 	StartedAt *string `json:"startedAt"`
 }
 
+// StageGame defines model for StageGame.
+type StageGame struct {
+	AllowRuling  bool      `json:"allowRuling"`
+	CountsMargin bool      `json:"countsMargin"`
+	Gamemode     string    `json:"gamemode"`
+	Lead         int64     `json:"lead"`
+	Limit        *int64    `json:"limit"`
+	Name         string    `json:"name"`
+	Target       *int64    `json:"target"`
+	Unit         ScoreUnit `json:"unit"`
+}
+
+// StageRotation The published Game order for a tournament stage. Use the Match assignment for reporting references.
+type StageRotation struct {
+	BestOf          int64       `json:"bestOf"`
+	DefaultGamemode string      `json:"defaultGamemode"`
+	Games           []StageGame `json:"games"`
+	StageID         string      `json:"stageId"`
+}
+
 // Standing defines model for Standing.
 type Standing struct {
 	Losses      int64  `json:"losses"`
@@ -1620,8 +1922,11 @@ type Standing struct {
 	RosterID    string `json:"rosterId"`
 	RoundsLost  int64  `json:"roundsLost"`
 	RoundsWon   int64  `json:"roundsWon"`
-	TeamMMR     int64  `json:"teamMmr"`
-	Wins        int64  `json:"wins"`
+
+	// StandingsPoints Exact Season total. Absent until this Roster has a counted award.
+	StandingsPoints *string `json:"standingsPoints,omitempty"`
+	TeamMMR         int64   `json:"teamMmr"`
+	Wins            int64   `json:"wins"`
 }
 
 // StandingsOrder defines model for StandingsOrder.
@@ -1629,14 +1934,34 @@ type StandingsOrder string
 
 // StandingsResponse defines model for StandingsResponse.
 type StandingsResponse struct {
-	HasMore           bool       `json:"hasMore"`
-	NextToken         *string    `json:"nextToken"`
-	Page              int64      `json:"page"`
-	PageSize          int64      `json:"pageSize"`
-	Season            *int64     `json:"season"`
-	SnapshotAt        time.Time  `json:"snapshotAt"`
-	SnapshotExpiresAt time.Time  `json:"snapshotExpiresAt"`
-	Standings         []Standing `json:"standings"`
+	// FinishedSeason The Season run from Manage that ended last, named until the new Season has a result. Every Roster starts the new one at 0 and 0. Read the champions from honours.
+	FinishedSeason *StandingsResponseFinishedSeason `json:"finishedSeason,omitempty"`
+	HasMore        bool                             `json:"hasMore"`
+
+	// ManagedSeason Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.
+	ManagedSeason     *StandingsResponseManagedSeason `json:"managedSeason,omitempty"`
+	NextToken         *string                         `json:"nextToken"`
+	Page              int64                           `json:"page"`
+	PageSize          int64                           `json:"pageSize"`
+	Season            *int64                          `json:"season"`
+	SnapshotAt        time.Time                       `json:"snapshotAt"`
+	SnapshotExpiresAt time.Time                       `json:"snapshotExpiresAt"`
+	Standings         []Standing                      `json:"standings"`
+}
+
+// StandingsResponseFinishedSeason defines model for StandingsResponseFinishedSeason.
+type StandingsResponseFinishedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+
+	// Season The number to pass as season.
+	Season int64 `json:"season"`
+}
+
+// StandingsResponseManagedSeason defines model for StandingsResponseManagedSeason.
+type StandingsResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // StatAggregation defines model for StatAggregation.
@@ -1688,7 +2013,9 @@ type TournamentMatchesResponse struct {
 
 // TournamentMatchesResponseMatchesItem defines model for TournamentMatchesResponseMatchesItem.
 type TournamentMatchesResponseMatchesItem struct {
-	Group *string `json:"group"`
+	Assignment *MatchAssignmentView `json:"assignment,omitempty"`
+	Award      *MatchAward          `json:"award,omitempty"`
+	Group      *string              `json:"group"`
 
 	// ID The match within the tournament.
 	ID          string                                          `json:"id"`
@@ -1696,6 +2023,7 @@ type TournamentMatchesResponseMatchesItem struct {
 	ScheduledAt *string                                         `json:"scheduledAt"`
 	Sides       []TournamentMatchesResponseMatchesItemSidesItem `json:"sides"`
 	Stage       *string                                         `json:"stage"`
+	StageID     *string                                         `json:"stageId,omitempty"`
 
 	// Status pending, ready, played/completed, bye or cancelled.
 	Status              string  `json:"status"`
@@ -1785,6 +2113,7 @@ type TournamentResponseTournament struct {
 	RegistrationOpensAt  *string                                     `json:"registrationOpensAt"`
 	RulesMd              *string                                     `json:"rulesMd"`
 	SideSize             *int64                                      `json:"sideSize"`
+	StageRotations       []StageRotation                             `json:"stageRotations,omitempty"`
 	StartedAt            *string                                     `json:"startedAt"`
 	StartsAt             *string                                     `json:"startsAt"`
 
@@ -1812,22 +2141,31 @@ type TournamentStandingsResponse struct {
 
 // TournamentStandingsResponseGroupsItem defines model for TournamentStandingsResponseGroupsItem.
 type TournamentStandingsResponseGroupsItem struct {
+	CutOrder  *TournamentStandingsResponseGroupsItemCutOrder       `json:"cutOrder,omitempty"`
+	Group     *string                                              `json:"group,omitempty"`
 	Name      string                                               `json:"name"`
+	StageID   *string                                              `json:"stageId,omitempty"`
 	Standings []TournamentStandingsResponseGroupsItemStandingsItem `json:"standings"`
 }
 
+// TournamentStandingsResponseGroupsItemCutOrder defines model for TournamentStandingsResponseGroupsItem.CutOrder.
+type TournamentStandingsResponseGroupsItemCutOrder string
+
 // TournamentStandingsResponseGroupsItemStandingsItem defines model for TournamentStandingsResponseGroupsItemStandingsItem.
 type TournamentStandingsResponseGroupsItemStandingsItem struct {
-	Draws         int64   `json:"draws"`
-	Losses        int64   `json:"losses"`
-	Name          string  `json:"name"`
-	ParticipantID string  `json:"participantId"`
-	Played        int64   `json:"played"`
-	Points        float64 `json:"points"`
-	Position      int64   `json:"position"`
-	ScoreAgainst  float64 `json:"scoreAgainst"`
-	ScoreFor      float64 `json:"scoreFor"`
-	Wins          int64   `json:"wins"`
+	Draws                int64   `json:"draws"`
+	ExactBuchholz        *string `json:"exactBuchholz,omitempty"`
+	ExactPoints          *string `json:"exactPoints,omitempty"`
+	ExactSonnebornBerger *string `json:"exactSonnebornBerger,omitempty"`
+	Losses               int64   `json:"losses"`
+	Name                 string  `json:"name"`
+	ParticipantID        string  `json:"participantId"`
+	Played               int64   `json:"played"`
+	Points               float64 `json:"points"`
+	Position             int64   `json:"position"`
+	ScoreAgainst         float64 `json:"scoreAgainst"`
+	ScoreFor             float64 `json:"scoreFor"`
+	Wins                 int64   `json:"wins"`
 }
 
 // TournamentsResponse defines model for TournamentsResponse.

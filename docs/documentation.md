@@ -1,6 +1,6 @@
 # Maintain SDK documentation
 
-SDK changes and their documentation belong in the same task. Handwritten guides live in the private `heirgg/docs` repository and are published at `docs.heir.gg/sdk`. Source-derived references live here so this repository's CI can check them without access to the private docs repository.
+SDK changes and their documentation belong in the same task. Handwritten guides live in the private `heirgg/docs` repository and stay out of production while the SDK section is held. Use the repository guides and references until the docs site publishes that section. Source-derived references live here so this repository's CI can check them without access to the private docs repository.
 
 | Language | Site guide directory | Generated reference | Generation command, from this repository |
 | --- | --- | --- | --- |

@@ -3,8 +3,8 @@
   "info": {
     "title": "Heir public API",
     "version": "1.0.0",
-    "summary": "Read League players, ratings, competition and inventory, and check fixture eligibility.",
-    "description": "Read-only calls for connected servers, overlays and other tools. League display reads need no key and work on every plan. Eligibility checks require a League developer key and its gamemode grant.\n\nWithout a key, each address may make 120 League and inventory reads a minute, across every League. To read more, send the League's developer key as `Authorization: Bearer <key>` from your server: reads are then limited per key by the League's plan (Free 120, Pro 600, Ultimate 1,800, Enterprise 6,000 or as agreed), wherever the key is called from. A key reads only its own League. Never put a key in a game client or browser.\n\nInventory calls require Pro or above and an open shop. League display reads require an active League. Everything returned by keyless reads is already public on the League's pages.\n\n- **Players are named by game account**, such as a PlayFab ID, never by Discord ID. A Player of a Members-only League has no game account, so match detail gives them a null `identifier`.\n- **Identifiers come back as you sent them, with their canonical form beside them.** Player reads, lookups and eligibility checks echo each `identifier` exactly as sent and add `canonicalIdentifier`, the credential's canonical form (a PlayFab ID in capitals, an Epic name in lower case, a Steam profile URL as its SteamID64). Match detail names Players in that canonical form, so join on `canonicalIdentifier`.\n- **An empty list means there is nothing to show**: the player holds nothing, or has not linked that game account to Heir. The API does not say which.\n- **An item belongs to the player.** A player who left the League, or was banned from it, is still answered with the items they hold.\n- **Match on an item's `key`.** A key never changes once a member holds the item; names and images can.\n- **Answers are cached for a minute**, so a purchase can take that long to appear.\n- **Fields are only ever added** within `/public/v1`. Ignore fields you do not know.\n\n**What a key may do.** An Organizer chooses it when making the key: `stats` submits matches and checks eligibility; `read` adds Discord IDs to Member and Roster reads and downloads the League's data exports; `write` makes changes (fixtures, results, tournament entries) as the Organizer who made the key, checked and recorded as theirs, and stops working if they no longer run the League. Every change needs an `Idempotency-Key` header: retry with the same one and the change is made once.\n\n**Webhooks.** Webhooks come with Ultimate and Enterprise. Organizers can send the League's events to their own https addresses from League settings, Developer. Each delivery is a POST of `{id, type, createdAt, leagueId, data}` with `Heir-Event`, `Heir-Delivery` and `Heir-Signature: t=<unix>,v1=<hex>` headers, where `v1` is the HMAC-SHA256 of `<t>.<body>` with the webhook's secret. Answer with any 2xx within 10 seconds; anything else is retried, 30 seconds apart and doubling up to 6 hours, for 12 tries in all (about 14 hours), and a webhook that fails 50 times in a row is paused. Events usually arrive within a minute; use `id` to ignore a repeat. On a lower plan a League keeps its webhooks and can still remove them, but nothing is sent to them, events queued before are dropped, and nothing that happened meanwhile is sent after an upgrade."
+    "summary": "Read League data, manage fixtures and tournament entries, or subscribe to webhooks.",
+    "description": "Send requests from your server using an active developer key from the League. Eligibility checks also require the stats permission and access to the gamemode.\n\nSend `Authorization: Bearer <key>` from your server. Reads are limited per key by the League's plan (Free 120, Pro 600, Ultimate 1,800, Enterprise 6,000 or as agreed), wherever the key is called from. A key reads only its own League. Never put a key in a game client or browser.\n\nInventory calls require an open shop and inventory access. League display reads require an active League. Only keys with the read scope can retrieve private fields.\n\n- Players are named by game account, such as a PlayFab ID, never by Discord ID. A Player of a Members-only League has no game account, so match detail gives them a null `identifier`.\n- Identifiers come back as you sent them, with their canonical form beside them. Player reads, lookups and eligibility checks echo each `identifier` exactly as sent and add `canonicalIdentifier`, the credential's canonical form (a PlayFab ID in capitals, an Epic name in lower case, a Steam profile URL as its SteamID64). Match detail names Players in that canonical form, so join on `canonicalIdentifier`.\n- An empty list means there is nothing to show: the player holds nothing, or has not linked that game account to Heir. The API does not say which.\n- An item belongs to the player. A player who left the League, or was banned from it, is still answered with the items they hold.\n- Use an item’s `key` to identify it. The key never changes once a member holds the item; names and images can.\n- Revalidate private responses with the same developer key and the ETag when supplied.\n- Fields are only ever added within `/public/v1`. Ignore fields you do not know.\n\nAn Organizer chooses the permissions when creating a key. `stats` submits matches and checks eligibility; `read` adds Discord IDs to Member and Roster reads and downloads the League's data exports; `write` makes changes (fixtures, results, tournament entries) as the Organizer who made the key, checked and recorded as theirs, and stops working if they no longer run the League. Every change needs an `Idempotency-Key` header: retry with the same one and the change is made once.\n\nWebhooks are available on Ultimate and Enterprise. Organizers can send the League's events to their own https addresses from Manage, Developer. Each delivery is a POST of `{id, type, createdAt, leagueId, data}` with `Heir-Event`, `Heir-Delivery` and `Heir-Signature: t=<unix>,v1=<hex>` headers, where `v1` is the HMAC-SHA256 of `<t>.<body>` with the webhook's secret. Answer with any 2xx within 10 seconds; anything else is retried, 30 seconds apart and doubling up to 6 hours, for 12 tries in all (about 14 hours), and a webhook that fails 50 times in a row is paused. Events usually arrive within a minute; use `id` to ignore a repeat. On a lower plan a League keeps its webhooks and can still remove them, but nothing is sent to them, events queued before are dropped, and nothing that happened meanwhile is sent after an upgrade."
   },
   "servers": [
     {
@@ -45,9 +45,8 @@
           "League"
         ],
         "summary": "One player's ratings",
-        "description": "Read a current Member by linked game ID for nameplates and player cards. Unknown, unlinked, transferred and departed identities return player: null. MMR and the 0–100 Heir Rating are separate; each carries its actual scope and provisional flag.",
+        "description": "Look up a current Member by linked game ID for a nameplate or Player card. Unknown, unlinked, transferred and departed identities return player: null. MMR and the 0 to 100 Heir Rating are separate; each carries its actual scope and provisional flag.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -201,9 +200,8 @@
           "League"
         ],
         "summary": "Many players' ratings",
-        "description": "Look up up to 100 game IDs in one request. Each input has an ordered result, including duplicates and unavailable identities. Keep SteamID64 values as strings. Category and gamemode belong in the body. No data is written.",
+        "description": "Look up as many as 100 game IDs in one request. Each input has an ordered result, including duplicates and unavailable identities. Keep SteamID64 values as strings. Category and gamemode belong in the body. No data is written.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -341,9 +339,8 @@
           "League"
         ],
         "summary": "Player statistics",
-        "description": "Read the Player's League win/loss record and stored numeric performance totals for the selected scope. The record is the overall League record, regardless of scope. For a named gamemode, totals use its visible leaderboard stats, including a League formula's underlying measurements. Totals are null when unavailable.",
+        "description": "Check a Player's League record and performance totals for the selected scope. The record is the overall League record, regardless of scope. managedSeason names a Season run from Manage, whose results the record doesn't count yet. For a named gamemode, totals use its visible leaderboard stats, including a League formula's underlying measurements. Totals are null when unavailable.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -497,9 +494,8 @@
           "League"
         ],
         "summary": "Player rated match history",
-        "description": "Read paginated rated results and their MMR changes, newest first. This is rating history: results without an MMR event are not included. sourceKey identifies the rated source; matchId is null for sources without an official fixture result. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
+        "description": "Page through rated results and the MMR change for each Match, newest first. This is rating history: results without an MMR event are not included. sourceKey identifies the rated source; matchId is null for sources without an official fixture result. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -701,9 +697,8 @@
           "League"
         ],
         "summary": "League Rosters",
-        "description": "Read active Rosters with their Team tags, logos, captain and Team MMR for the selected scope. Where the League's config gives teamMmrSource roster, Team MMR is the Roster's own rating and casual has none; with teamMmrByGamemode on, gamemodeTeamMmrs lists each gamemode's. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
+        "description": "List active Rosters with their Team tags, logos, Captains and Team MMR for the selected scope. Where the League's config gives teamMmrSource roster, Team MMR is the Roster's own rating and casual has none; with teamMmrByGamemode on, gamemodeTeamMmrs lists each gamemode's. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -886,9 +881,8 @@
           "League"
         ],
         "summary": "Roster and members",
-        "description": "Read one active Roster, its Team MMR as in the Roster list, and the Players holding a Seat, with their Priority and game account; reserves lists the Team's other Players (reserve or blocked), and is absent for a hidden Team. discordUserId is included only for a developer key with the read scope.",
+        "description": "See who holds a Seat on an active Roster, each Player's Priority and game account, and the same Team MMR as in the Roster list. For public Teams, reserves also lists reserves and blocked Players. Hidden Teams omit that field. discordUserId is included only for a developer key with the read scope.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -1032,9 +1026,8 @@
           "League"
         ],
         "summary": "Player leaderboard",
-        "description": "Read current Members ordered by MMR, Heir Rating, wins, losses or a stat. For metric=stat, use a key in the config's leaderboardStats or pass gamemode and a key in that mode's leaderboardStats. Mode counters sum and gauges average measured values, sorted by the declared direction with shared places for ties. A stat leaderboard can combine a gamemode with a category. Missing values are excluded and provisional ratings are marked. Wins and losses only accept the overall category. For heirRating under a League formula, cohort gives the comparison population and its minimum. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
+        "description": "Rank current Members by MMR, Heir Rating, wins, losses or a stat you choose. For metric=stat, use a key in the config's leaderboardStats or pass gamemode and a key in that mode's leaderboardStats. Mode counters sum and gauges average measured values, sorted by the declared direction with shared places for ties. A stat leaderboard can combine a gamemode with a category. Missing values are excluded and provisional ratings are marked. Wins and losses only accept the overall category. During a Season run from Manage they don't count its results, and managedSeason names it. For heirRating under a League formula, cohort gives the comparison population and its minimum. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -1244,9 +1237,8 @@
           "League"
         ],
         "summary": "Season standings",
-        "description": "Read current-season Roster standings in the League's standings order, standingsOrder in its config: Season record by default, or Team MMR, or results won. Rows arrive in that order and position is the place in it. Changing the order starts a new snapshot straight away, and a nextToken from before the change returns 400 invalid-next-token. Pass season for a past Season's final standings as they were kept when it ended. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
+        "description": "Read current-season Roster standings in the League's standings order, standingsOrder in its config: Season record by default, or Team MMR, or results won. Rows arrive in that order and position is the place in it. The optional standingsPoints is an exact decimal string. Changing the order invalidates earlier nextToken values with 400 invalid-next-token. Pass season for a past Season's final standings as they were kept when it ended. For a Season run from Manage the list is empty and managedSeason names it. After that Season is archived, finishedSeason names it until the new Season has a result. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -1415,9 +1407,8 @@
           "League"
         ],
         "summary": "League fixtures",
-        "description": "Read fixtures in scheduled-time order, oldest first (order=desc for newest first). Defaults to scheduled; filter by played, cancelled or all. Narrow to a time window with from and to, to one schedule week with week (from schedules), or to one Roster with rosterId; a time filter or a week lists every status unless status says otherwise. Each fixture names its week, server location, day and slot. Pagination is zero-based. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
+        "description": "List fixtures by scheduled time, earliest first. Use order=desc for the latest first. Defaults to scheduled; filter by played, cancelled or all. Narrow to a time window with from and to, to one schedule week with week (from schedules), or to one Roster with rosterId; a time filter or a week lists every status unless status says otherwise. Each fixture names its week, server location, day and slot. Pagination is zero-based. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -1640,7 +1631,7 @@
           "Changes"
         ],
         "summary": "Add a fixture",
-        "description": "Add a fixture between two of the League's Rosters to a published schedule week, on a day and slot of that week, as the schedule editor does. Answers 201 with the new fixtureId.",
+        "description": "Schedule two Rosters in an available slot on a day in a published week. Leave gamemodeRotation out to inherit the published week. An override needs permission for every Game. A Custom default must already be approved for Season points. Returns the new fixtureId.",
         "security": [
           {
             "developerKey": []
@@ -1762,9 +1753,8 @@
           "League"
         ],
         "summary": "Schedule weeks",
-        "description": "Read the League's published schedule weeks, newest first, with how many fixtures each has and how many were played or cancelled. Pass a week's week value to fixtures to list it. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1–100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
+        "description": "List published weeks with the latest first. Each week includes the total number of fixtures and counts for played and cancelled fixtures. Pass a week's week value to fixtures to list it. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -1943,9 +1933,8 @@
           "League"
         ],
         "summary": "Results",
-        "description": "Read the League's official results, newest first (order=asc for oldest first): League fixtures, tournament matches and results reported on their own. Filter by from and to, a Roster with rosterId, or a Season with season. Each result links its fixture or tournament; read its maps and stats with the match read. Pagination is zero-based with page; hasMore says whether another page follows.",
+        "description": "List official results for League fixtures, tournament Matches and separately reported results. Use order=asc to start with the oldest result. The default is newest first. Filter by from and to, a Roster with rosterId, or a Season with season. Each result links its fixture or tournament; read its maps and stats with the match read. Pagination is zero-based with page; hasMore says whether another page follows.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -2126,9 +2115,8 @@
           "League"
         ],
         "summary": "Seasons",
-        "description": "Read the League's Seasons with when each started and ended, current first. Pass a number as season to standings or results.",
+        "description": "List Season start and end dates, starting with the current Season. Pass a number as season to standings or results.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -2239,9 +2227,8 @@
           "League"
         ],
         "summary": "Members and Free Agents",
-        "description": "Read the League's Players by name with their Roster, MMR, Heir Rating and record. freeAgent=true lists only Free Agents (no Seat), freeAgent=false only seated Players; lookingForTeam marks a Free Agent with a public Looking for a Team listing. discordUserId is included only for a developer key with the read scope.",
+        "description": "Find Players by name and see their Roster, MMR, Heir Rating and record. freeAgent=true lists only Free Agents (no Seat), freeAgent=false only seated Players; lookingForTeam marks a Free Agent with a public Looking for a Team listing. During a Season run from Manage, wins and losses don't count its results and managedSeason names it. discordUserId is included only for a developer key with the read scope.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -2382,9 +2369,8 @@
           "League"
         ],
         "summary": "Live now",
-        "description": "Read what is being played now: the newest match a Connected server or API key is sending, and a fixture with a stream link in its play window. Both are null when nothing is live.",
+        "description": "Find the latest Match reported by a Connected server or API key and any fixture streaming during its play window. Both are null when nothing is live.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -2495,9 +2481,8 @@
           "League"
         ],
         "summary": "Honours",
-        "description": "Read each past Season's champions and the winners of the League's 50 most recent completed tournaments.",
+        "description": "Find past Season champions and the winners of the last 50 completed tournaments. A Season run from Manage gives each champion the title it won. kind says whether the champion is a Roster or a Player; a Player champion has no rosterId.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -2608,9 +2593,8 @@
           "League"
         ],
         "summary": "Player Heir Rating history",
-        "description": "Read a Player's Heir Rating by day while the League's Heir Rating has history (status ready). Choose a gamemode with gamemode. Unknown or departed identities return status unavailable and no points.",
+        "description": "Get a Player's daily Heir Rating when the League has rating history (status ready). Choose a gamemode with gamemode. Unknown or departed identities return status unavailable and no points.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -2750,9 +2734,8 @@
           "Tournaments"
         ],
         "summary": "Tournaments",
-        "description": "Read the League's tournaments, newest first: those under way, finished and open for sign-ups. A draft with sign-ups closed is not shown. status=scheduled lists those not finished, played those complete, cancelled those cancelled; from and to filter by start time. Pagination is zero-based with page.",
+        "description": "List open, ongoing and completed tournaments, newest first. A draft with sign-ups closed is not shown. status=scheduled lists those not finished, played those complete, cancelled those cancelled; from and to filter by start time. Pagination is zero-based with page.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -2915,9 +2898,8 @@
           "Tournaments"
         ],
         "summary": "One tournament",
-        "description": "Read a tournament's details: status, format, gamemode, sign-up and start times, description, rules and champion.",
+        "description": "Check a tournament's status, format, gamemode, registration and start times, description, rules and champion.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -3037,9 +3019,8 @@
           "Tournaments"
         ],
         "summary": "Tournament participants",
-        "description": "Read a tournament's field with each entry's seed, Roster, Team tag and logo, check-in and Players, then its waitlist and entries dropped at check-in (status).",
+        "description": "Check each entry's seed, Roster, Team tag and logo, check-in and Players. The waitlist and entries dropped at check-in follow the field. Use status to tell them apart.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -3157,7 +3138,7 @@
           "Changes"
         ],
         "summary": "Enter a Roster in a tournament",
-        "description": "Enter one of the League's Rosters in a tournament that has not started, as an Organizer adds one from its field.",
+        "description": "Enter a Roster from this League before the tournament starts.",
         "security": [
           {
             "developerKey": []
@@ -3299,9 +3280,8 @@
           "Tournaments"
         ],
         "summary": "Tournament matches",
-        "description": "Read a tournament's bracket and group matches in play order: stage, group, round, sides with scores, status, time, stream link and winner.",
+        "description": "List bracket and group Matches in play order. Each entry includes the stage, group, round, sides, scores, status, time, stream link and winner.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -3421,9 +3401,8 @@
           "Tournaments"
         ],
         "summary": "Tournament standings",
-        "description": "Read a tournament's group or round-robin tables. Empty for a bracket with no group stage.",
+        "description": "Compare standings within each tournament stage and group. Standard points govern Swiss pairing. Use exactPoints for Custom scoring and cutOrder to identify the qualification basis.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -3543,9 +3522,8 @@
           "Tournaments"
         ],
         "summary": "Tournament placements",
-        "description": "Read a finished tournament's final placements, 1 first. Empty until it is complete.",
+        "description": "List final placements for a completed tournament, starting with the winner. Empty until it is complete.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -3665,9 +3643,8 @@
           "League"
         ],
         "summary": "One fixture",
-        "description": "Read a fixture's Rosters, time, status, stream link and recorded result.",
+        "description": "Check the scheduled time, Rosters, status, stream and result of a single fixture. A published Game rotation includes its frozen assignment. Custom defaults also include the official award once recorded.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -3785,7 +3762,7 @@
           "Changes"
         ],
         "summary": "Move a fixture or set its stream",
-        "description": "Move a scheduled fixture to another day and slot of its week (send both), set or clear its stream link, or both.",
+        "description": "Change the time, stream link or both for a scheduled fixture. To move it within its week, send both day and slot. You can also set or clear the stream link.",
         "security": [
           {
             "developerKey": []
@@ -3915,7 +3892,7 @@
           "Changes"
         ],
         "summary": "Cancel a fixture",
-        "description": "Take a scheduled fixture off its week. Its predictions are refunded and its Captains are told, as when an Organizer removes it.",
+        "description": "Remove a scheduled fixture from its week. Its predictions are refunded and its Captains are told, as when an Organizer removes it.",
         "security": [
           {
             "developerKey": []
@@ -4037,9 +4014,8 @@
           "League"
         ],
         "summary": "Match result",
-        "description": "Read an official result or approved tracked/custom recording by UUID. Pending and rejected recordings are not public. Stat history follows the League's retention allowance. ratingStatus is rated when an MMR event exists, otherwise not-rated; not-rated does not imply a processing failure. Official results return the score, and the per-map Player stats of the approved tracked matches and recordings that settled them; tracked matches and recordings return per-map Player stats. Players are named by canonical identifier, and by their Heir name while they are a Member of the League. Built-in gamemode stats are named by counter, custom gamemode stats by stat key.",
+        "description": "Find an official result or an approved tracking or custom recording by UUID. Pending and rejected recordings are not public. Stat history follows the League's retention allowance. ratingStatus is rated when an MMR event exists, otherwise not-rated; not-rated does not imply a processing failure. Official results return the score, and the per-map Player stats of the approved tracked matches and recordings that settled them; tracked matches and recordings return per-map Player stats. Players are named by canonical identifier, and by their Heir name while they are a Member of the League. Built-in gamemode stats are named by counter, custom gamemode stats by stat key.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -4159,9 +4135,8 @@
           "League"
         ],
         "summary": "League integration config",
-        "description": "Discover game credentials, active gamemodes and their leaderboard stats, rating categories, rank definitions, batch limits and the League's team rating rules: where Team MMR comes from, whether Rosters have a Team MMR per gamemode, the standings order, placement matches and the starting MMR. Rank definitions follow the League's current plan and customization settings.",
+        "description": "Check which game accounts, gamemodes and leaderboard stats your League accepts. The response includes rating categories, rank definitions and batch limits. It also explains how the League calculates Team MMR, whether each Roster has MMR by gamemode, how standings are ordered, how many placement matches count and which MMR Players start with. Rank definitions reflect the League's current plan and settings.",
         "security": [
-          {},
           {
             "developerKey": []
           }
@@ -4186,6 +4161,40 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LeagueConfigResponse"
+                },
+                "example": {
+                  "id": "11111111-1111-4111-8111-111111111111",
+                  "name": "Northern Clash",
+                  "gameKey": "mordhau",
+                  "season": 3,
+                  "credentials": [
+                    {
+                      "key": "mordhau",
+                      "label": "Mordhau",
+                      "idLabel": "PlayFab ID",
+                      "pattern": "^[A-Fa-f0-9]{14,16}$"
+                    }
+                  ],
+                  "categories": [
+                    "overall",
+                    "competitive",
+                    "casual"
+                  ],
+                  "gamemodes": [
+                    {
+                      "key": "custom:22222222-2222-4222-8222-222222222222",
+                      "name": "Doubles"
+                    }
+                  ],
+                  "ranks": null,
+                  "leaderboardMetrics": [
+                    "mmr",
+                    "heirRating",
+                    "wins",
+                    "losses",
+                    "stat"
+                  ],
+                  "batchMax": 100
                 }
               }
             }
@@ -4272,7 +4281,7 @@
           "Eligibility"
         ],
         "summary": "Check fixture eligibility",
-        "description": "Check up to 100 game IDs against a fixture and one of its Rosters using that League's developer key and a granted gamemode. Returns current membership, linked-identity, Roster, ban and block verdicts with machine-readable reasons, never moderation notes. This advisory check does not reserve seats or approve substitute exceptions. Call from your server; never expose the key in a game client or browser. Responses are not cached; API errors are not eligibility verdicts.",
+        "description": "Check up to 100 game IDs for a fixture and one of its Rosters. Use a League key with permission to submit stats for that gamemode. Returns current membership, linked-identity, Roster, ban and block verdicts with machine-readable reasons, never moderation notes. This advisory check does not reserve seats or approve substitute exceptions. Call from your server; never expose the key in a game client or browser. Responses are not cached; API errors are not eligibility verdicts.",
         "security": [
           {
             "developerKey": []
@@ -4411,7 +4420,7 @@
           "Exports"
         ],
         "summary": "Download a data export",
-        "description": "Download one of the League's data exports, the same file an Organizer downloads from League settings, as CSV (default) or JSON. Needs a developer key with the read scope and a plan with data export (Pro and above). The two Tournament datasets need tournamentId. A key may start 6 exports a minute.",
+        "description": "Download the same report an Organizer can get in Manage. Choose CSV (default) or JSON. Needs a developer key with the read scope and a plan with data export (Pro and above). The two Tournament datasets need tournamentId. A key may start 6 exports a minute.",
         "security": [
           {
             "developerKey": []
@@ -4589,7 +4598,7 @@
           "Changes"
         ],
         "summary": "Record a fixture's result",
-        "description": "Record a fixture's official result, or a forfeit with forfeitedRosterId. It runs as the app's own report does: standings, ratings, predictions and announcements follow. Usually completes at once; otherwise poll statusUrl.",
+        "description": "Report the official score for a fixture or use forfeitedRosterId to record a forfeit. When the Fixture has an assignment, copy its ID, ordered sides, Game references, gamemodes and units. Send scores in that side order. The server checks the winner and calculates Season points for Custom defaults. Staff review stays on the web. Poll statusUrl if queued.",
         "security": [
           {
             "developerKey": []
@@ -4731,7 +4740,7 @@
           "Changes"
         ],
         "summary": "How a queued change ended",
-        "description": "Read a queued change's outcome by the id it answered with.",
+        "description": "Use the ID from a queued request to check whether the change has finished.",
         "security": [
           {
             "developerKey": []
@@ -4819,13 +4828,12 @@
           "Inventory"
         ],
         "security": [
-          {},
           {
             "developerKey": []
           }
         ],
         "summary": "One player's items",
-        "description": "Returns the items one game account's owner holds in the League right now. Use it when a player joins your server.",
+        "description": "Check which items a Player owns in this League using their game account ID. Use it when a player joins your server.",
         "parameters": [
           {
             "name": "league",
@@ -4876,11 +4884,11 @@
             "description": "The player's held items. An empty list is a normal answer.",
             "headers": {
               "Cache-Control": {
-                "description": "Answers may be cached for 60 seconds.",
+                "description": "Revalidate private responses with their ETag.",
                 "schema": {
                   "type": "string"
                 },
-                "example": "public, max-age=60, stale-while-revalidate=60"
+                "example": "private, no-cache"
               },
               "ETag": {
                 "description": "Send it back as `If-None-Match` to get `304 Not Modified` when nothing changed.",
@@ -4929,7 +4937,7 @@
             }
           },
           "401": {
-            "description": "The Authorization header is not a valid League developer key. Send a valid key, or no Authorization header to read without one.",
+            "description": "A valid League developer key is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4937,7 +4945,7 @@
                 },
                 "example": {
                   "error": "unauthorized",
-                  "message": "Send a valid League developer key as Authorization: Bearer <key>, or send no Authorization header."
+                  "message": "Send a valid League developer key as Authorization: Bearer <key>."
                 }
               }
             }
@@ -4951,7 +4959,7 @@
                 },
                 "example": {
                   "error": "forbidden",
-                  "message": "This key belongs to another League. Send it only to its own League, or send no key."
+                  "message": "This key belongs to another League."
                 }
               }
             }
@@ -4971,7 +4979,7 @@
             }
           },
           "429": {
-            "description": "Too many requests in the last minute: 120 from one address without a key, or the key's plan allowance with one. Wait and try again; cache answers for a minute instead of asking on every event.",
+            "description": "The key exceeded its per-minute allowance. Wait before retrying.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -4988,7 +4996,7 @@
                 },
                 "example": {
                   "error": "rate-limited",
-                  "message": "Requests without a key are limited to 120 a minute from one address. Try again in a minute, or send a League developer key."
+                  "message": "This API key may make 120 reads a minute. Try again in a minute."
                 }
               }
             }
@@ -5003,13 +5011,12 @@
           "Inventory"
         ],
         "security": [
-          {},
           {
             "developerKey": []
           }
         ],
         "summary": "Many players' items",
-        "description": "Returns the same answer for up to 100 game accounts at once, such as everyone on a server. It reads and never writes; it is a POST only because a long list does not belong in a URL. This call is not cached.",
+        "description": "Check inventory for up to 100 game accounts in one request. It reads and never writes; it is a POST only because a long list does not belong in a URL. This call is not cached.",
         "parameters": [
           {
             "name": "league",
@@ -5096,7 +5103,7 @@
             }
           },
           "401": {
-            "description": "The Authorization header is not a valid League developer key. Send a valid key, or no Authorization header to read without one.",
+            "description": "A valid League developer key is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5104,7 +5111,7 @@
                 },
                 "example": {
                   "error": "unauthorized",
-                  "message": "Send a valid League developer key as Authorization: Bearer <key>, or send no Authorization header."
+                  "message": "Send a valid League developer key as Authorization: Bearer <key>."
                 }
               }
             }
@@ -5118,7 +5125,7 @@
                 },
                 "example": {
                   "error": "forbidden",
-                  "message": "This key belongs to another League. Send it only to its own League, or send no key."
+                  "message": "This key belongs to another League."
                 }
               }
             }
@@ -5138,7 +5145,7 @@
             }
           },
           "429": {
-            "description": "Too many requests in the last minute: 120 from one address without a key, or the key's plan allowance with one. Wait and try again; cache answers for a minute instead of asking on every event.",
+            "description": "The key exceeded its per-minute allowance. Wait before retrying.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -5155,7 +5162,7 @@
                 },
                 "example": {
                   "error": "rate-limited",
-                  "message": "Requests without a key are limited to 120 a minute from one address. Try again in a minute, or send a League developer key."
+                  "message": "This API key may make 120 reads a minute. Try again in a minute."
                 }
               }
             }
@@ -5170,13 +5177,12 @@
           "Inventory"
         ],
         "security": [
-          {},
           {
             "developerKey": []
           }
         ],
         "summary": "A League's items",
-        "description": "Returns every item the League's shop knows, so you can see which keys to expect, and the kinds of game account its inventory calls accept. Archived items and season awards are left out.",
+        "description": "List the items in the League shop, their keys and the account types accepted for inventory requests. Archived items and season awards are left out.",
         "parameters": [
           {
             "name": "league",
@@ -5195,11 +5201,11 @@
             "description": "The League's items and accepted credentials.",
             "headers": {
               "Cache-Control": {
-                "description": "Answers may be cached for 60 seconds.",
+                "description": "Revalidate private responses with their ETag.",
                 "schema": {
                   "type": "string"
                 },
-                "example": "public, max-age=60, stale-while-revalidate=60"
+                "example": "private, no-cache"
               },
               "ETag": {
                 "description": "Send it back as `If-None-Match` to get `304 Not Modified` when nothing changed.",
@@ -5239,7 +5245,7 @@
             "description": "Nothing changed since the `ETag` you sent."
           },
           "401": {
-            "description": "The Authorization header is not a valid League developer key. Send a valid key, or no Authorization header to read without one.",
+            "description": "A valid League developer key is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5247,7 +5253,7 @@
                 },
                 "example": {
                   "error": "unauthorized",
-                  "message": "Send a valid League developer key as Authorization: Bearer <key>, or send no Authorization header."
+                  "message": "Send a valid League developer key as Authorization: Bearer <key>."
                 }
               }
             }
@@ -5261,7 +5267,7 @@
                 },
                 "example": {
                   "error": "forbidden",
-                  "message": "This key belongs to another League. Send it only to its own League, or send no key."
+                  "message": "This key belongs to another League."
                 }
               }
             }
@@ -5281,7 +5287,7 @@
             }
           },
           "429": {
-            "description": "Too many requests in the last minute: 120 from one address without a key, or the key's plan allowance with one. Wait and try again; cache answers for a minute instead of asking on every event.",
+            "description": "The key exceeded its per-minute allowance. Wait before retrying.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds to wait before retrying.",
@@ -5298,7 +5304,7 @@
                 },
                 "example": {
                   "error": "rate-limited",
-                  "message": "Requests without a key are limited to 120 a minute from one address. Try again in a minute, or send a League developer key."
+                  "message": "This API key may make 120 reads a minute. Try again in a minute."
                 }
               }
             }
@@ -5312,7 +5318,7 @@
       "developerKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "An active League developer key. Required for eligibility, scoped to the requested gamemode. Optional on reads of its own League, where it replaces the per-address limit with the plan's allowance."
+        "description": "Use a developer key from Manage → Developer → API keys for this League."
       }
     },
     "schemas": {
@@ -6002,6 +6008,23 @@
                 "type": "null"
               }
             ]
+          },
+          "managedSeason": {
+            "description": "Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -6471,6 +6494,23 @@
               "belowMinimum"
             ],
             "additionalProperties": false
+          },
+          "managedSeason": {
+            "description": "Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -6499,6 +6539,45 @@
               }
             ]
           },
+          "managedSeason": {
+            "description": "Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "finishedSeason": {
+            "description": "The Season run from Manage that ended last, named until the new Season has a result. Every Roster starts the new one at 0 and 0. Read the champions from honours.",
+            "type": "object",
+            "properties": {
+              "season": {
+                "type": "integer",
+                "description": "The number to pass as season."
+              },
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "season",
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
           "standings": {
             "type": "array",
             "items": {
@@ -6514,6 +6593,12 @@
                 },
                 "position": {
                   "type": "integer"
+                },
+                "standingsPoints": {
+                  "description": "Exact Season total. Absent until this Roster has a counted award.",
+                  "type": "string",
+                  "maxLength": 26,
+                  "pattern": "^-?(?:0|[1-9]\\d{0,17})(?:\\.\\d{1,6})?$"
                 },
                 "wins": {
                   "type": "integer"
@@ -6589,6 +6674,12 @@
       "Fixture": {
         "type": "object",
         "properties": {
+          "assignment": {
+            "$ref": "#/components/schemas/MatchAssignmentView"
+          },
+          "award": {
+            "$ref": "#/components/schemas/MatchAward"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -6753,6 +6844,23 @@
               "string",
               "null"
             ]
+          },
+          "managedSeason": {
+            "description": "Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -6782,6 +6890,24 @@
           "match": {
             "type": "object",
             "properties": {
+              "award": {
+                "$ref": "#/components/schemas/MatchAward"
+              },
+              "awardSides": {
+                "description": "Roster IDs in the exact order used by the award and breakdown.",
+                "minItems": 2,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
+              "pointsSeason": {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              },
               "id": {
                 "type": "string",
                 "format": "uuid",
@@ -7017,6 +7143,9 @@
                 "name": {
                   "type": "string"
                 },
+                "rules": {
+                  "$ref": "#/components/schemas/GamemodeScoringRules"
+                },
                 "leaderboardStats": {
                   "description": "Visible ranked Player stats for this gamemode. Send gamemode, metric=stat and the stat key. Counters sum and gauges average measured values.",
                   "type": "array",
@@ -7103,7 +7232,7 @@
             "type": "boolean"
           },
           "standingsOrder": {
-            "description": "How standings rows are ordered: record (games played this Season, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).",
+            "description": "Default League order. Options are record (played, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).",
             "type": "string",
             "enum": [
               "record",
@@ -7241,6 +7370,9 @@
       "ScheduleWeek": {
         "type": "object",
         "properties": {
+          "gamemodeRotation": {
+            "$ref": "#/components/schemas/GamemodeRotation"
+          },
           "week": {
             "type": "string",
             "description": "The day the week starts (YYYY-MM-DD). Pass it to fixtures as `week`."
@@ -7323,6 +7455,24 @@
       "Result": {
         "type": "object",
         "properties": {
+          "award": {
+            "$ref": "#/components/schemas/MatchAward"
+          },
+          "awardSides": {
+            "description": "Roster IDs in the exact order used by the award and breakdown.",
+            "minItems": 2,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "pointsSeason": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -7467,6 +7617,23 @@
           },
           "hasMore": {
             "type": "boolean"
+          },
+          "managedSeason": {
+            "description": "Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -7640,6 +7807,23 @@
           },
           "hasMore": {
             "type": "boolean"
+          },
+          "managedSeason": {
+            "description": "Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -7788,9 +7972,25 @@
                     "type": "object",
                     "properties": {
                       "rosterId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Null for a Player champion, who has no Roster in that Season."
+                      },
+                      "kind": {
+                        "description": "What competed for the title: a Roster, or a Player in a Season where Players enter on their own.",
                         "type": "string",
-                        "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        "enum": [
+                          "roster",
+                          "player"
+                        ]
                       },
                       "name": {
                         "type": "string"
@@ -7800,6 +8000,10 @@
                           "string",
                           "null"
                         ]
+                      },
+                      "title": {
+                        "description": "The title awarded, for a Season run from Manage. Its region is null.",
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -8221,6 +8425,12 @@
                   }
                 ]
               },
+              "stageRotations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/StageRotation"
+                }
+              },
               "description": {
                 "type": [
                   "string",
@@ -8390,6 +8600,10 @@
       "FixtureCreateRequest": {
         "type": "object",
         "properties": {
+          "gamemodeRotation": {
+            "description": "Override this week’s Game order. A Custom default must already be approved for Season points.",
+            "$ref": "#/components/schemas/GamemodeRotation"
+          },
           "week": {
             "type": "string",
             "format": "date",
@@ -8459,6 +8673,10 @@
       "FixtureResultRequest": {
         "type": "object",
         "properties": {
+          "scorecard": {
+            "description": "Required for a played result when the Fixture has an assignment. Copy its ID, sides and ordered Game references.",
+            "$ref": "#/components/schemas/MatchScorecard"
+          },
           "winnerRosterId": {
             "type": "string",
             "format": "uuid",
@@ -8602,6 +8820,15 @@
             "items": {
               "type": "object",
               "properties": {
+                "stageId": {
+                  "type": "string"
+                },
+                "assignment": {
+                  "$ref": "#/components/schemas/MatchAssignmentView"
+                },
+                "award": {
+                  "$ref": "#/components/schemas/MatchAward"
+                },
                 "id": {
                   "type": "string",
                   "description": "The match within the tournament."
@@ -8714,11 +8941,38 @@
                 "name": {
                   "type": "string"
                 },
+                "stageId": {
+                  "type": "string"
+                },
+                "group": {
+                  "type": "string"
+                },
+                "cutOrder": {
+                  "type": "string",
+                  "enum": [
+                    "standard",
+                    "custom"
+                  ]
+                },
                 "standings": {
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
+                      "exactPoints": {
+                        "type": "string",
+                        "maxLength": 26,
+                        "pattern": "^-?(?:0|[1-9]\\d{0,17})(?:\\.\\d{1,6})?$"
+                      },
+                      "exactBuchholz": {
+                        "type": "string",
+                        "maxLength": 26,
+                        "pattern": "^-?(?:0|[1-9]\\d{0,17})(?:\\.\\d{1,6})?$"
+                      },
+                      "exactSonnebornBerger": {
+                        "type": "string",
+                        "pattern": "^-?\\d+(?:\\.\\d{1,7})?$"
+                      },
                       "participantId": {
                         "type": "string"
                       },
@@ -8810,6 +9064,508 @@
           "placements"
         ],
         "additionalProperties": false
+      },
+      "GamemodeRotation": {
+        "type": "object",
+        "properties": {
+          "defaultGamemode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "winsNeeded": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "games": {
+            "maxItems": 9,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "gamemode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "countsMargin": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "defaultGamemode",
+          "winsNeeded"
+        ],
+        "additionalProperties": false
+      },
+      "MatchScorecard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "sides": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "games": {
+            "maxItems": 9,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "gamemode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "rounds",
+                    "ticks",
+                    "points"
+                  ]
+                },
+                "scores": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000000
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "ref",
+                "gamemode",
+                "unit",
+                "scores"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "sides",
+          "games"
+        ],
+        "additionalProperties": false
+      },
+      "StageRotation": {
+        "type": "object",
+        "properties": {
+          "stageId": {
+            "type": "string"
+          },
+          "defaultGamemode": {
+            "type": "string"
+          },
+          "bestOf": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "gamemode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "rounds",
+                    "ticks",
+                    "points"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "countsMargin": {
+                  "type": "boolean"
+                },
+                "allowRuling": {
+                  "type": "boolean"
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "limit": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lead": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "gamemode",
+                "unit",
+                "name",
+                "countsMargin",
+                "allowRuling",
+                "target",
+                "limit",
+                "lead"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "stageId",
+          "defaultGamemode",
+          "bestOf",
+          "games"
+        ],
+        "additionalProperties": false,
+        "description": "The published Game order for a tournament stage. Use the Match assignment for reporting references."
+      },
+      "MatchAssignmentView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "sides": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "defaultGamemode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "winsNeeded": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "games": {
+            "minItems": 1,
+            "maxItems": 9,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "gamemode": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "rounds",
+                    "ticks",
+                    "points"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "countsMargin": {
+                  "type": "boolean"
+                },
+                "allowRuling": {
+                  "type": "boolean"
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "limit": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lead": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "ref",
+                "gamemode",
+                "unit",
+                "name",
+                "countsMargin",
+                "allowRuling",
+                "target",
+                "limit",
+                "lead"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "sides",
+          "defaultGamemode",
+          "winsNeeded",
+          "games"
+        ],
+        "additionalProperties": false
+      },
+      "MatchAward": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "complete"
+          },
+          "winnerId": {
+            "type": "string"
+          },
+          "score": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 26,
+              "pattern": "^-?(?:0|[1-9]\\d{0,17})(?:\\.\\d{1,6})?$"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "played",
+              "bye",
+              "forfeit",
+              "ruling"
+            ]
+          },
+          "breakdown": {
+            "type": "object",
+            "properties": {
+              "match": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 26,
+                  "pattern": "^-?(?:0|[1-9]\\d{0,17})(?:\\.\\d{1,6})?$"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "gameWins": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 26,
+                  "pattern": "^-?(?:0|[1-9]\\d{0,17})(?:\\.\\d{1,6})?$"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "units": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 26,
+                  "pattern": "^-?(?:0|[1-9]\\d{0,17})(?:\\.\\d{1,6})?$"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "bonus": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 26,
+                  "pattern": "^-?(?:0|[1-9]\\d{0,17})(?:\\.\\d{1,6})?$"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "withheld": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "match",
+              "gameWins",
+              "units",
+              "bonus",
+              "withheld"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "status",
+          "winnerId",
+          "score",
+          "points",
+          "reason",
+          "breakdown"
+        ],
+        "additionalProperties": false
+      },
+      "GamemodeScoringRules": {
+        "type": "object",
+        "properties": {
+          "scoreUnit": {
+            "type": "string",
+            "enum": [
+              "rounds",
+              "ticks",
+              "points"
+            ]
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lead": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000
+          },
+          "roundsToWin": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allowRuling": {
+            "type": "boolean"
+          },
+          "scoring": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "custom"
+            ]
+          }
+        },
+        "required": [
+          "scoring"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -8818,7 +9574,7 @@
       "post": {
         "operationId": "webhook_schedule_published",
         "summary": "schedule.published",
-        "description": "A schedule week was published: week (YYYY-MM-DD) and how many fixtures it has.",
+        "description": "A week went live. Read week (YYYY-MM-DD) and the number of fixtures.",
         "parameters": [
           {
             "name": "Heir-Signature",
@@ -8896,7 +9652,7 @@
       "post": {
         "operationId": "webhook_fixture_created",
         "summary": "fixture.created",
-        "description": "A fixture was added: fixtureId, rosterA, rosterB, day, slot, scheduledAt.",
+        "description": "A new fixture has a date and time. The event includes fixtureId, rosterA, rosterB, day, slot and scheduledAt.",
         "parameters": [
           {
             "name": "Heir-Signature",
@@ -8974,7 +9730,7 @@
       "post": {
         "operationId": "webhook_fixture_moved",
         "summary": "fixture.moved",
-        "description": "A fixture moved: fixtureId, its Rosters, day, slot, scheduledAt and previousScheduledAt.",
+        "description": "A fixture changed times. Compare scheduledAt with previousScheduledAt. The event also identifies the fixtureId, Rosters, day and slot.",
         "parameters": [
           {
             "name": "Heir-Signature",
@@ -9052,7 +9808,7 @@
       "post": {
         "operationId": "webhook_fixture_cancelled",
         "summary": "fixture.cancelled",
-        "description": "A fixture was taken off its week: fixtureId, its Rosters and when it was to be played.",
+        "description": "The fixture was removed from the schedule. Use fixtureId to find it. The event includes the Rosters and original time.",
         "parameters": [
           {
             "name": "Heir-Signature",
@@ -9130,7 +9886,7 @@
       "post": {
         "operationId": "webhook_fixture_stream",
         "summary": "fixture.stream",
-        "description": "A fixture's stream link was set or cleared: fixtureId, streamUrl.",
+        "description": "The stream link for fixtureId changed. Check streamUrl to see whether the link was set or cleared.",
         "parameters": [
           {
             "name": "Heir-Signature",
@@ -9208,7 +9964,7 @@
       "post": {
         "operationId": "webhook_fixture_maps_set",
         "summary": "fixture.maps.set",
-        "description": "A fixture's maps were settled by its map veto or by staff: fixtureId, code, rosterA, rosterB, games (map, condition, pickedBy, how).",
+        "description": "Staff or a map veto determined the maps for a fixture. Use fixtureId, code, rosterA and rosterB to identify it. Each entry in games includes map, condition, pickedBy and how.",
         "parameters": [
           {
             "name": "Heir-Signature",
@@ -9286,7 +10042,7 @@
       "post": {
         "operationId": "webhook_result_recorded",
         "summary": "result.recorded",
-        "description": "An official result was recorded: matchId (read it with the match read), fixtureId, playedAt, winner, loser, scores, forfeit.",
+        "description": "An official result is available. The event includes matchId, fixtureId, playedAt, winner, loser, scores and forfeit. Look up matchId for the latest status and any standings points awarded. Matches of a Season run from Manage don't send this event yet.",
         "parameters": [
           {
             "name": "Heir-Signature",
@@ -9364,7 +10120,7 @@
       "post": {
         "operationId": "webhook_tournament_started",
         "summary": "tournament.started",
-        "description": "A tournament started: tournamentId, name, participants.",
+        "description": "The tournament began. The event identifies the tournamentId, name and participants.",
         "parameters": [
           {
             "name": "Heir-Signature",
@@ -9442,7 +10198,7 @@
       "post": {
         "operationId": "webhook_tournament_match_reported",
         "summary": "tournament.match.reported",
-        "description": "A tournament match got a result: tournamentId, matchId, participants, bracketComplete.",
+        "description": "A tournament Match has a new result. Check tournamentId, matchId, resultRevision, participants and bracketComplete. Read the tournament Matches for the current result.",
         "parameters": [
           {
             "name": "Heir-Signature",
@@ -9520,7 +10276,7 @@
       "post": {
         "operationId": "webhook_tournament_match_maps_set",
         "summary": "tournament.match.maps.set",
-        "description": "A tournament match's maps were settled by its veto, by staff or by a draw: tournamentId, matchId, roomCode, games (map, condition, pickedBy, how).",
+        "description": "Staff, a veto or a draw determined the maps. The event includes tournamentId, matchId, roomCode and games. Each Game lists map, condition, pickedBy and how.",
         "parameters": [
           {
             "name": "Heir-Signature",
@@ -9598,7 +10354,7 @@
       "post": {
         "operationId": "webhook_tournament_completed",
         "summary": "tournament.completed",
-        "description": "A tournament was finished: tournamentId, name, placements.",
+        "description": "The tournament ended. Read tournamentId, name and placements for the final order.",
         "parameters": [
           {
             "name": "Heir-Signature",
@@ -9676,7 +10432,7 @@
       "post": {
         "operationId": "webhook_ratings_published",
         "summary": "ratings.published",
-        "description": "Player MMR or the League's Heir Rating changed: rating (mmr or heirRating), how many values changed, publishedAt.",
+        "description": "Heir published new ratings. Check rating (mmr or heirRating), the number of updated values and publishedAt.",
         "parameters": [
           {
             "name": "Heir-Signature",
@@ -9754,7 +10510,7 @@
       "post": {
         "operationId": "webhook_ping",
         "summary": "ping",
-        "description": "The test an Organizer sends from settings.",
+        "description": "An Organizer sent a test delivery from Manage.",
         "parameters": [
           {
             "name": "Heir-Signature",
