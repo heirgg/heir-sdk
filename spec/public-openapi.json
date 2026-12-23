@@ -4,7 +4,7 @@
     "title": "Heir public API",
     "version": "1.0.0",
     "summary": "Read League data, manage fixtures and tournament entries, or subscribe to webhooks.",
-    "description": "Send requests from your server using an active developer key from the League. Eligibility checks also require the stats permission and access to the gamemode.\n\nSend `Authorization: Bearer <key>` from your server. Reads are limited per key by the League's plan (Free 120, Pro 600, Ultimate 1,800, Enterprise 6,000 or as agreed), wherever the key is called from. A key reads only its own League. Never put a key in a game client or browser.\n\nInventory calls require an open shop and inventory access. League display reads require an active League. Only keys with the read scope can retrieve private fields.\n\n- Players are named by game account, such as a PlayFab ID, never by Discord ID. A Player of a Members-only League has no game account, so match detail gives them a null `identifier`.\n- Identifiers come back as you sent them, with their canonical form beside them. Player reads, lookups and eligibility checks echo each `identifier` exactly as sent and add `canonicalIdentifier`, the credential's canonical form (a PlayFab ID in capitals, an Epic name in lower case, a Steam profile URL as its SteamID64). Match detail names Players in that canonical form, so join on `canonicalIdentifier`.\n- An empty list means there is nothing to show: the player holds nothing, or has not linked that game account to Heir. The API does not say which.\n- An item belongs to the player. A player who left the League, or was banned from it, is still answered with the items they hold.\n- Use an item’s `key` to identify it. The key never changes once a member holds the item; names and images can.\n- Revalidate private responses with the same developer key and the ETag when supplied.\n- Fields are only ever added within `/public/v1`. Ignore fields you do not know.\n\nAn Organizer chooses the permissions when creating a key. `stats` submits matches and checks eligibility; `read` adds Discord IDs to Member and Roster reads and downloads the League's data exports; `write` makes changes (fixtures, results, tournament entries) as the Organizer who made the key, checked and recorded as theirs, and stops working if they no longer run the League. Every change needs an `Idempotency-Key` header: retry with the same one and the change is made once.\n\nWebhooks are available on Ultimate and Enterprise. Organizers can send the League's events to their own https addresses from League settings, Developer. Each delivery is a POST of `{id, type, createdAt, leagueId, data}` with `Heir-Event`, `Heir-Delivery` and `Heir-Signature: t=<unix>,v1=<hex>` headers, where `v1` is the HMAC-SHA256 of `<t>.<body>` with the webhook's secret. Answer with any 2xx within 10 seconds; anything else is retried, 30 seconds apart and doubling up to 6 hours, for 12 tries in all (about 14 hours), and a webhook that fails 50 times in a row is paused. Events usually arrive within a minute; use `id` to ignore a repeat. On a lower plan a League keeps its webhooks and can still remove them, but nothing is sent to them, events queued before are dropped, and nothing that happened meanwhile is sent after an upgrade."
+    "description": "Send requests from your server using an active developer key from the League. Eligibility checks also require the stats permission and access to the gamemode.\n\nSend `Authorization: Bearer <key>` from your server. Reads are limited per key by the League's plan (Free 120, Pro 600, Ultimate 1,800, Enterprise 6,000 or as agreed), wherever the key is called from. A key reads only its own League. Never put a key in a game client or browser.\n\nInventory calls require an open shop and inventory access. League display reads require an active League. Only keys with the read scope can retrieve private fields.\n\n- Players are named by game account, such as a PlayFab ID, never by Discord ID. A Player of a Members-only League has no game account, so match detail gives them a null `identifier`.\n- Identifiers come back as you sent them, with their canonical form beside them. Player reads, lookups and eligibility checks echo each `identifier` exactly as sent and add `canonicalIdentifier`, the credential's canonical form (a PlayFab ID in capitals, an Epic name in lower case, a Steam profile URL as its SteamID64). Match detail names Players in that canonical form, so join on `canonicalIdentifier`.\n- An empty list means there is nothing to show: the player holds nothing, or has not linked that game account to Heir. The API does not say which.\n- An item belongs to the player. A player who left the League, or was banned from it, is still answered with the items they hold.\n- Use an item’s `key` to identify it. The key never changes once a member holds the item; names and images can.\n- Revalidate private responses with the same developer key and the ETag when supplied.\n- Fields are only ever added within `/public/v1`. Ignore fields you do not know.\n\nAn Organizer chooses the permissions when creating a key. `stats` submits matches and checks eligibility; `read` adds Discord IDs to Member and Roster reads and downloads the League's data exports; `write` makes changes (fixtures, results, tournament entries) as the Organizer who made the key, checked and recorded as theirs, and stops working if they no longer run the League. Every change needs an `Idempotency-Key` header: retry with the same one and the change is made once.\n\nWebhooks are available on Ultimate and Enterprise. Organizers can send the League's events to their own https addresses from Manage, Developer. Each delivery is a POST of `{id, type, createdAt, leagueId, data}` with `Heir-Event`, `Heir-Delivery` and `Heir-Signature: t=<unix>,v1=<hex>` headers, where `v1` is the HMAC-SHA256 of `<t>.<body>` with the webhook's secret. Answer with any 2xx within 10 seconds; anything else is retried, 30 seconds apart and doubling up to 6 hours, for 12 tries in all (about 14 hours), and a webhook that fails 50 times in a row is paused. Events usually arrive within a minute; use `id` to ignore a repeat. On a lower plan a League keeps its webhooks and can still remove them, but nothing is sent to them, events queued before are dropped, and nothing that happened meanwhile is sent after an upgrade."
   },
   "servers": [
     {
@@ -1237,7 +1237,7 @@
           "League"
         ],
         "summary": "Season standings",
-        "description": "Show Rosters in the League's official standings order. Position is the League-wide place and can be shared. A published Studio table supplies studioSeasonId and rankingCriteria. Otherwise use standingsOrder from League config. The optional standingsPoints is an exact decimal string. Changing the order invalidates earlier nextToken values with 400 invalid-next-token. Pass season for past standings. Studio archives preserve the qualifying table separately from playoff finishes. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
+        "description": "Read current-season Roster standings in the League's standings order, standingsOrder in its config: Season record by default, or Team MMR, or results won. Rows arrive in that order and position is the place in it. The optional standingsPoints is an exact decimal string. Changing the order invalidates earlier nextToken values with 400 invalid-next-token. Pass season for a past Season's final standings as they were kept when it ended. For a Season run from Manage the list is empty and managedSeason names it. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).",
         "security": [
           {
             "developerKey": []
@@ -2481,7 +2481,7 @@
           "League"
         ],
         "summary": "Honours",
-        "description": "Find past Season champions and the winners of the last 50 completed tournaments.",
+        "description": "Find past Season champions and the winners of the last 50 completed tournaments. A Season run from Manage gives each champion the title it won.",
         "security": [
           {
             "developerKey": []
@@ -4420,7 +4420,7 @@
           "Exports"
         ],
         "summary": "Download a data export",
-        "description": "Download the same report an Organizer can get in League settings. Choose CSV (default) or JSON. Needs a developer key with the read scope and a plan with data export (Pro and above). The two Tournament datasets need tournamentId. A key may start 6 exports a minute.",
+        "description": "Download the same report an Organizer can get in Manage. Choose CSV (default) or JSON. Needs a developer key with the read scope and a plan with data export (Pro and above). The two Tournament datasets need tournamentId. A key may start 6 exports a minute.",
         "security": [
           {
             "developerKey": []
@@ -5318,7 +5318,7 @@
       "developerKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Use a developer key from Settings → Developer → API keys for this League."
+        "description": "Use a developer key from Manage → Developer → API keys for this League."
       }
     },
     "schemas": {
@@ -6505,18 +6505,22 @@
               }
             ]
           },
-          "studioSeasonId": {
-            "description": "Published League Studio Season behind this table. Absent for legacy standings.",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "rankingCriteria": {
-            "description": "The published criteria in priority order. Display columns need not determine placement.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "managedSeason": {
+            "description": "Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
           },
           "standings": {
             "type": "array",
@@ -6533,42 +6537,6 @@
                 },
                 "position": {
                   "type": "integer"
-                },
-                "region": {
-                  "description": "Region at Season entry.",
-                  "type": "string"
-                },
-                "regionPosition": {
-                  "description": "Official place within the region, including shared places.",
-                  "type": "integer",
-                  "exclusiveMinimum": 0
-                },
-                "shared": {
-                  "description": "True when another Roster shares this League-wide place.",
-                  "type": "boolean"
-                },
-                "gameDifference": {
-                  "description": "Games won minus Games lost in official Match results.",
-                  "type": "integer"
-                },
-                "pointDifference": {
-                  "description": "Raw points scored minus conceded, or null when individual Game scores are missing.",
-                  "anyOf": [
-                    {
-                      "type": "integer"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "rankExplanation": {
-                  "description": "Why this Roster holds its published place relative to its neighbors.",
-                  "type": "string"
-                },
-                "qualification": {
-                  "description": "Published qualification status or projection. Shared places can require a separate decision.",
-                  "type": "string"
                 },
                 "standingsPoints": {
                   "description": "Exact Season total. Absent until this Roster has a counted award.",
@@ -6820,6 +6788,23 @@
               "string",
               "null"
             ]
+          },
+          "managedSeason": {
+            "description": "Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -7191,7 +7176,7 @@
             "type": "boolean"
           },
           "standingsOrder": {
-            "description": "Default League order. Use rankingCriteria when present on a Studio standings response. Options are record (played, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).",
+            "description": "Default League order. Options are record (played, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).",
             "type": "string",
             "enum": [
               "record",
@@ -7576,6 +7561,23 @@
           },
           "hasMore": {
             "type": "boolean"
+          },
+          "managedSeason": {
+            "description": "Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -7909,6 +7911,10 @@
                           "string",
                           "null"
                         ]
+                      },
+                      "title": {
+                        "description": "The title awarded, for a Season run from Manage. Its region is null.",
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -10415,7 +10421,7 @@
       "post": {
         "operationId": "webhook_ping",
         "summary": "ping",
-        "description": "An Organizer sent a test delivery from League settings.",
+        "description": "An Organizer sent a test delivery from Manage.",
         "parameters": [
           {
             "name": "Heir-Signature",

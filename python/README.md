@@ -12,7 +12,7 @@ These examples follow the SDK source snapshot. Check the package version before 
 
 For an existing integration, check that `HEIR_API_KEY` is present before startup. Run `client.league(ref).config()` with the issuing League’s vanity name or ID to verify access. Confirm the required scopes separately.
 
-Every request requires a League developer key. An Organizer creates it under **Settings → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401.
+Every request requires a League developer key. An Organizer creates it under **Manage → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401.
 
 ```python
 import os
@@ -33,7 +33,7 @@ Models use snake_case fields (`display_name`) for the API's camelCase (`displayN
 
 ## Use a developer key
 
-A League Organizer creates a key under the League's Settings → Developer. Its reads use the League plan’s allowance. Grant `stats` and the relevant gamemode for eligibility checks and stat submission, `read` for exports and Member Discord IDs, or `write` for changes and status. Keep keys on your server, outside browser and game-client bundles.
+A League Organizer creates a key under the League's Manage → Developer. Its reads use the League plan’s allowance. Grant `stats` and the relevant gamemode for eligibility checks and stat submission, `read` for exports and Member Discord IDs, or `write` for changes and status. Keep keys on your server, outside browser and game-client bundles.
 
 ```python
 import os

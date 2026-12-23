@@ -1,7 +1,7 @@
 ---
 title: "Go source reference"
 description: "Every exported Go SDK declaration, model field, enum constant, and method, generated from the SDK source."
-sdkSourceHash: "c405fed3bb0aef8c5de06fba57c6bc6fe479e72a28555de5aaab2d24c118c518"
+sdkSourceHash: "a6206fec55647dafa8c6ece847819fb146b5c9bd59209f0d7b5e1006d23dbfb5"
 ---
 
 This reference is generated from the SDK's root Go package and includes every exported declaration. It omits implementation bodies and private fields. For installation and complete workflows, start with [Go SDK](/sdk/go).
@@ -21,7 +21,7 @@ Each call requires a key issued by the requested League. Use WithAPIKey. The typ
 
 ## Contents
 
-**Types and methods:** [APIError](#apierror), [APIIssue](#apiissue), [AppendUnitsRequest](#appendunitsrequest), [AppendUnitsResponse](#appendunitsresponse), [Approval](#approval), [AssignedGame](#assignedgame), [BeginMatchRequest](#beginmatchrequest), [BeginMatchResponse](#beginmatchresponse), [Category](#category), [ChangeResponse](#changeresponse), [ChangeResponseStatus](#changeresponsestatus), [Client](#client), [ConfigError](#configerror), [ConnectionError](#connectionerror), [DecidedBy](#decidedby), [EligibilityRequest](#eligibilityrequest), [EligibilityResponse](#eligibilityresponse), [EligibilityVerdict](#eligibilityverdict), [ExportDataQuery](#exportdataquery), [FinalScore](#finalscore), [FinalizeMatchResponse](#finalizematchresponse), [Fixture](#fixture), [FixtureChangeResponse](#fixturechangeresponse), [FixtureCreateRequest](#fixturecreaterequest), [FixtureResponse](#fixtureresponse), [FixtureResultRequest](#fixtureresultrequest), [FixtureRoster](#fixtureroster), [FixtureStatus](#fixturestatus), [FixtureUpdateRequest](#fixtureupdaterequest), [FixturesQuery](#fixturesquery), [FixturesResponse](#fixturesresponse), [GameResult](#gameresult), [GameSegment](#gamesegment), [GameSubmission](#gamesubmission), [Gamemode](#gamemode), [GamemodeCatalog](#gamemodecatalog), [GamemodeIdentity](#gamemodeidentity), [GamemodeRotation](#gamemoderotation), [GamemodeScoringRules](#gamemodescoringrules), [GamemodeScoringRulesScoring](#gamemodescoringrulesscoring), [GamemodeStat](#gamemodestat), [GamemodeStatHeirDirection](#gamemodestatheirdirection), [HeartbeatMatchResponse](#heartbeatmatchresponse), [HeirMatchFile](#heirmatchfile), [HeirMatchFormat](#heirmatchformat), [HeirMatchGamemode](#heirmatchgamemode), [HeirMatchMap](#heirmatchmap), [HeirMatchMapClockEvidence](#heirmatchmapclockevidence), [HeirMatchPlacement](#heirmatchplacement), [HeirMatchPlacementStatus](#heirmatchplacementstatus), [HeirMatchPlayer](#heirmatchplayer), [HeirMatchRoster](#heirmatchroster), [HeirMatchRosters](#heirmatchrosters), [HeirMatchRound](#heirmatchround), [HeirMatchScore](#heirmatchscore), [HonoursResponse](#honoursresponse), [HonoursResponseSeasonsItem](#honoursresponseseasonsitem), [HonoursResponseSeasonsItemChampionsItem](#honoursresponseseasonsitemchampionsitem), [HonoursResponseTournamentsItem](#honoursresponsetournamentsitem), [InventoryBatchRequest](#inventorybatchrequest), [InventoryBatchResponse](#inventorybatchresponse), [InventoryEntry](#inventoryentry), [InventoryQuery](#inventoryquery), [InventoryResponse](#inventoryresponse), [Item](#item), [ItemEdition](#itemedition), [ItemLasts](#itemlasts), [LeaderboardEntry](#leaderboardentry), [LeaderboardQuery](#leaderboardquery), [LeaderboardRatingCohort](#leaderboardratingcohort), [LeaderboardResponse](#leaderboardresponse), [LeaderboardStatDirection](#leaderboardstatdirection), [League](#league), [LeagueConfigCredential](#leagueconfigcredential), [LeagueConfigResponse](#leagueconfigresponse), [LeagueCredential](#leaguecredential), [LeagueGamemode](#leaguegamemode), [LeagueItem](#leagueitem), [LeagueItemsResponse](#leagueitemsresponse), [LeagueLeaderboardStat](#leagueleaderboardstat), [LeagueRecognition](#leaguerecognition), [LiveResponse](#liveresponse), [LiveResponseFixture](#liveresponsefixture), [LiveResponseSession](#liveresponsesession), [LookupStatus](#lookupstatus), [Match](#match), [MatchAssignmentView](#matchassignmentview), [MatchAward](#matchaward), [MatchAwardBreakdown](#matchawardbreakdown), [MatchAwardReason](#matchawardreason), [MatchAwardStatus](#matchawardstatus), [MatchEntryReceipt](#matchentryreceipt), [MatchGame](#matchgame), [MatchGamePlayer](#matchgameplayer), [MatchKind](#matchkind), [MatchResponse](#matchresponse), [MatchResult](#matchresult), [MatchScorecard](#matchscorecard), [MatchTemplate](#matchtemplate), [MatchTemplateRoster](#matchtemplateroster), [MatchTemplateRosters](#matchtemplaterosters), [MatchType](#matchtype), [Member](#member), [MemberRoster](#memberroster), [MembersQuery](#membersquery), [MembersResponse](#membersresponse), [Metric](#metric), [Option](#option), [Page](#page), [PlayedBy](#playedby), [Player](#player), [PlayerHeirRating](#playerheirrating), [PlayerLookupRequest](#playerlookuprequest), [PlayerLookupResponse](#playerlookupresponse), [PlayerLookupResult](#playerlookupresult), [PlayerMMR](#playermmr), [PlayerMatch](#playermatch), [PlayerMatchesQuery](#playermatchesquery), [PlayerMatchesResponse](#playermatchesresponse), [PlayerQuery](#playerquery), [PlayerRatingHistoryQuery](#playerratinghistoryquery), [PlayerRecord](#playerrecord), [PlayerResponse](#playerresponse), [PlayerRoster](#playerroster), [PlayerStatsResponse](#playerstatsresponse), [Rank](#rank), [RankIcon](#rankicon), [RatingHistoryResponse](#ratinghistoryresponse), [RatingHistoryResponsePointsItem](#ratinghistoryresponsepointsitem), [RatingStatus](#ratingstatus), [ReceiptKind](#receiptkind), [ReceiptStatus](#receiptstatus), [RequestOption](#requestoption), [Result](#result), [ResultLoser](#resultloser), [ResultSource](#resultsource), [ResultTournament](#resulttournament), [ResultWinner](#resultwinner), [ResultsQuery](#resultsquery), [ResultsResponse](#resultsresponse), [Roster](#roster), [RosterCaptain](#rostercaptain), [RosterGamemodeTeamMMR](#rostergamemodeteammmr), [RosterMember](#rostermember), [RosterMemberSeat](#rostermemberseat), [RosterQuery](#rosterquery), [RosterResponse](#rosterresponse), [RosterResponseReservesItem](#rosterresponsereservesitem), [RosterResponseReservesItemSeat](#rosterresponsereservesitemseat), [RostersQuery](#rostersquery), [RostersResponse](#rostersresponse), [RotationGame](#rotationgame), [RoundUnit](#roundunit), [ScheduleWeek](#scheduleweek), [SchedulesQuery](#schedulesquery), [SchedulesResponse](#schedulesresponse), [ScoreUnit](#scoreunit), [ScorecardGame](#scorecardgame), [SeasonsResponse](#seasonsresponse), [SeasonsResponseSeasonsItem](#seasonsresponseseasonsitem), [Side](#side), [StageGame](#stagegame), [StageRotation](#stagerotation), [Standing](#standing), [StandingsOrder](#standingsorder), [StandingsQuery](#standingsquery), [StandingsResponse](#standingsresponse), [StatAggregation](#stataggregation), [StatCounter](#statcounter), [StatDirection](#statdirection), [StatFormat](#statformat), [StatRecord](#statrecord), [StatSchema](#statschema), [StatSchemaCatalog](#statschemacatalog), [StatScope](#statscope), [StatUnit](#statunit), [Stats](#stats), [TeamMMRSource](#teammmrsource), [Tournament](#tournament), [TournamentGamemode](#tournamentgamemode), [TournamentMatchesResponse](#tournamentmatchesresponse), [TournamentMatchesResponseMatchesItem](#tournamentmatchesresponsematchesitem), [TournamentMatchesResponseMatchesItemSidesItem](#tournamentmatchesresponsematchesitemsidesitem), [TournamentParticipantCreateRequest](#tournamentparticipantcreaterequest), [TournamentParticipantType](#tournamentparticipanttype), [TournamentParticipantsResponse](#tournamentparticipantsresponse), [TournamentParticipantsResponseParticipantsItem](#tournamentparticipantsresponseparticipantsitem), [TournamentParticipantsResponseParticipantsItemPlayersItem](#tournamentparticipantsresponseparticipantsitemplayersitem), [TournamentParticipantsResponseParticipantsItemStatus](#tournamentparticipantsresponseparticipantsitemstatus), [TournamentPlacementsResponse](#tournamentplacementsresponse), [TournamentPlacementsResponsePlacementsItem](#tournamentplacementsresponseplacementsitem), [TournamentResponse](#tournamentresponse), [TournamentResponseTournament](#tournamentresponsetournament), [TournamentResponseTournamentGamemode](#tournamentresponsetournamentgamemode), [TournamentResponseTournamentParticipantType](#tournamentresponsetournamentparticipanttype), [TournamentResponseTournamentStatus](#tournamentresponsetournamentstatus), [TournamentStandingsResponse](#tournamentstandingsresponse), [TournamentStandingsResponseGroupsItem](#tournamentstandingsresponsegroupsitem), [TournamentStandingsResponseGroupsItemCutOrder](#tournamentstandingsresponsegroupsitemcutorder), [TournamentStandingsResponseGroupsItemStandingsItem](#tournamentstandingsresponsegroupsitemstandingsitem), [TournamentStatus](#tournamentstatus), [TournamentsQuery](#tournamentsquery), [TournamentsResponse](#tournamentsresponse), [UploadMatchRequest](#uploadmatchrequest), [UploadMatchResponse](#uploadmatchresponse), [WebhookFixtureCancelledJSONBody](#webhookfixturecancelledjsonbody), [WebhookFixtureCancelledJSONBodyType](#webhookfixturecancelledjsonbodytype), [WebhookFixtureCancelledJSONRequestBody](#webhookfixturecancelledjsonrequestbody), [WebhookFixtureCancelledParams](#webhookfixturecancelledparams), [WebhookFixtureCancelledParamsHeirEvent](#webhookfixturecancelledparamsheirevent), [WebhookFixtureCreatedJSONBody](#webhookfixturecreatedjsonbody), [WebhookFixtureCreatedJSONBodyType](#webhookfixturecreatedjsonbodytype), [WebhookFixtureCreatedJSONRequestBody](#webhookfixturecreatedjsonrequestbody), [WebhookFixtureCreatedParams](#webhookfixturecreatedparams), [WebhookFixtureCreatedParamsHeirEvent](#webhookfixturecreatedparamsheirevent), [WebhookFixtureMapsSetJSONBody](#webhookfixturemapssetjsonbody), [WebhookFixtureMapsSetJSONBodyType](#webhookfixturemapssetjsonbodytype), [WebhookFixtureMapsSetJSONRequestBody](#webhookfixturemapssetjsonrequestbody), [WebhookFixtureMapsSetParams](#webhookfixturemapssetparams), [WebhookFixtureMapsSetParamsHeirEvent](#webhookfixturemapssetparamsheirevent), [WebhookFixtureMovedJSONBody](#webhookfixturemovedjsonbody), [WebhookFixtureMovedJSONBodyType](#webhookfixturemovedjsonbodytype), [WebhookFixtureMovedJSONRequestBody](#webhookfixturemovedjsonrequestbody), [WebhookFixtureMovedParams](#webhookfixturemovedparams), [WebhookFixtureMovedParamsHeirEvent](#webhookfixturemovedparamsheirevent), [WebhookFixtureStreamJSONBody](#webhookfixturestreamjsonbody), [WebhookFixtureStreamJSONBodyType](#webhookfixturestreamjsonbodytype), [WebhookFixtureStreamJSONRequestBody](#webhookfixturestreamjsonrequestbody), [WebhookFixtureStreamParams](#webhookfixturestreamparams), [WebhookFixtureStreamParamsHeirEvent](#webhookfixturestreamparamsheirevent), [WebhookPingJSONBody](#webhookpingjsonbody), [WebhookPingJSONBodyType](#webhookpingjsonbodytype), [WebhookPingJSONRequestBody](#webhookpingjsonrequestbody), [WebhookPingParams](#webhookpingparams), [WebhookPingParamsHeirEvent](#webhookpingparamsheirevent), [WebhookRatingsPublishedJSONBody](#webhookratingspublishedjsonbody), [WebhookRatingsPublishedJSONBodyType](#webhookratingspublishedjsonbodytype), [WebhookRatingsPublishedJSONRequestBody](#webhookratingspublishedjsonrequestbody), [WebhookRatingsPublishedParams](#webhookratingspublishedparams), [WebhookRatingsPublishedParamsHeirEvent](#webhookratingspublishedparamsheirevent), [WebhookResultRecordedJSONBody](#webhookresultrecordedjsonbody), [WebhookResultRecordedJSONBodyType](#webhookresultrecordedjsonbodytype), [WebhookResultRecordedJSONRequestBody](#webhookresultrecordedjsonrequestbody), [WebhookResultRecordedParams](#webhookresultrecordedparams), [WebhookResultRecordedParamsHeirEvent](#webhookresultrecordedparamsheirevent), [WebhookSchedulePublishedJSONBody](#webhookschedulepublishedjsonbody), [WebhookSchedulePublishedJSONBodyType](#webhookschedulepublishedjsonbodytype), [WebhookSchedulePublishedJSONRequestBody](#webhookschedulepublishedjsonrequestbody), [WebhookSchedulePublishedParams](#webhookschedulepublishedparams), [WebhookSchedulePublishedParamsHeirEvent](#webhookschedulepublishedparamsheirevent), [WebhookTournamentCompletedJSONBody](#webhooktournamentcompletedjsonbody), [WebhookTournamentCompletedJSONBodyType](#webhooktournamentcompletedjsonbodytype), [WebhookTournamentCompletedJSONRequestBody](#webhooktournamentcompletedjsonrequestbody), [WebhookTournamentCompletedParams](#webhooktournamentcompletedparams), [WebhookTournamentCompletedParamsHeirEvent](#webhooktournamentcompletedparamsheirevent), [WebhookTournamentMatchMapsSetJSONBody](#webhooktournamentmatchmapssetjsonbody), [WebhookTournamentMatchMapsSetJSONBodyType](#webhooktournamentmatchmapssetjsonbodytype), [WebhookTournamentMatchMapsSetJSONRequestBody](#webhooktournamentmatchmapssetjsonrequestbody), [WebhookTournamentMatchMapsSetParams](#webhooktournamentmatchmapssetparams), [WebhookTournamentMatchMapsSetParamsHeirEvent](#webhooktournamentmatchmapssetparamsheirevent), [WebhookTournamentMatchReportedJSONBody](#webhooktournamentmatchreportedjsonbody), [WebhookTournamentMatchReportedJSONBodyType](#webhooktournamentmatchreportedjsonbodytype), [WebhookTournamentMatchReportedJSONRequestBody](#webhooktournamentmatchreportedjsonrequestbody), [WebhookTournamentMatchReportedParams](#webhooktournamentmatchreportedparams), [WebhookTournamentMatchReportedParamsHeirEvent](#webhooktournamentmatchreportedparamsheirevent), [WebhookTournamentStartedJSONBody](#webhooktournamentstartedjsonbody), [WebhookTournamentStartedJSONBodyType](#webhooktournamentstartedjsonbodytype), [WebhookTournamentStartedJSONRequestBody](#webhooktournamentstartedjsonrequestbody), [WebhookTournamentStartedParams](#webhooktournamentstartedparams), [WebhookTournamentStartedParamsHeirEvent](#webhooktournamentstartedparamsheirevent).
+**Types and methods:** [APIError](#apierror), [APIIssue](#apiissue), [AppendUnitsRequest](#appendunitsrequest), [AppendUnitsResponse](#appendunitsresponse), [Approval](#approval), [AssignedGame](#assignedgame), [BeginMatchRequest](#beginmatchrequest), [BeginMatchResponse](#beginmatchresponse), [Category](#category), [ChangeResponse](#changeresponse), [ChangeResponseStatus](#changeresponsestatus), [Client](#client), [ConfigError](#configerror), [ConnectionError](#connectionerror), [DecidedBy](#decidedby), [EligibilityRequest](#eligibilityrequest), [EligibilityResponse](#eligibilityresponse), [EligibilityVerdict](#eligibilityverdict), [ExportDataQuery](#exportdataquery), [FinalScore](#finalscore), [FinalizeMatchResponse](#finalizematchresponse), [Fixture](#fixture), [FixtureChangeResponse](#fixturechangeresponse), [FixtureCreateRequest](#fixturecreaterequest), [FixtureResponse](#fixtureresponse), [FixtureResultRequest](#fixtureresultrequest), [FixtureRoster](#fixtureroster), [FixtureStatus](#fixturestatus), [FixtureUpdateRequest](#fixtureupdaterequest), [FixturesQuery](#fixturesquery), [FixturesResponse](#fixturesresponse), [FixturesResponseManagedSeason](#fixturesresponsemanagedseason), [GameResult](#gameresult), [GameSegment](#gamesegment), [GameSubmission](#gamesubmission), [Gamemode](#gamemode), [GamemodeCatalog](#gamemodecatalog), [GamemodeIdentity](#gamemodeidentity), [GamemodeRotation](#gamemoderotation), [GamemodeScoringRules](#gamemodescoringrules), [GamemodeScoringRulesScoring](#gamemodescoringrulesscoring), [GamemodeStat](#gamemodestat), [GamemodeStatHeirDirection](#gamemodestatheirdirection), [HeartbeatMatchResponse](#heartbeatmatchresponse), [HeirMatchFile](#heirmatchfile), [HeirMatchFormat](#heirmatchformat), [HeirMatchGamemode](#heirmatchgamemode), [HeirMatchMap](#heirmatchmap), [HeirMatchMapClockEvidence](#heirmatchmapclockevidence), [HeirMatchPlacement](#heirmatchplacement), [HeirMatchPlacementStatus](#heirmatchplacementstatus), [HeirMatchPlayer](#heirmatchplayer), [HeirMatchRoster](#heirmatchroster), [HeirMatchRosters](#heirmatchrosters), [HeirMatchRound](#heirmatchround), [HeirMatchScore](#heirmatchscore), [HonoursResponse](#honoursresponse), [HonoursResponseSeasonsItem](#honoursresponseseasonsitem), [HonoursResponseSeasonsItemChampionsItem](#honoursresponseseasonsitemchampionsitem), [HonoursResponseTournamentsItem](#honoursresponsetournamentsitem), [InventoryBatchRequest](#inventorybatchrequest), [InventoryBatchResponse](#inventorybatchresponse), [InventoryEntry](#inventoryentry), [InventoryQuery](#inventoryquery), [InventoryResponse](#inventoryresponse), [Item](#item), [ItemEdition](#itemedition), [ItemLasts](#itemlasts), [LeaderboardEntry](#leaderboardentry), [LeaderboardQuery](#leaderboardquery), [LeaderboardRatingCohort](#leaderboardratingcohort), [LeaderboardResponse](#leaderboardresponse), [LeaderboardStatDirection](#leaderboardstatdirection), [League](#league), [LeagueConfigCredential](#leagueconfigcredential), [LeagueConfigResponse](#leagueconfigresponse), [LeagueCredential](#leaguecredential), [LeagueGamemode](#leaguegamemode), [LeagueItem](#leagueitem), [LeagueItemsResponse](#leagueitemsresponse), [LeagueLeaderboardStat](#leagueleaderboardstat), [LeagueRecognition](#leaguerecognition), [LiveResponse](#liveresponse), [LiveResponseFixture](#liveresponsefixture), [LiveResponseSession](#liveresponsesession), [LookupStatus](#lookupstatus), [Match](#match), [MatchAssignmentView](#matchassignmentview), [MatchAward](#matchaward), [MatchAwardBreakdown](#matchawardbreakdown), [MatchAwardReason](#matchawardreason), [MatchAwardStatus](#matchawardstatus), [MatchEntryReceipt](#matchentryreceipt), [MatchGame](#matchgame), [MatchGamePlayer](#matchgameplayer), [MatchKind](#matchkind), [MatchResponse](#matchresponse), [MatchResult](#matchresult), [MatchScorecard](#matchscorecard), [MatchTemplate](#matchtemplate), [MatchTemplateRoster](#matchtemplateroster), [MatchTemplateRosters](#matchtemplaterosters), [MatchType](#matchtype), [Member](#member), [MemberRoster](#memberroster), [MembersQuery](#membersquery), [MembersResponse](#membersresponse), [Metric](#metric), [Option](#option), [Page](#page), [PlayedBy](#playedby), [Player](#player), [PlayerHeirRating](#playerheirrating), [PlayerLookupRequest](#playerlookuprequest), [PlayerLookupResponse](#playerlookupresponse), [PlayerLookupResult](#playerlookupresult), [PlayerMMR](#playermmr), [PlayerMatch](#playermatch), [PlayerMatchesQuery](#playermatchesquery), [PlayerMatchesResponse](#playermatchesresponse), [PlayerQuery](#playerquery), [PlayerRatingHistoryQuery](#playerratinghistoryquery), [PlayerRecord](#playerrecord), [PlayerResponse](#playerresponse), [PlayerRoster](#playerroster), [PlayerStatsResponse](#playerstatsresponse), [Rank](#rank), [RankIcon](#rankicon), [RatingHistoryResponse](#ratinghistoryresponse), [RatingHistoryResponsePointsItem](#ratinghistoryresponsepointsitem), [RatingStatus](#ratingstatus), [ReceiptKind](#receiptkind), [ReceiptStatus](#receiptstatus), [RequestOption](#requestoption), [Result](#result), [ResultLoser](#resultloser), [ResultSource](#resultsource), [ResultTournament](#resulttournament), [ResultWinner](#resultwinner), [ResultsQuery](#resultsquery), [ResultsResponse](#resultsresponse), [ResultsResponseManagedSeason](#resultsresponsemanagedseason), [Roster](#roster), [RosterCaptain](#rostercaptain), [RosterGamemodeTeamMMR](#rostergamemodeteammmr), [RosterMember](#rostermember), [RosterMemberSeat](#rostermemberseat), [RosterQuery](#rosterquery), [RosterResponse](#rosterresponse), [RosterResponseReservesItem](#rosterresponsereservesitem), [RosterResponseReservesItemSeat](#rosterresponsereservesitemseat), [RostersQuery](#rostersquery), [RostersResponse](#rostersresponse), [RotationGame](#rotationgame), [RoundUnit](#roundunit), [ScheduleWeek](#scheduleweek), [SchedulesQuery](#schedulesquery), [SchedulesResponse](#schedulesresponse), [ScoreUnit](#scoreunit), [ScorecardGame](#scorecardgame), [SeasonsResponse](#seasonsresponse), [SeasonsResponseSeasonsItem](#seasonsresponseseasonsitem), [Side](#side), [StageGame](#stagegame), [StageRotation](#stagerotation), [Standing](#standing), [StandingsOrder](#standingsorder), [StandingsQuery](#standingsquery), [StandingsResponse](#standingsresponse), [StandingsResponseManagedSeason](#standingsresponsemanagedseason), [StatAggregation](#stataggregation), [StatCounter](#statcounter), [StatDirection](#statdirection), [StatFormat](#statformat), [StatRecord](#statrecord), [StatSchema](#statschema), [StatSchemaCatalog](#statschemacatalog), [StatScope](#statscope), [StatUnit](#statunit), [Stats](#stats), [TeamMMRSource](#teammmrsource), [Tournament](#tournament), [TournamentGamemode](#tournamentgamemode), [TournamentMatchesResponse](#tournamentmatchesresponse), [TournamentMatchesResponseMatchesItem](#tournamentmatchesresponsematchesitem), [TournamentMatchesResponseMatchesItemSidesItem](#tournamentmatchesresponsematchesitemsidesitem), [TournamentParticipantCreateRequest](#tournamentparticipantcreaterequest), [TournamentParticipantType](#tournamentparticipanttype), [TournamentParticipantsResponse](#tournamentparticipantsresponse), [TournamentParticipantsResponseParticipantsItem](#tournamentparticipantsresponseparticipantsitem), [TournamentParticipantsResponseParticipantsItemPlayersItem](#tournamentparticipantsresponseparticipantsitemplayersitem), [TournamentParticipantsResponseParticipantsItemStatus](#tournamentparticipantsresponseparticipantsitemstatus), [TournamentPlacementsResponse](#tournamentplacementsresponse), [TournamentPlacementsResponsePlacementsItem](#tournamentplacementsresponseplacementsitem), [TournamentResponse](#tournamentresponse), [TournamentResponseTournament](#tournamentresponsetournament), [TournamentResponseTournamentGamemode](#tournamentresponsetournamentgamemode), [TournamentResponseTournamentParticipantType](#tournamentresponsetournamentparticipanttype), [TournamentResponseTournamentStatus](#tournamentresponsetournamentstatus), [TournamentStandingsResponse](#tournamentstandingsresponse), [TournamentStandingsResponseGroupsItem](#tournamentstandingsresponsegroupsitem), [TournamentStandingsResponseGroupsItemCutOrder](#tournamentstandingsresponsegroupsitemcutorder), [TournamentStandingsResponseGroupsItemStandingsItem](#tournamentstandingsresponsegroupsitemstandingsitem), [TournamentStatus](#tournamentstatus), [TournamentsQuery](#tournamentsquery), [TournamentsResponse](#tournamentsresponse), [UploadMatchRequest](#uploadmatchrequest), [UploadMatchResponse](#uploadmatchresponse), [WebhookFixtureCancelledJSONBody](#webhookfixturecancelledjsonbody), [WebhookFixtureCancelledJSONBodyType](#webhookfixturecancelledjsonbodytype), [WebhookFixtureCancelledJSONRequestBody](#webhookfixturecancelledjsonrequestbody), [WebhookFixtureCancelledParams](#webhookfixturecancelledparams), [WebhookFixtureCancelledParamsHeirEvent](#webhookfixturecancelledparamsheirevent), [WebhookFixtureCreatedJSONBody](#webhookfixturecreatedjsonbody), [WebhookFixtureCreatedJSONBodyType](#webhookfixturecreatedjsonbodytype), [WebhookFixtureCreatedJSONRequestBody](#webhookfixturecreatedjsonrequestbody), [WebhookFixtureCreatedParams](#webhookfixturecreatedparams), [WebhookFixtureCreatedParamsHeirEvent](#webhookfixturecreatedparamsheirevent), [WebhookFixtureMapsSetJSONBody](#webhookfixturemapssetjsonbody), [WebhookFixtureMapsSetJSONBodyType](#webhookfixturemapssetjsonbodytype), [WebhookFixtureMapsSetJSONRequestBody](#webhookfixturemapssetjsonrequestbody), [WebhookFixtureMapsSetParams](#webhookfixturemapssetparams), [WebhookFixtureMapsSetParamsHeirEvent](#webhookfixturemapssetparamsheirevent), [WebhookFixtureMovedJSONBody](#webhookfixturemovedjsonbody), [WebhookFixtureMovedJSONBodyType](#webhookfixturemovedjsonbodytype), [WebhookFixtureMovedJSONRequestBody](#webhookfixturemovedjsonrequestbody), [WebhookFixtureMovedParams](#webhookfixturemovedparams), [WebhookFixtureMovedParamsHeirEvent](#webhookfixturemovedparamsheirevent), [WebhookFixtureStreamJSONBody](#webhookfixturestreamjsonbody), [WebhookFixtureStreamJSONBodyType](#webhookfixturestreamjsonbodytype), [WebhookFixtureStreamJSONRequestBody](#webhookfixturestreamjsonrequestbody), [WebhookFixtureStreamParams](#webhookfixturestreamparams), [WebhookFixtureStreamParamsHeirEvent](#webhookfixturestreamparamsheirevent), [WebhookPingJSONBody](#webhookpingjsonbody), [WebhookPingJSONBodyType](#webhookpingjsonbodytype), [WebhookPingJSONRequestBody](#webhookpingjsonrequestbody), [WebhookPingParams](#webhookpingparams), [WebhookPingParamsHeirEvent](#webhookpingparamsheirevent), [WebhookRatingsPublishedJSONBody](#webhookratingspublishedjsonbody), [WebhookRatingsPublishedJSONBodyType](#webhookratingspublishedjsonbodytype), [WebhookRatingsPublishedJSONRequestBody](#webhookratingspublishedjsonrequestbody), [WebhookRatingsPublishedParams](#webhookratingspublishedparams), [WebhookRatingsPublishedParamsHeirEvent](#webhookratingspublishedparamsheirevent), [WebhookResultRecordedJSONBody](#webhookresultrecordedjsonbody), [WebhookResultRecordedJSONBodyType](#webhookresultrecordedjsonbodytype), [WebhookResultRecordedJSONRequestBody](#webhookresultrecordedjsonrequestbody), [WebhookResultRecordedParams](#webhookresultrecordedparams), [WebhookResultRecordedParamsHeirEvent](#webhookresultrecordedparamsheirevent), [WebhookSchedulePublishedJSONBody](#webhookschedulepublishedjsonbody), [WebhookSchedulePublishedJSONBodyType](#webhookschedulepublishedjsonbodytype), [WebhookSchedulePublishedJSONRequestBody](#webhookschedulepublishedjsonrequestbody), [WebhookSchedulePublishedParams](#webhookschedulepublishedparams), [WebhookSchedulePublishedParamsHeirEvent](#webhookschedulepublishedparamsheirevent), [WebhookTournamentCompletedJSONBody](#webhooktournamentcompletedjsonbody), [WebhookTournamentCompletedJSONBodyType](#webhooktournamentcompletedjsonbodytype), [WebhookTournamentCompletedJSONRequestBody](#webhooktournamentcompletedjsonrequestbody), [WebhookTournamentCompletedParams](#webhooktournamentcompletedparams), [WebhookTournamentCompletedParamsHeirEvent](#webhooktournamentcompletedparamsheirevent), [WebhookTournamentMatchMapsSetJSONBody](#webhooktournamentmatchmapssetjsonbody), [WebhookTournamentMatchMapsSetJSONBodyType](#webhooktournamentmatchmapssetjsonbodytype), [WebhookTournamentMatchMapsSetJSONRequestBody](#webhooktournamentmatchmapssetjsonrequestbody), [WebhookTournamentMatchMapsSetParams](#webhooktournamentmatchmapssetparams), [WebhookTournamentMatchMapsSetParamsHeirEvent](#webhooktournamentmatchmapssetparamsheirevent), [WebhookTournamentMatchReportedJSONBody](#webhooktournamentmatchreportedjsonbody), [WebhookTournamentMatchReportedJSONBodyType](#webhooktournamentmatchreportedjsonbodytype), [WebhookTournamentMatchReportedJSONRequestBody](#webhooktournamentmatchreportedjsonrequestbody), [WebhookTournamentMatchReportedParams](#webhooktournamentmatchreportedparams), [WebhookTournamentMatchReportedParamsHeirEvent](#webhooktournamentmatchreportedparamsheirevent), [WebhookTournamentStartedJSONBody](#webhooktournamentstartedjsonbody), [WebhookTournamentStartedJSONBodyType](#webhooktournamentstartedjsonbodytype), [WebhookTournamentStartedJSONRequestBody](#webhooktournamentstartedjsonrequestbody), [WebhookTournamentStartedParams](#webhooktournamentstartedparams), [WebhookTournamentStartedParamsHeirEvent](#webhooktournamentstartedparamsheirevent).
 
 **Functions:** [DryRun](#dryrun), [NewClient](#newclient), [NewIdempotencyKey](#newidempotencykey), [NoCache](#nocache), [WithAPIKey](#withapikey), [WithBaseURL](#withbaseurl), [WithHTTPClient](#withhttpclient), [WithHeader](#withheader), [WithIdempotencyKey](#withidempotencykey), [WithMaxRetries](#withmaxretries), [WithMaxRetryDelay](#withmaxretrydelay), [WithTimeout](#withtimeout), [WithUserAgent](#withuseragent), [WithoutCache](#withoutcache).
 
@@ -2431,15 +2431,32 @@ FixturesResponse defines model for FixturesResponse.
 
 ```go
 type FixturesResponse struct {
-	Fixtures  []Fixture `json:"fixtures"`
-	HasMore   bool      `json:"hasMore"`
-	NextToken *string   `json:"nextToken"`
-	Page      int64     `json:"page"`
-	PageSize  int64     `json:"pageSize"`
+	Fixtures []Fixture `json:"fixtures"`
+	HasMore  bool      `json:"hasMore"`
+
+	// ManagedSeason Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.
+	ManagedSeason *FixturesResponseManagedSeason `json:"managedSeason,omitempty"`
+	NextToken     *string                        `json:"nextToken"`
+	Page          int64                          `json:"page"`
+	PageSize      int64                          `json:"pageSize"`
 }
 ```
 
 [Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1069).
+
+### FixturesResponseManagedSeason
+
+FixturesResponseManagedSeason defines model for FixturesResponseManagedSeason.
+
+
+```go
+type FixturesResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+```
+
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1081).
 
 ### GameResult
 
@@ -2574,7 +2591,7 @@ type GamemodeRotation struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1078).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1087).
 
 ### GamemodeScoringRules
 
@@ -2593,7 +2610,7 @@ type GamemodeScoringRules struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1085).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1094).
 
 ### GamemodeScoringRulesScoring
 
@@ -2604,7 +2621,7 @@ GamemodeScoringRulesScoring defines model for GamemodeScoringRules.Scoring.
 type GamemodeScoringRulesScoring string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1096).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1105).
 
 #### GamemodeScoringRulesScoring.Valid
 
@@ -2970,7 +2987,7 @@ type HonoursResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1099).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1108).
 
 ### HonoursResponseSeasonsItem
 
@@ -2985,7 +3002,7 @@ type HonoursResponseSeasonsItem struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1105).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1114).
 
 ### HonoursResponseSeasonsItemChampionsItem
 
@@ -2997,10 +3014,13 @@ type HonoursResponseSeasonsItemChampionsItem struct {
 	Name     string  `json:"name"`
 	Region   *string `json:"region"`
 	RosterID string  `json:"rosterId"`
+
+	// Title The title awarded, for a Season run from Manage. Its region is null.
+	Title *string `json:"title,omitempty"`
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1112).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1121).
 
 ### HonoursResponseTournamentsItem
 
@@ -3016,7 +3036,7 @@ type HonoursResponseTournamentsItem struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1119).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1131).
 
 ### InventoryBatchRequest
 
@@ -3033,7 +3053,7 @@ type InventoryBatchRequest struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1127).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1139).
 
 ### InventoryBatchResponse
 
@@ -3047,7 +3067,7 @@ type InventoryBatchResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1136).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1148).
 
 ### InventoryEntry
 
@@ -3061,7 +3081,7 @@ type InventoryEntry struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1142).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1154).
 
 ### InventoryQuery
 
@@ -3088,7 +3108,7 @@ type InventoryResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1148).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1160).
 
 ### Item
 
@@ -3114,7 +3134,7 @@ type Item struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1154).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1166).
 
 ### ItemEdition
 
@@ -3131,7 +3151,7 @@ type ItemEdition struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1172).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1184).
 
 ### ItemLasts
 
@@ -3142,7 +3162,7 @@ ItemLasts defines model for ItemLasts.
 type ItemLasts string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1181).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1193).
 
 #### ItemLasts.Valid
 
@@ -3170,7 +3190,7 @@ type LeaderboardEntry struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1184).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1196).
 
 ### LeaderboardQuery
 
@@ -3205,7 +3225,7 @@ type LeaderboardRatingCohort struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1193).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1205).
 
 ### LeaderboardResponse
 
@@ -3230,7 +3250,7 @@ type LeaderboardResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1201).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1213).
 
 ### LeaderboardStatDirection
 
@@ -3241,7 +3261,7 @@ LeaderboardStatDirection defines model for LeaderboardStatDirection.
 type LeaderboardStatDirection string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1218).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1230).
 
 #### LeaderboardStatDirection.Valid
 
@@ -3772,7 +3792,7 @@ type LeagueConfigCredential struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1221).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1233).
 
 ### LeagueConfigResponse
 
@@ -3802,7 +3822,7 @@ type LeagueConfigResponse struct {
 	Recognition    *LeagueRecognition `json:"recognition,omitempty"`
 	Season         *int64             `json:"season"`
 
-	// StandingsOrder Default League order. Use rankingCriteria when present on a Studio standings response. Options are record (played, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).
+	// StandingsOrder Default League order. Options are record (played, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).
 	StandingsOrder *StandingsOrder `json:"standingsOrder,omitempty"`
 
 	// TeamMMRByGamemode Where teamMmrSource is roster: whether each Roster also has a Team MMR per gamemode. Always false where teamMmrSource is players.
@@ -3813,7 +3833,7 @@ type LeagueConfigResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1229).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1241).
 
 ### LeagueCredential
 
@@ -3834,7 +3854,7 @@ type LeagueCredential struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1262).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1274).
 
 ### LeagueGamemode
 
@@ -3852,7 +3872,7 @@ type LeagueGamemode struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1275).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1287).
 
 ### LeagueItem
 
@@ -3875,7 +3895,7 @@ type LeagueItem struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1285).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1297).
 
 ### LeagueItemsResponse
 
@@ -3892,7 +3912,7 @@ type LeagueItemsResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1300).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1312).
 
 ### LeagueLeaderboardStat
 
@@ -3908,7 +3928,7 @@ type LeagueLeaderboardStat struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1309).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1321).
 
 ### LeagueRecognition
 
@@ -3919,7 +3939,7 @@ LeagueRecognition defines model for LeagueRecognition.
 type LeagueRecognition string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1317).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1329).
 
 #### LeagueRecognition.Valid
 
@@ -3947,7 +3967,7 @@ type LiveResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1320).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1332).
 
 ### LiveResponseFixture
 
@@ -3965,7 +3985,7 @@ type LiveResponseFixture struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1329).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1341).
 
 ### LiveResponseSession
 
@@ -3982,7 +4002,7 @@ type LiveResponseSession struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1339).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1351).
 
 ### LookupStatus
 
@@ -3993,7 +4013,7 @@ LookupStatus defines model for LookupStatus.
 type LookupStatus string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1348).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1360).
 
 #### LookupStatus.Valid
 
@@ -4031,7 +4051,7 @@ type Match struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1351).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1363).
 
 ### MatchAssignmentView
 
@@ -4048,7 +4068,7 @@ type MatchAssignmentView struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1370).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1382).
 
 ### MatchAward
 
@@ -4066,7 +4086,7 @@ type MatchAward struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1379).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1391).
 
 ### MatchAwardBreakdown
 
@@ -4083,7 +4103,7 @@ type MatchAwardBreakdown struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1395).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1407).
 
 ### MatchAwardReason
 
@@ -4094,7 +4114,7 @@ MatchAwardReason defines model for MatchAward.Reason.
 type MatchAwardReason string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1389).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1401).
 
 #### MatchAwardReason.Valid
 
@@ -4116,7 +4136,7 @@ MatchAwardStatus defines model for MatchAward.Status.
 type MatchAwardStatus string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1392).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1404).
 
 #### MatchAwardStatus.Valid
 
@@ -4159,7 +4179,7 @@ type MatchGame struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1404).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1416).
 
 ### MatchGamePlayer
 
@@ -4179,7 +4199,7 @@ type MatchGamePlayer struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1410).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1422).
 
 ### MatchKind
 
@@ -4190,7 +4210,7 @@ MatchKind defines model for MatchKind.
 type MatchKind string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1422).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1434).
 
 #### MatchKind.Valid
 
@@ -4214,7 +4234,7 @@ type MatchResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1425).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1437).
 
 ### MatchResult
 
@@ -4230,7 +4250,7 @@ type MatchResult struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1430).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1442).
 
 ### MatchScorecard
 
@@ -4245,7 +4265,7 @@ type MatchScorecard struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1438).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1450).
 
 ### MatchTemplate
 
@@ -4354,7 +4374,7 @@ type Member struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1445).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1457).
 
 ### MemberRoster
 
@@ -4368,7 +4388,7 @@ type MemberRoster struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1463).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1475).
 
 ### MembersQuery
 
@@ -4400,7 +4420,7 @@ type MembersResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1469).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1481).
 
 ### Metric
 
@@ -4533,7 +4553,7 @@ type Player struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1478).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1490).
 
 ### PlayerHeirRating
 
@@ -4550,7 +4570,7 @@ type PlayerHeirRating struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1493).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1505).
 
 ### PlayerLookupRequest
 
@@ -4566,7 +4586,7 @@ type PlayerLookupRequest struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1502).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1514).
 
 ### PlayerLookupResponse
 
@@ -4579,7 +4599,7 @@ type PlayerLookupResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1510).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1522).
 
 ### PlayerLookupResult
 
@@ -4598,7 +4618,7 @@ type PlayerLookupResult struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1515).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1527).
 
 ### PlayerMMR
 
@@ -4616,7 +4636,7 @@ type PlayerMMR struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1526).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1538).
 
 ### PlayerMatch
 
@@ -4634,7 +4654,7 @@ type PlayerMatch struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1536).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1548).
 
 ### PlayerMatchesQuery
 
@@ -4669,7 +4689,7 @@ type PlayerMatchesResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1546).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1558).
 
 ### PlayerQuery
 
@@ -4710,7 +4730,7 @@ type PlayerRecord struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1556).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1568).
 
 ### PlayerResponse
 
@@ -4723,7 +4743,7 @@ type PlayerResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1562).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1574).
 
 ### PlayerRoster
 
@@ -4738,7 +4758,7 @@ type PlayerRoster struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1567).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1579).
 
 ### PlayerStatsResponse
 
@@ -4754,7 +4774,7 @@ type PlayerStatsResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1574).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1586).
 
 ### Rank
 
@@ -4773,7 +4793,7 @@ type Rank struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1582).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1594).
 
 ### RankIcon
 
@@ -4784,7 +4804,7 @@ RankIcon defines model for RankIcon.
 type RankIcon string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1593).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1605).
 
 #### RankIcon.Valid
 
@@ -4813,7 +4833,7 @@ type RatingHistoryResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1596).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1608).
 
 ### RatingHistoryResponsePointsItem
 
@@ -4830,7 +4850,7 @@ type RatingHistoryResponsePointsItem struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1606).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1618).
 
 ### RatingStatus
 
@@ -4841,7 +4861,7 @@ RatingStatus defines model for RatingStatus.
 type RatingStatus string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1615).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1627).
 
 #### RatingStatus.Valid
 
@@ -4941,7 +4961,7 @@ type Result struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1618).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1630).
 
 ### ResultLoser
 
@@ -4955,7 +4975,7 @@ type ResultLoser struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1647).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1659).
 
 ### ResultSource
 
@@ -4966,7 +4986,7 @@ ResultSource What the result settled: a schedule fixture, a tournament match, or
 type ResultSource string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1644).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1656).
 
 #### ResultSource.Valid
 
@@ -4991,7 +5011,7 @@ type ResultTournament struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1653).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1665).
 
 ### ResultWinner
 
@@ -5005,7 +5025,7 @@ type ResultWinner struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1659).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1671).
 
 ### ResultsQuery
 
@@ -5033,14 +5053,31 @@ ResultsResponse defines model for ResultsResponse.
 
 ```go
 type ResultsResponse struct {
-	HasMore  bool     `json:"hasMore"`
-	Page     int64    `json:"page"`
-	PageSize int64    `json:"pageSize"`
-	Results  []Result `json:"results"`
+	HasMore bool `json:"hasMore"`
+
+	// ManagedSeason Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.
+	ManagedSeason *ResultsResponseManagedSeason `json:"managedSeason,omitempty"`
+	Page          int64                         `json:"page"`
+	PageSize      int64                         `json:"pageSize"`
+	Results       []Result                      `json:"results"`
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1665).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1677).
+
+### ResultsResponseManagedSeason
+
+ResultsResponseManagedSeason defines model for ResultsResponseManagedSeason.
+
+
+```go
+type ResultsResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+```
+
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1688).
 
 ### Roster
 
@@ -5067,7 +5104,7 @@ type Roster struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1673).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1694).
 
 ### RosterCaptain
 
@@ -5081,7 +5118,7 @@ type RosterCaptain struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1692).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1713).
 
 ### RosterGamemodeTeamMMR
 
@@ -5097,7 +5134,7 @@ type RosterGamemodeTeamMMR struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1698).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1719).
 
 ### RosterMember
 
@@ -5123,7 +5160,7 @@ type RosterMember struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1706).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1727).
 
 ### RosterMemberSeat
 
@@ -5134,7 +5171,7 @@ RosterMemberSeat defines model for RosterMember.Seat.
 type RosterMemberSeat string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1724).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1745).
 
 #### RosterMemberSeat.Valid
 
@@ -5174,7 +5211,7 @@ type RosterResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1727).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1748).
 
 ### RosterResponseReservesItem
 
@@ -5200,7 +5237,7 @@ type RosterResponseReservesItem struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1737).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1758).
 
 ### RosterResponseReservesItemSeat
 
@@ -5211,7 +5248,7 @@ RosterResponseReservesItemSeat defines model for RosterResponseReservesItem.Seat
 type RosterResponseReservesItemSeat string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1755).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1776).
 
 #### RosterResponseReservesItemSeat.Valid
 
@@ -5250,7 +5287,7 @@ type RostersResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1758).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1779).
 
 ### RotationGame
 
@@ -5264,7 +5301,7 @@ type RotationGame struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1767).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1788).
 
 ### RoundUnit
 
@@ -5311,7 +5348,7 @@ type ScheduleWeek struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1773).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1794).
 
 ### SchedulesQuery
 
@@ -5345,7 +5382,7 @@ type SchedulesResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1791).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1812).
 
 ### ScoreUnit
 
@@ -5356,7 +5393,7 @@ ScoreUnit defines model for ScoreUnit.
 type ScoreUnit string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1800).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1821).
 
 #### ScoreUnit.Valid
 
@@ -5383,7 +5420,7 @@ type ScorecardGame struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1803).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1824).
 
 ### SeasonsResponse
 
@@ -5396,7 +5433,7 @@ type SeasonsResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1811).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1832).
 
 ### SeasonsResponseSeasonsItem
 
@@ -5412,7 +5449,7 @@ type SeasonsResponseSeasonsItem struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1816).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1837).
 
 ### Side
 
@@ -5454,7 +5491,7 @@ type StageGame struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1824).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1845).
 
 ### StageRotation
 
@@ -5470,7 +5507,7 @@ type StageRotation struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1836).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1857).
 
 ### Standing
 
@@ -5479,33 +5516,13 @@ Standing defines model for Standing.
 
 ```go
 type Standing struct {
-	// GameDifference Games won minus Games lost in official Match results.
-	GameDifference *int64 `json:"gameDifference,omitempty"`
-	Losses         int64  `json:"losses"`
-	Name           string `json:"name"`
-
-	// PointDifference Raw points scored minus conceded, or null when individual Game scores are missing.
-	PointDifference *int64 `json:"pointDifference,omitempty"`
-	Position        int64  `json:"position"`
-	Provisional     bool   `json:"provisional"`
-
-	// Qualification Published qualification status or projection. Shared places can require a separate decision.
-	Qualification *string `json:"qualification,omitempty"`
-
-	// RankExplanation Why this Roster holds its published place relative to its neighbors.
-	RankExplanation *string `json:"rankExplanation,omitempty"`
-
-	// Region Region at Season entry.
-	Region *string `json:"region,omitempty"`
-
-	// RegionPosition Official place within the region, including shared places.
-	RegionPosition *int64 `json:"regionPosition,omitempty"`
-	RosterID       string `json:"rosterId"`
-	RoundsLost     int64  `json:"roundsLost"`
-	RoundsWon      int64  `json:"roundsWon"`
-
-	// Shared True when another Roster shares this League-wide place.
-	Shared *bool `json:"shared,omitempty"`
+	Losses      int64  `json:"losses"`
+	Name        string `json:"name"`
+	Position    int64  `json:"position"`
+	Provisional bool   `json:"provisional"`
+	RosterID    string `json:"rosterId"`
+	RoundsLost  int64  `json:"roundsLost"`
+	RoundsWon   int64  `json:"roundsWon"`
 
 	// StandingsPoints Exact Season total. Absent until this Roster has a counted award.
 	StandingsPoints *string `json:"standingsPoints,omitempty"`
@@ -5514,7 +5531,7 @@ type Standing struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1844).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1865).
 
 ### StandingsOrder
 
@@ -5525,7 +5542,7 @@ StandingsOrder defines model for StandingsOrder.
 type StandingsOrder string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1880).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1881).
 
 #### StandingsOrder.Valid
 
@@ -5561,24 +5578,35 @@ StandingsResponse defines model for StandingsResponse.
 
 ```go
 type StandingsResponse struct {
-	HasMore   bool    `json:"hasMore"`
-	NextToken *string `json:"nextToken"`
-	Page      int64   `json:"page"`
-	PageSize  int64   `json:"pageSize"`
+	HasMore bool `json:"hasMore"`
 
-	// RankingCriteria The published criteria in priority order. Display columns need not determine placement.
-	RankingCriteria   []string   `json:"rankingCriteria,omitempty"`
-	Season            *int64     `json:"season"`
-	SnapshotAt        time.Time  `json:"snapshotAt"`
-	SnapshotExpiresAt time.Time  `json:"snapshotExpiresAt"`
-	Standings         []Standing `json:"standings"`
-
-	// StudioSeasonID Published League Studio Season behind this table. Absent for legacy standings.
-	StudioSeasonID *string `json:"studioSeasonId,omitempty"`
+	// ManagedSeason Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.
+	ManagedSeason     *StandingsResponseManagedSeason `json:"managedSeason,omitempty"`
+	NextToken         *string                         `json:"nextToken"`
+	Page              int64                           `json:"page"`
+	PageSize          int64                           `json:"pageSize"`
+	Season            *int64                          `json:"season"`
+	SnapshotAt        time.Time                       `json:"snapshotAt"`
+	SnapshotExpiresAt time.Time                       `json:"snapshotExpiresAt"`
+	Standings         []Standing                      `json:"standings"`
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1883).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1884).
+
+### StandingsResponseManagedSeason
+
+StandingsResponseManagedSeason defines model for StandingsResponseManagedSeason.
+
+
+```go
+type StandingsResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+```
+
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1899).
 
 ### StatAggregation
 
@@ -5589,7 +5617,7 @@ StatAggregation defines model for StatAggregation.
 type StatAggregation string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1901).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1905).
 
 #### StatAggregation.Valid
 
@@ -5896,7 +5924,7 @@ TeamMMRSource defines model for TeamMmrSource.
 type TeamMMRSource string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1904).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1908).
 
 #### TeamMMRSource.Valid
 
@@ -5939,7 +5967,7 @@ type Tournament struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1907).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1911).
 
 ### TournamentGamemode
 
@@ -5953,7 +5981,7 @@ type TournamentGamemode struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1937).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1941).
 
 ### TournamentMatchesResponse
 
@@ -5966,7 +5994,7 @@ type TournamentMatchesResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1943).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1947).
 
 ### TournamentMatchesResponseMatchesItem
 
@@ -5994,7 +6022,7 @@ type TournamentMatchesResponseMatchesItem struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1948).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1952).
 
 ### TournamentMatchesResponseMatchesItemSidesItem
 
@@ -6009,7 +6037,7 @@ type TournamentMatchesResponseMatchesItemSidesItem struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1968).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1972).
 
 ### TournamentParticipantCreateRequest
 
@@ -6023,7 +6051,7 @@ type TournamentParticipantCreateRequest struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1975).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1979).
 
 ### TournamentParticipantType
 
@@ -6034,7 +6062,7 @@ TournamentParticipantType defines model for Tournament.ParticipantType.
 type TournamentParticipantType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1931).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1935).
 
 #### TournamentParticipantType.Valid
 
@@ -6058,7 +6086,7 @@ type TournamentParticipantsResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1981).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1985).
 
 ### TournamentParticipantsResponseParticipantsItem
 
@@ -6080,7 +6108,7 @@ type TournamentParticipantsResponseParticipantsItem struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1986).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1990).
 
 ### TournamentParticipantsResponseParticipantsItemPlayersItem
 
@@ -6093,7 +6121,7 @@ type TournamentParticipantsResponseParticipantsItemPlayersItem struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2003).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2007).
 
 ### TournamentParticipantsResponseParticipantsItemStatus
 
@@ -6104,7 +6132,7 @@ TournamentParticipantsResponseParticipantsItemStatus defines model for Tournamen
 type TournamentParticipantsResponseParticipantsItemStatus string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2000).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2004).
 
 #### TournamentParticipantsResponseParticipantsItemStatus.Valid
 
@@ -6128,7 +6156,7 @@ type TournamentPlacementsResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2008).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2012).
 
 ### TournamentPlacementsResponsePlacementsItem
 
@@ -6143,7 +6171,7 @@ type TournamentPlacementsResponsePlacementsItem struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2013).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2017).
 
 ### TournamentResponse
 
@@ -6156,7 +6184,7 @@ type TournamentResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2020).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2024).
 
 ### TournamentResponseTournament
 
@@ -6198,7 +6226,7 @@ type TournamentResponseTournament struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2025).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2029).
 
 ### TournamentResponseTournamentGamemode
 
@@ -6212,7 +6240,7 @@ type TournamentResponseTournamentGamemode struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2065).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2069).
 
 ### TournamentResponseTournamentParticipantType
 
@@ -6223,7 +6251,7 @@ TournamentResponseTournamentParticipantType defines model for TournamentResponse
 type TournamentResponseTournamentParticipantType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2059).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2063).
 
 #### TournamentResponseTournamentParticipantType.Valid
 
@@ -6245,7 +6273,7 @@ TournamentResponseTournamentStatus draft while sign-ups run, group or bracket wh
 type TournamentResponseTournamentStatus string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2062).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2066).
 
 #### TournamentResponseTournamentStatus.Valid
 
@@ -6269,7 +6297,7 @@ type TournamentStandingsResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2071).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2075).
 
 ### TournamentStandingsResponseGroupsItem
 
@@ -6286,7 +6314,7 @@ type TournamentStandingsResponseGroupsItem struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2076).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2080).
 
 ### TournamentStandingsResponseGroupsItemCutOrder
 
@@ -6297,7 +6325,7 @@ TournamentStandingsResponseGroupsItemCutOrder defines model for TournamentStandi
 type TournamentStandingsResponseGroupsItemCutOrder string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2085).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2089).
 
 #### TournamentStandingsResponseGroupsItemCutOrder.Valid
 
@@ -6333,7 +6361,7 @@ type TournamentStandingsResponseGroupsItemStandingsItem struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2088).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2092).
 
 ### TournamentStatus
 
@@ -6344,7 +6372,7 @@ TournamentStatus draft while sign-ups run, group or bracket while under way, the
 type TournamentStatus string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1934).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L1938).
 
 #### TournamentStatus.Valid
 
@@ -6388,7 +6416,7 @@ type TournamentsResponse struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2105).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2109).
 
 ### UploadMatchRequest
 
@@ -6455,7 +6483,7 @@ type WebhookFixtureCancelledJSONBody struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2113).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2117).
 
 ### WebhookFixtureCancelledJSONBodyType
 
@@ -6466,7 +6494,7 @@ WebhookFixtureCancelledJSONBodyType defines parameters for WebhookFixtureCancell
 type WebhookFixtureCancelledJSONBodyType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2135).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2139).
 
 #### WebhookFixtureCancelledJSONBodyType.Valid
 
@@ -6488,7 +6516,7 @@ WebhookFixtureCancelledJSONRequestBody defines body for WebhookFixtureCancelled 
 type WebhookFixtureCancelledJSONRequestBody WebhookFixtureCancelledJSONBody
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2438).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2442).
 
 ### WebhookFixtureCancelledParams
 
@@ -6504,7 +6532,7 @@ type WebhookFixtureCancelledParams struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2124).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2128).
 
 ### WebhookFixtureCancelledParamsHeirEvent
 
@@ -6515,7 +6543,7 @@ WebhookFixtureCancelledParamsHeirEvent defines parameters for WebhookFixtureCanc
 type WebhookFixtureCancelledParamsHeirEvent string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2132).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2136).
 
 #### WebhookFixtureCancelledParamsHeirEvent.Valid
 
@@ -6545,7 +6573,7 @@ type WebhookFixtureCreatedJSONBody struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2138).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2142).
 
 ### WebhookFixtureCreatedJSONBodyType
 
@@ -6556,7 +6584,7 @@ WebhookFixtureCreatedJSONBodyType defines parameters for WebhookFixtureCreated.
 type WebhookFixtureCreatedJSONBodyType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2160).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2164).
 
 #### WebhookFixtureCreatedJSONBodyType.Valid
 
@@ -6578,7 +6606,7 @@ WebhookFixtureCreatedJSONRequestBody defines body for WebhookFixtureCreated for 
 type WebhookFixtureCreatedJSONRequestBody WebhookFixtureCreatedJSONBody
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2441).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2445).
 
 ### WebhookFixtureCreatedParams
 
@@ -6594,7 +6622,7 @@ type WebhookFixtureCreatedParams struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2149).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2153).
 
 ### WebhookFixtureCreatedParamsHeirEvent
 
@@ -6605,7 +6633,7 @@ WebhookFixtureCreatedParamsHeirEvent defines parameters for WebhookFixtureCreate
 type WebhookFixtureCreatedParamsHeirEvent string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2157).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2161).
 
 #### WebhookFixtureCreatedParamsHeirEvent.Valid
 
@@ -6635,7 +6663,7 @@ type WebhookFixtureMapsSetJSONBody struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2163).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2167).
 
 ### WebhookFixtureMapsSetJSONBodyType
 
@@ -6646,7 +6674,7 @@ WebhookFixtureMapsSetJSONBodyType defines parameters for WebhookFixtureMapsSet.
 type WebhookFixtureMapsSetJSONBodyType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2185).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2189).
 
 #### WebhookFixtureMapsSetJSONBodyType.Valid
 
@@ -6668,7 +6696,7 @@ WebhookFixtureMapsSetJSONRequestBody defines body for WebhookFixtureMapsSet for 
 type WebhookFixtureMapsSetJSONRequestBody WebhookFixtureMapsSetJSONBody
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2444).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2448).
 
 ### WebhookFixtureMapsSetParams
 
@@ -6684,7 +6712,7 @@ type WebhookFixtureMapsSetParams struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2174).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2178).
 
 ### WebhookFixtureMapsSetParamsHeirEvent
 
@@ -6695,7 +6723,7 @@ WebhookFixtureMapsSetParamsHeirEvent defines parameters for WebhookFixtureMapsSe
 type WebhookFixtureMapsSetParamsHeirEvent string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2182).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2186).
 
 #### WebhookFixtureMapsSetParamsHeirEvent.Valid
 
@@ -6725,7 +6753,7 @@ type WebhookFixtureMovedJSONBody struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2188).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2192).
 
 ### WebhookFixtureMovedJSONBodyType
 
@@ -6736,7 +6764,7 @@ WebhookFixtureMovedJSONBodyType defines parameters for WebhookFixtureMoved.
 type WebhookFixtureMovedJSONBodyType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2210).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2214).
 
 #### WebhookFixtureMovedJSONBodyType.Valid
 
@@ -6758,7 +6786,7 @@ WebhookFixtureMovedJSONRequestBody defines body for WebhookFixtureMoved for appl
 type WebhookFixtureMovedJSONRequestBody WebhookFixtureMovedJSONBody
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2447).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2451).
 
 ### WebhookFixtureMovedParams
 
@@ -6774,7 +6802,7 @@ type WebhookFixtureMovedParams struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2199).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2203).
 
 ### WebhookFixtureMovedParamsHeirEvent
 
@@ -6785,7 +6813,7 @@ WebhookFixtureMovedParamsHeirEvent defines parameters for WebhookFixtureMoved.
 type WebhookFixtureMovedParamsHeirEvent string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2207).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2211).
 
 #### WebhookFixtureMovedParamsHeirEvent.Valid
 
@@ -6815,7 +6843,7 @@ type WebhookFixtureStreamJSONBody struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2213).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2217).
 
 ### WebhookFixtureStreamJSONBodyType
 
@@ -6826,7 +6854,7 @@ WebhookFixtureStreamJSONBodyType defines parameters for WebhookFixtureStream.
 type WebhookFixtureStreamJSONBodyType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2235).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2239).
 
 #### WebhookFixtureStreamJSONBodyType.Valid
 
@@ -6848,7 +6876,7 @@ WebhookFixtureStreamJSONRequestBody defines body for WebhookFixtureStream for ap
 type WebhookFixtureStreamJSONRequestBody WebhookFixtureStreamJSONBody
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2450).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2454).
 
 ### WebhookFixtureStreamParams
 
@@ -6864,7 +6892,7 @@ type WebhookFixtureStreamParams struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2224).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2228).
 
 ### WebhookFixtureStreamParamsHeirEvent
 
@@ -6875,7 +6903,7 @@ WebhookFixtureStreamParamsHeirEvent defines parameters for WebhookFixtureStream.
 type WebhookFixtureStreamParamsHeirEvent string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2232).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2236).
 
 #### WebhookFixtureStreamParamsHeirEvent.Valid
 
@@ -6905,7 +6933,7 @@ type WebhookPingJSONBody struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2238).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2242).
 
 ### WebhookPingJSONBodyType
 
@@ -6916,7 +6944,7 @@ WebhookPingJSONBodyType defines parameters for WebhookPing.
 type WebhookPingJSONBodyType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2260).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2264).
 
 #### WebhookPingJSONBodyType.Valid
 
@@ -6938,7 +6966,7 @@ WebhookPingJSONRequestBody defines body for WebhookPing for application/json Con
 type WebhookPingJSONRequestBody WebhookPingJSONBody
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2453).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2457).
 
 ### WebhookPingParams
 
@@ -6954,7 +6982,7 @@ type WebhookPingParams struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2249).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2253).
 
 ### WebhookPingParamsHeirEvent
 
@@ -6965,7 +6993,7 @@ WebhookPingParamsHeirEvent defines parameters for WebhookPing.
 type WebhookPingParamsHeirEvent string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2257).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2261).
 
 #### WebhookPingParamsHeirEvent.Valid
 
@@ -6995,7 +7023,7 @@ type WebhookRatingsPublishedJSONBody struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2263).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2267).
 
 ### WebhookRatingsPublishedJSONBodyType
 
@@ -7006,7 +7034,7 @@ WebhookRatingsPublishedJSONBodyType defines parameters for WebhookRatingsPublish
 type WebhookRatingsPublishedJSONBodyType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2285).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2289).
 
 #### WebhookRatingsPublishedJSONBodyType.Valid
 
@@ -7028,7 +7056,7 @@ WebhookRatingsPublishedJSONRequestBody defines body for WebhookRatingsPublished 
 type WebhookRatingsPublishedJSONRequestBody WebhookRatingsPublishedJSONBody
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2456).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2460).
 
 ### WebhookRatingsPublishedParams
 
@@ -7044,7 +7072,7 @@ type WebhookRatingsPublishedParams struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2274).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2278).
 
 ### WebhookRatingsPublishedParamsHeirEvent
 
@@ -7055,7 +7083,7 @@ WebhookRatingsPublishedParamsHeirEvent defines parameters for WebhookRatingsPubl
 type WebhookRatingsPublishedParamsHeirEvent string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2282).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2286).
 
 #### WebhookRatingsPublishedParamsHeirEvent.Valid
 
@@ -7085,7 +7113,7 @@ type WebhookResultRecordedJSONBody struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2288).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2292).
 
 ### WebhookResultRecordedJSONBodyType
 
@@ -7096,7 +7124,7 @@ WebhookResultRecordedJSONBodyType defines parameters for WebhookResultRecorded.
 type WebhookResultRecordedJSONBodyType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2310).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2314).
 
 #### WebhookResultRecordedJSONBodyType.Valid
 
@@ -7118,7 +7146,7 @@ WebhookResultRecordedJSONRequestBody defines body for WebhookResultRecorded for 
 type WebhookResultRecordedJSONRequestBody WebhookResultRecordedJSONBody
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2459).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2463).
 
 ### WebhookResultRecordedParams
 
@@ -7134,7 +7162,7 @@ type WebhookResultRecordedParams struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2299).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2303).
 
 ### WebhookResultRecordedParamsHeirEvent
 
@@ -7145,7 +7173,7 @@ WebhookResultRecordedParamsHeirEvent defines parameters for WebhookResultRecorde
 type WebhookResultRecordedParamsHeirEvent string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2307).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2311).
 
 #### WebhookResultRecordedParamsHeirEvent.Valid
 
@@ -7175,7 +7203,7 @@ type WebhookSchedulePublishedJSONBody struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2313).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2317).
 
 ### WebhookSchedulePublishedJSONBodyType
 
@@ -7186,7 +7214,7 @@ WebhookSchedulePublishedJSONBodyType defines parameters for WebhookSchedulePubli
 type WebhookSchedulePublishedJSONBodyType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2335).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2339).
 
 #### WebhookSchedulePublishedJSONBodyType.Valid
 
@@ -7208,7 +7236,7 @@ WebhookSchedulePublishedJSONRequestBody defines body for WebhookSchedulePublishe
 type WebhookSchedulePublishedJSONRequestBody WebhookSchedulePublishedJSONBody
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2462).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2466).
 
 ### WebhookSchedulePublishedParams
 
@@ -7224,7 +7252,7 @@ type WebhookSchedulePublishedParams struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2324).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2328).
 
 ### WebhookSchedulePublishedParamsHeirEvent
 
@@ -7235,7 +7263,7 @@ WebhookSchedulePublishedParamsHeirEvent defines parameters for WebhookSchedulePu
 type WebhookSchedulePublishedParamsHeirEvent string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2332).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2336).
 
 #### WebhookSchedulePublishedParamsHeirEvent.Valid
 
@@ -7265,7 +7293,7 @@ type WebhookTournamentCompletedJSONBody struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2338).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2342).
 
 ### WebhookTournamentCompletedJSONBodyType
 
@@ -7276,7 +7304,7 @@ WebhookTournamentCompletedJSONBodyType defines parameters for WebhookTournamentC
 type WebhookTournamentCompletedJSONBodyType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2360).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2364).
 
 #### WebhookTournamentCompletedJSONBodyType.Valid
 
@@ -7298,7 +7326,7 @@ WebhookTournamentCompletedJSONRequestBody defines body for WebhookTournamentComp
 type WebhookTournamentCompletedJSONRequestBody WebhookTournamentCompletedJSONBody
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2465).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2469).
 
 ### WebhookTournamentCompletedParams
 
@@ -7314,7 +7342,7 @@ type WebhookTournamentCompletedParams struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2349).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2353).
 
 ### WebhookTournamentCompletedParamsHeirEvent
 
@@ -7325,7 +7353,7 @@ WebhookTournamentCompletedParamsHeirEvent defines parameters for WebhookTourname
 type WebhookTournamentCompletedParamsHeirEvent string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2357).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2361).
 
 #### WebhookTournamentCompletedParamsHeirEvent.Valid
 
@@ -7355,7 +7383,7 @@ type WebhookTournamentMatchMapsSetJSONBody struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2363).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2367).
 
 ### WebhookTournamentMatchMapsSetJSONBodyType
 
@@ -7366,7 +7394,7 @@ WebhookTournamentMatchMapsSetJSONBodyType defines parameters for WebhookTourname
 type WebhookTournamentMatchMapsSetJSONBodyType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2385).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2389).
 
 #### WebhookTournamentMatchMapsSetJSONBodyType.Valid
 
@@ -7388,7 +7416,7 @@ WebhookTournamentMatchMapsSetJSONRequestBody defines body for WebhookTournamentM
 type WebhookTournamentMatchMapsSetJSONRequestBody WebhookTournamentMatchMapsSetJSONBody
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2468).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2472).
 
 ### WebhookTournamentMatchMapsSetParams
 
@@ -7404,7 +7432,7 @@ type WebhookTournamentMatchMapsSetParams struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2374).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2378).
 
 ### WebhookTournamentMatchMapsSetParamsHeirEvent
 
@@ -7415,7 +7443,7 @@ WebhookTournamentMatchMapsSetParamsHeirEvent defines parameters for WebhookTourn
 type WebhookTournamentMatchMapsSetParamsHeirEvent string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2382).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2386).
 
 #### WebhookTournamentMatchMapsSetParamsHeirEvent.Valid
 
@@ -7445,7 +7473,7 @@ type WebhookTournamentMatchReportedJSONBody struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2388).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2392).
 
 ### WebhookTournamentMatchReportedJSONBodyType
 
@@ -7456,7 +7484,7 @@ WebhookTournamentMatchReportedJSONBodyType defines parameters for WebhookTournam
 type WebhookTournamentMatchReportedJSONBodyType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2410).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2414).
 
 #### WebhookTournamentMatchReportedJSONBodyType.Valid
 
@@ -7478,7 +7506,7 @@ WebhookTournamentMatchReportedJSONRequestBody defines body for WebhookTournament
 type WebhookTournamentMatchReportedJSONRequestBody WebhookTournamentMatchReportedJSONBody
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2471).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2475).
 
 ### WebhookTournamentMatchReportedParams
 
@@ -7494,7 +7522,7 @@ type WebhookTournamentMatchReportedParams struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2399).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2403).
 
 ### WebhookTournamentMatchReportedParamsHeirEvent
 
@@ -7505,7 +7533,7 @@ WebhookTournamentMatchReportedParamsHeirEvent defines parameters for WebhookTour
 type WebhookTournamentMatchReportedParamsHeirEvent string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2407).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2411).
 
 #### WebhookTournamentMatchReportedParamsHeirEvent.Valid
 
@@ -7535,7 +7563,7 @@ type WebhookTournamentStartedJSONBody struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2413).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2417).
 
 ### WebhookTournamentStartedJSONBodyType
 
@@ -7546,7 +7574,7 @@ WebhookTournamentStartedJSONBodyType defines parameters for WebhookTournamentSta
 type WebhookTournamentStartedJSONBodyType string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2435).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2439).
 
 #### WebhookTournamentStartedJSONBodyType.Valid
 
@@ -7568,7 +7596,7 @@ WebhookTournamentStartedJSONRequestBody defines body for WebhookTournamentStarte
 type WebhookTournamentStartedJSONRequestBody WebhookTournamentStartedJSONBody
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2474).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2478).
 
 ### WebhookTournamentStartedParams
 
@@ -7584,7 +7612,7 @@ type WebhookTournamentStartedParams struct {
 }
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2424).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2428).
 
 ### WebhookTournamentStartedParamsHeirEvent
 
@@ -7595,7 +7623,7 @@ WebhookTournamentStartedParamsHeirEvent defines parameters for WebhookTournament
 type WebhookTournamentStartedParamsHeirEvent string
 ```
 
-[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2432).
+[Source](https://github.com/heirgg/heir-sdk/blob/main/go/types_public.gen.go#L2436).
 
 #### WebhookTournamentStartedParamsHeirEvent.Valid
 

@@ -14,7 +14,7 @@ These examples follow the SDK source snapshot. Check the package version before 
 
 For an existing integration, check that `HEIR_API_KEY` is present before startup. Run `await client.league(ref).config()` with the issuing League’s vanity name or ID to verify access. Confirm the required scopes separately.
 
-Every request requires a League developer key. An Organizer creates it under **Settings → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401.
+Every request requires a League developer key. An Organizer creates it under **Manage → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401.
 
 ```ts
 import {Heir} from "@heirgg/sdk";
@@ -34,7 +34,7 @@ Answers the API marks cacheable are kept for its `max-age`, reduced by `Age` and
 
 ## Use a developer key
 
-A League Organizer creates a developer key under the League's Settings, Developer. A key uses the League plan's read allowance. Grant `stats` and the relevant gamemode for eligibility checks and stat submission, `read` for exports and Member Discord IDs, or `write` for changes and their status. Changes act on behalf of the Organizer who made the key. Call from your server. Never put a key in a game client or a browser.
+A League Organizer creates a developer key under the League's Manage, Developer. A key uses the League plan's read allowance. Grant `stats` and the relevant gamemode for eligibility checks and stat submission, `read` for exports and Member Discord IDs, or `write` for changes and their status. Changes act on behalf of the Organizer who made the key. Call from your server. Never put a key in a game client or a browser.
 
 ```ts
 const heir = new Heir({apiKey: process.env.HEIR_API_KEY});

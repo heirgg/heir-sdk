@@ -25,7 +25,7 @@ The first command checks local settings only. The second makes one authenticated
 
 ## Read a League
 
-Every request requires a League developer key. An Organizer creates it under **Settings → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401. After the TypeScript package is published, install it with `npm install @heirgg/sdk` and read a player:
+Every request requires a League developer key. An Organizer creates it under **Manage → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401. After the TypeScript package is published, install it with `npm install @heirgg/sdk` and read a player:
 
 ```typescript
 import {Heir} from "@heirgg/sdk";
@@ -54,7 +54,7 @@ Read the current award after corrections. Its points and breakdown use the publi
 
 ## Authenticate and submit statistics
 
-A League Organizer creates a developer key under the League's Settings → Developer and selects its gamemode permissions. Keep the key on your server. Eligibility checks and stat submission require it; never include it in browser or game-client bundles.
+A League Organizer creates a developer key under the League's Manage → Developer and selects its gamemode permissions. Keep the key on your server. Eligibility checks and stat submission require it; never include it in browser or game-client bundles.
 
 Choose the submission flow that matches your integration:
 

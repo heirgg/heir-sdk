@@ -16,7 +16,7 @@ These examples follow the SDK source snapshot. Check the package version before 
 
 For an existing integration, check that `HEIR_API_KEY` is present before startup. Run `client.League(ref).Config(ctx)` with the issuing League’s vanity name or ID to verify access. Confirm the required scopes separately.
 
-Every request requires a League developer key. An Organizer creates it under **Settings → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401.
+Every request requires a League developer key. An Organizer creates it under **Manage → Developer → API keys**. Keep it in the server environment as `HEIR_API_KEY`. Requests without a valid key return HTTP 401.
 
 ```go
 client := heir.NewClient(heir.WithAPIKey(os.Getenv("HEIR_API_KEY")))
@@ -37,7 +37,7 @@ A nullable field is a pointer: `answer.Player` is nil for an identity Heir does 
 
 ## Use a developer key
 
-A League Organizer creates a developer key under the League's Settings, Developer. With it, reads of that League draw on the plan's allowance for each key, eligibility checks work, and stat submission is available. Call from your server. Never put a key in a game client or a browser.
+A League Organizer creates a developer key under the League's Manage, Developer. With it, reads of that League draw on the plan's allowance for each key, eligibility checks work, and stat submission is available. Call from your server. Never put a key in a game client or a browser.
 
 ```go
 client := heir.NewClient(heir.WithAPIKey(os.Getenv("HEIR_API_KEY")))

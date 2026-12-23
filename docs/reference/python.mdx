@@ -1,7 +1,7 @@
 ---
 title: Python SDK reference
 description: Complete source-generated exports, signatures, attributes, and model fields.
-sdkSourceHash: "45d9423929ded8fb0c2668bfd635da2ca911725e669d513beb202a30f52665f2"
+sdkSourceHash: "177a36e28de88f6c821d36ce7cea435f829a35aaeff0e40e24dbf514751ae915"
 ---
 
 This reference is generated from Python source without importing Pydantic or the SDK. It describes the current source checkout. See [installation](/sdk/python) for package availability.
@@ -58,6 +58,7 @@ from heir import (
     FixtureRoster,
     FixtureUpdateRequest,
     FixturesResponse,
+    FixturesResponseManagedSeason,
     GameResult,
     GameSegment,
     GameSubmission,
@@ -136,6 +137,7 @@ from heir import (
     ResultTournament,
     ResultWinner,
     ResultsResponse,
+    ResultsResponseManagedSeason,
     Roster,
     RosterCaptain,
     RosterGamemodeTeamMmr,
@@ -154,6 +156,7 @@ from heir import (
     StageRotation,
     Standing,
     StandingsResponse,
+    StandingsResponseManagedSeason,
     StatCounter,
     StatSchema,
     StatSchemaCatalog,
@@ -2602,6 +2605,18 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `page_size` | `pageSize` | `int` | `required` | no |
 | `has_more` | `hasMore` | `bool` | `required` | no |
 | `next_token` | `nextToken` | `str \| None` | `required` | yes |
+| `managed_season` | `managedSeason` | `FixturesResponseManagedSeason \| None` | `None` | yes |
+
+### FixturesResponseManagedSeason
+
+Import: `from heir import FixturesResponseManagedSeason` or `from heir.models import FixturesResponseManagedSeason`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
 
 ### GameResult
 
@@ -2918,6 +2933,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `roster_id` | `rosterId` | `str` | `required` | no |
 | `name` | `name` | `str` | `required` | no |
 | `region` | `region` | `str \| None` | `required` | yes |
+| `title` | `title` | `str \| None` | `None` | yes |
 
 ### HonoursResponseTournamentsItem
 
@@ -3677,6 +3693,18 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `page` | `page` | `int` | `required` | no |
 | `page_size` | `pageSize` | `int` | `required` | no |
 | `has_more` | `hasMore` | `bool` | `required` | no |
+| `managed_season` | `managedSeason` | `ResultsResponseManagedSeason \| None` | `None` | yes |
+
+### ResultsResponseManagedSeason
+
+Import: `from heir import ResultsResponseManagedSeason` or `from heir.models import ResultsResponseManagedSeason`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
 
 ### Roster
 
@@ -3911,13 +3939,6 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `roster_id` | `rosterId` | `str` | `required` | no |
 | `name` | `name` | `str` | `required` | no |
 | `position` | `position` | `int` | `required` | no |
-| `region` | `region` | `str \| None` | `None` | yes |
-| `region_position` | `regionPosition` | `int \| None` | `None` | yes |
-| `shared` | `shared` | `bool \| None` | `None` | yes |
-| `game_difference` | `gameDifference` | `int \| None` | `None` | yes |
-| `point_difference` | `pointDifference` | `int \| None` | `None` | yes |
-| `rank_explanation` | `rankExplanation` | `str \| None` | `None` | yes |
-| `qualification` | `qualification` | `str \| None` | `None` | yes |
 | `standings_points` | `standingsPoints` | `str \| None` | `None` | yes |
 | `wins` | `wins` | `int` | `required` | no |
 | `losses` | `losses` | `int` | `required` | no |
@@ -3935,8 +3956,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
 | `season` | `season` | `int \| None` | `required` | yes |
-| `studio_season_id` | `studioSeasonId` | `str \| None` | `None` | yes |
-| `ranking_criteria` | `rankingCriteria` | `list[str] \| None` | `None` | yes |
+| `managed_season` | `managedSeason` | `StandingsResponseManagedSeason \| None` | `None` | yes |
 | `standings` | `standings` | `list[Standing]` | `required` | no |
 | `page` | `page` | `int` | `required` | no |
 | `page_size` | `pageSize` | `int` | `required` | no |
@@ -3944,6 +3964,17 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `next_token` | `nextToken` | `str \| None` | `required` | yes |
 | `snapshot_at` | `snapshotAt` | `AwareDatetime` | `required` | no |
 | `snapshot_expires_at` | `snapshotExpiresAt` | `AwareDatetime` | `required` | no |
+
+### StandingsResponseManagedSeason
+
+Import: `from heir import StandingsResponseManagedSeason` or `from heir.models import StandingsResponseManagedSeason`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
 
 ### StatCounter
 

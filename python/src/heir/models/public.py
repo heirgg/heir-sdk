@@ -141,6 +141,14 @@ class FixtureRoster(HeirModel):
     name: str
 
 
+class FixturesResponseManagedSeason(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    name: str
+
+
 class RotationGame(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -156,6 +164,10 @@ class HonoursResponseSeasonsItemChampionsItem(HeirModel):
     roster_id: str = Field(..., alias="rosterId")
     name: str
     region: str | None
+    title: str | None = Field(
+        None,
+        description="The title awarded, for a Season run from Manage. Its region is null.",
+    )
 
 
 class HonoursResponseTournamentsItem(HeirModel):
@@ -433,6 +445,14 @@ class ResultWinner(HeirModel):
     name: str
 
 
+class ResultsResponseManagedSeason(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    name: str
+
+
 class RosterCaptain(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -526,6 +546,14 @@ class StageGame(HeirModel):
     lead: int
 
 
+class StandingsResponseManagedSeason(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    name: str
+
+
 class Standing(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -533,34 +561,6 @@ class Standing(HeirModel):
     roster_id: str = Field(..., alias="rosterId")
     name: str
     position: int
-    region: str | None = Field(None, description="Region at Season entry.")
-    region_position: int | None = Field(
-        None,
-        alias="regionPosition",
-        description="Official place within the region, including shared places.",
-    )
-    shared: bool | None = Field(
-        None, description="True when another Roster shares this League-wide place."
-    )
-    game_difference: int | None = Field(
-        None,
-        alias="gameDifference",
-        description="Games won minus Games lost in official Match results.",
-    )
-    point_difference: int | None = Field(
-        None,
-        alias="pointDifference",
-        description="Raw points scored minus conceded, or null when individual Game scores are missing.",
-    )
-    rank_explanation: str | None = Field(
-        None,
-        alias="rankExplanation",
-        description="Why this Roster holds its published place relative to its neighbors.",
-    )
-    qualification: str | None = Field(
-        None,
-        description="Published qualification status or projection. Shared places can require a separate decision.",
-    )
     standings_points: str | None = Field(
         None,
         alias="standingsPoints",
@@ -805,15 +805,10 @@ class StandingsResponse(HeirModel):
         populate_by_name=True,
     )
     season: int | None
-    studio_season_id: str | None = Field(
+    managed_season: StandingsResponseManagedSeason | None = Field(
         None,
-        alias="studioSeasonId",
-        description="Published League Studio Season behind this table. Absent for legacy standings.",
-    )
-    ranking_criteria: list[str] | None = Field(
-        None,
-        alias="rankingCriteria",
-        description="The published criteria in priority order. Display columns need not determine placement.",
+        alias="managedSeason",
+        description="Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.",
     )
     standings: list[Standing]
     page: int
@@ -1205,6 +1200,11 @@ class FixturesResponse(HeirModel):
     page_size: int = Field(..., alias="pageSize")
     has_more: bool = Field(..., alias="hasMore")
     next_token: str | None = Field(..., alias="nextToken")
+    managed_season: FixturesResponseManagedSeason | None = Field(
+        None,
+        alias="managedSeason",
+        description="Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.",
+    )
 
 
 class FixtureResponse(HeirModel):
@@ -1247,7 +1247,7 @@ class LeagueConfigResponse(HeirModel):
     standings_order: Literal["record", "mmr", "wins"] | None = Field(
         None,
         alias="standingsOrder",
-        description="Default League order. Use rankingCriteria when present on a Studio standings response. Options are record (played, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).",
+        description="Default League order. Options are record (played, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).",
     )
     mmr_placement_matches: int | None = Field(
         None,
@@ -1333,6 +1333,11 @@ class ResultsResponse(HeirModel):
     page: int
     page_size: int = Field(..., alias="pageSize")
     has_more: bool = Field(..., alias="hasMore")
+    managed_season: ResultsResponseManagedSeason | None = Field(
+        None,
+        alias="managedSeason",
+        description="Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.",
+    )
 
 
 class HonoursResponse(HeirModel):

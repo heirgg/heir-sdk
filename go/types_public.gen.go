@@ -1067,11 +1067,20 @@ type FixtureUpdateRequest struct {
 
 // FixturesResponse defines model for FixturesResponse.
 type FixturesResponse struct {
-	Fixtures  []Fixture `json:"fixtures"`
-	HasMore   bool      `json:"hasMore"`
-	NextToken *string   `json:"nextToken"`
-	Page      int64     `json:"page"`
-	PageSize  int64     `json:"pageSize"`
+	Fixtures []Fixture `json:"fixtures"`
+	HasMore  bool      `json:"hasMore"`
+
+	// ManagedSeason Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.
+	ManagedSeason *FixturesResponseManagedSeason `json:"managedSeason,omitempty"`
+	NextToken     *string                        `json:"nextToken"`
+	Page          int64                          `json:"page"`
+	PageSize      int64                          `json:"pageSize"`
+}
+
+// FixturesResponseManagedSeason defines model for FixturesResponseManagedSeason.
+type FixturesResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // GamemodeRotation defines model for GamemodeRotation.
@@ -1113,6 +1122,9 @@ type HonoursResponseSeasonsItemChampionsItem struct {
 	Name     string  `json:"name"`
 	Region   *string `json:"region"`
 	RosterID string  `json:"rosterId"`
+
+	// Title The title awarded, for a Season run from Manage. Its region is null.
+	Title *string `json:"title,omitempty"`
 }
 
 // HonoursResponseTournamentsItem defines model for HonoursResponseTournamentsItem.
@@ -1248,7 +1260,7 @@ type LeagueConfigResponse struct {
 	Recognition    *LeagueRecognition `json:"recognition,omitempty"`
 	Season         *int64             `json:"season"`
 
-	// StandingsOrder Default League order. Use rankingCriteria when present on a Studio standings response. Options are record (played, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).
+	// StandingsOrder Default League order. Options are record (played, win percentage, results won, round difference, then Team MMR), mmr (Team MMR first, Rosters in placement below the rest) or wins (results won first).
 	StandingsOrder *StandingsOrder `json:"standingsOrder,omitempty"`
 
 	// TeamMMRByGamemode Where teamMmrSource is roster: whether each Roster also has a Team MMR per gamemode. Always false where teamMmrSource is players.
@@ -1663,10 +1675,19 @@ type ResultWinner struct {
 
 // ResultsResponse defines model for ResultsResponse.
 type ResultsResponse struct {
-	HasMore  bool     `json:"hasMore"`
-	Page     int64    `json:"page"`
-	PageSize int64    `json:"pageSize"`
-	Results  []Result `json:"results"`
+	HasMore bool `json:"hasMore"`
+
+	// ManagedSeason Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.
+	ManagedSeason *ResultsResponseManagedSeason `json:"managedSeason,omitempty"`
+	Page          int64                         `json:"page"`
+	PageSize      int64                         `json:"pageSize"`
+	Results       []Result                      `json:"results"`
+}
+
+// ResultsResponseManagedSeason defines model for ResultsResponseManagedSeason.
+type ResultsResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // Roster defines model for Roster.
@@ -1842,33 +1863,13 @@ type StageRotation struct {
 
 // Standing defines model for Standing.
 type Standing struct {
-	// GameDifference Games won minus Games lost in official Match results.
-	GameDifference *int64 `json:"gameDifference,omitempty"`
-	Losses         int64  `json:"losses"`
-	Name           string `json:"name"`
-
-	// PointDifference Raw points scored minus conceded, or null when individual Game scores are missing.
-	PointDifference *int64 `json:"pointDifference,omitempty"`
-	Position        int64  `json:"position"`
-	Provisional     bool   `json:"provisional"`
-
-	// Qualification Published qualification status or projection. Shared places can require a separate decision.
-	Qualification *string `json:"qualification,omitempty"`
-
-	// RankExplanation Why this Roster holds its published place relative to its neighbors.
-	RankExplanation *string `json:"rankExplanation,omitempty"`
-
-	// Region Region at Season entry.
-	Region *string `json:"region,omitempty"`
-
-	// RegionPosition Official place within the region, including shared places.
-	RegionPosition *int64 `json:"regionPosition,omitempty"`
-	RosterID       string `json:"rosterId"`
-	RoundsLost     int64  `json:"roundsLost"`
-	RoundsWon      int64  `json:"roundsWon"`
-
-	// Shared True when another Roster shares this League-wide place.
-	Shared *bool `json:"shared,omitempty"`
+	Losses      int64  `json:"losses"`
+	Name        string `json:"name"`
+	Position    int64  `json:"position"`
+	Provisional bool   `json:"provisional"`
+	RosterID    string `json:"rosterId"`
+	RoundsLost  int64  `json:"roundsLost"`
+	RoundsWon   int64  `json:"roundsWon"`
 
 	// StandingsPoints Exact Season total. Absent until this Roster has a counted award.
 	StandingsPoints *string `json:"standingsPoints,omitempty"`
@@ -1881,20 +1882,23 @@ type StandingsOrder string
 
 // StandingsResponse defines model for StandingsResponse.
 type StandingsResponse struct {
-	HasMore   bool    `json:"hasMore"`
-	NextToken *string `json:"nextToken"`
-	Page      int64   `json:"page"`
-	PageSize  int64   `json:"pageSize"`
+	HasMore bool `json:"hasMore"`
 
-	// RankingCriteria The published criteria in priority order. Display columns need not determine placement.
-	RankingCriteria   []string   `json:"rankingCriteria,omitempty"`
-	Season            *int64     `json:"season"`
-	SnapshotAt        time.Time  `json:"snapshotAt"`
-	SnapshotExpiresAt time.Time  `json:"snapshotExpiresAt"`
-	Standings         []Standing `json:"standings"`
+	// ManagedSeason Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.
+	ManagedSeason     *StandingsResponseManagedSeason `json:"managedSeason,omitempty"`
+	NextToken         *string                         `json:"nextToken"`
+	Page              int64                           `json:"page"`
+	PageSize          int64                           `json:"pageSize"`
+	Season            *int64                          `json:"season"`
+	SnapshotAt        time.Time                       `json:"snapshotAt"`
+	SnapshotExpiresAt time.Time                       `json:"snapshotExpiresAt"`
+	Standings         []Standing                      `json:"standings"`
+}
 
-	// StudioSeasonID Published League Studio Season behind this table. Absent for legacy standings.
-	StudioSeasonID *string `json:"studioSeasonId,omitempty"`
+// StandingsResponseManagedSeason defines model for StandingsResponseManagedSeason.
+type StandingsResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // StatAggregation defines model for StatAggregation.
