@@ -1,6 +1,6 @@
 {
   "description": "Backend contract snapshot; hashes identify the exact input. This does not assert deployment parity.",
-  "backendRevision": "cdf9b6658333bf954e8d892cb708c12b9e138ebb",
+  "backendRevision": "69895049bb483f7fd96a0ee3137976a0efc8bfb1",
   "uncommittedSource": false,
   "sha256": {
     "public-openapi.json": "b159af7086d05ff24534a363b29b15f9457fcd505115afc8072f0ee06351f43e",
