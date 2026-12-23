@@ -930,7 +930,16 @@
       "method": "GET",
       "path": "/public/v1/leagues/nacl/honours",
       "responseBody": {
-        "seasons": [],
+        "seasons": [
+          {
+            "season": 1,
+            "endedAt": "2026-12-01T00:00:00.000Z",
+            "champions": [
+              {"rosterId": "11111111-1111-4111-8111-111111111111", "kind": "roster", "name": "Tempest", "region": null, "title": "Champion"},
+              {"rosterId": null, "kind": "player", "name": "Ada", "region": null, "title": "Duel champion"}
+            ]
+          }
+        ],
         "tournaments": []
       }
     },

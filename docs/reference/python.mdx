@@ -1,7 +1,7 @@
 ---
 title: Python SDK reference
 description: Complete source-generated exports, signatures, attributes, and model fields.
-sdkSourceHash: "177a36e28de88f6c821d36ce7cea435f829a35aaeff0e40e24dbf514751ae915"
+sdkSourceHash: "6e1637f0c4a59fb0d3238b910fc468962ba4217edb62a35d27eaf15ccc354702"
 ---
 
 This reference is generated from Python source without importing Pydantic or the SDK. It describes the current source checkout. See [installation](/sdk/python) for package availability.
@@ -91,6 +91,7 @@ from heir import (
     LeaderboardEntry,
     LeaderboardRatingCohort,
     LeaderboardResponse,
+    LeaderboardResponseManagedSeason,
     LeagueConfigCredential,
     LeagueConfigResponse,
     LeagueCredential,
@@ -117,6 +118,7 @@ from heir import (
     Member,
     MemberRoster,
     MembersResponse,
+    MembersResponseManagedSeason,
     Player,
     PlayerHeirRating,
     PlayerLookupRequest,
@@ -129,6 +131,7 @@ from heir import (
     PlayerResponse,
     PlayerRoster,
     PlayerStatsResponse,
+    PlayerStatsResponseManagedSeason,
     Rank,
     RatingHistoryResponse,
     RatingHistoryResponsePointsItem,
@@ -156,6 +159,7 @@ from heir import (
     StageRotation,
     Standing,
     StandingsResponse,
+    StandingsResponseFinishedSeason,
     StandingsResponseManagedSeason,
     StatCounter,
     StatSchema,
@@ -2930,7 +2934,8 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 
 | Python field | JSON field | Python type | Default at construction | Accepts None |
 | --- | --- | --- | --- | --- |
-| `roster_id` | `rosterId` | `str` | `required` | no |
+| `roster_id` | `rosterId` | `str \| None` | `required` | yes |
+| `kind` | `kind` | `Literal["roster", "player"] \| None` | `None` | yes |
 | `name` | `name` | `str` | `required` | no |
 | `region` | `region` | `str \| None` | `required` | yes |
 | `title` | `title` | `str \| None` | `None` | yes |
@@ -3060,6 +3065,18 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `snapshot_at` | `snapshotAt` | `AwareDatetime` | `required` | no |
 | `snapshot_expires_at` | `snapshotExpiresAt` | `AwareDatetime` | `required` | no |
 | `cohort` | `cohort` | `LeaderboardRatingCohort \| None` | `None` | yes |
+| `managed_season` | `managedSeason` | `LeaderboardResponseManagedSeason \| None` | `None` | yes |
+
+### LeaderboardResponseManagedSeason
+
+Import: `from heir import LeaderboardResponseManagedSeason` or `from heir.models import LeaderboardResponseManagedSeason`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
 
 ### LeagueConfigCredential
 
@@ -3427,6 +3444,18 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `page` | `page` | `int` | `required` | no |
 | `page_size` | `pageSize` | `int` | `required` | no |
 | `has_more` | `hasMore` | `bool` | `required` | no |
+| `managed_season` | `managedSeason` | `MembersResponseManagedSeason \| None` | `None` | yes |
+
+### MembersResponseManagedSeason
+
+Import: `from heir import MembersResponseManagedSeason` or `from heir.models import MembersResponseManagedSeason`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
 
 ### Player
 
@@ -3583,6 +3612,18 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `category` | `category` | `str` | `required` | no |
 | `record` | `record` | `PlayerRecord \| None` | `required` | yes |
 | `totals` | `totals` | `dict[str, float] \| None` | `required` | yes |
+| `managed_season` | `managedSeason` | `PlayerStatsResponseManagedSeason \| None` | `None` | yes |
+
+### PlayerStatsResponseManagedSeason
+
+Import: `from heir import PlayerStatsResponseManagedSeason` or `from heir.models import PlayerStatsResponseManagedSeason`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `id` | `id` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
 
 ### Rank
 
@@ -3957,6 +3998,7 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | --- | --- | --- | --- | --- |
 | `season` | `season` | `int \| None` | `required` | yes |
 | `managed_season` | `managedSeason` | `StandingsResponseManagedSeason \| None` | `None` | yes |
+| `finished_season` | `finishedSeason` | `StandingsResponseFinishedSeason \| None` | `None` | yes |
 | `standings` | `standings` | `list[Standing]` | `required` | no |
 | `page` | `page` | `int` | `required` | no |
 | `page_size` | `pageSize` | `int` | `required` | no |
@@ -3964,6 +4006,18 @@ Unknown fields: `ignore`. Field names and JSON aliases are accepted during const
 | `next_token` | `nextToken` | `str \| None` | `required` | yes |
 | `snapshot_at` | `snapshotAt` | `AwareDatetime` | `required` | no |
 | `snapshot_expires_at` | `snapshotExpiresAt` | `AwareDatetime` | `required` | no |
+
+### StandingsResponseFinishedSeason
+
+Import: `from heir import StandingsResponseFinishedSeason` or `from heir.models import StandingsResponseFinishedSeason`.
+
+Unknown fields: `ignore`. Field names and JSON aliases are accepted during construction.
+
+| Python field | JSON field | Python type | Default at construction | Accepts None |
+| --- | --- | --- | --- | --- |
+| `season` | `season` | `int` | `required` | no |
+| `id` | `id` | `str` | `required` | no |
+| `name` | `name` | `str` | `required` | no |
 
 ### StandingsResponseManagedSeason
 

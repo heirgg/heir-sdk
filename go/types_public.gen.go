@@ -69,6 +69,24 @@ func (e GamemodeScoringRulesScoring) Valid() bool {
 	}
 }
 
+// Defines values for HonoursResponseSeasonsItemChampionsItemKind.
+const (
+	HonoursResponseSeasonsItemChampionsItemKindPlayer HonoursResponseSeasonsItemChampionsItemKind = "player"
+	HonoursResponseSeasonsItemChampionsItemKindRoster HonoursResponseSeasonsItemChampionsItemKind = "roster"
+)
+
+// Valid indicates whether the value is a known member of the HonoursResponseSeasonsItemChampionsItemKind enum.
+func (e HonoursResponseSeasonsItemChampionsItemKind) Valid() bool {
+	switch e {
+	case HonoursResponseSeasonsItemChampionsItemKindPlayer:
+		return true
+	case HonoursResponseSeasonsItemChampionsItemKindRoster:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ItemLasts.
 const (
 	ItemLastsPermanent      ItemLasts = "permanent"
@@ -1119,13 +1137,20 @@ type HonoursResponseSeasonsItem struct {
 
 // HonoursResponseSeasonsItemChampionsItem defines model for HonoursResponseSeasonsItemChampionsItem.
 type HonoursResponseSeasonsItemChampionsItem struct {
-	Name     string  `json:"name"`
-	Region   *string `json:"region"`
-	RosterID string  `json:"rosterId"`
+	// Kind What competed for the title: a Roster, or a Player in a Season where Players enter on their own.
+	Kind   *HonoursResponseSeasonsItemChampionsItemKind `json:"kind,omitempty"`
+	Name   string                                       `json:"name"`
+	Region *string                                      `json:"region"`
+
+	// RosterID Null for a Player champion, who has no Roster in that Season.
+	RosterID *string `json:"rosterId"`
 
 	// Title The title awarded, for a Season run from Manage. Its region is null.
 	Title *string `json:"title,omitempty"`
 }
+
+// HonoursResponseSeasonsItemChampionsItemKind What competed for the title: a Roster, or a Player in a Season where Players enter on their own.
+type HonoursResponseSeasonsItemChampionsItemKind string
 
 // HonoursResponseTournamentsItem defines model for HonoursResponseTournamentsItem.
 type HonoursResponseTournamentsItem struct {
@@ -1214,16 +1239,25 @@ type LeaderboardResponse struct {
 	Category string `json:"category"`
 
 	// Cohort For heirRating while a League formula rates the gamemode and its ratings are built: the Players it compares and the minimum before anyone is rated. Absent otherwise.
-	Cohort            *LeaderboardRatingCohort `json:"cohort,omitempty"`
-	Entries           []LeaderboardEntry       `json:"entries"`
-	Gamemode          *string                  `json:"gamemode,omitempty"`
-	HasMore           bool                     `json:"hasMore"`
-	Metric            string                   `json:"metric"`
-	NextToken         *string                  `json:"nextToken"`
-	Page              int64                    `json:"page"`
-	PageSize          int64                    `json:"pageSize"`
-	SnapshotAt        time.Time                `json:"snapshotAt"`
-	SnapshotExpiresAt time.Time                `json:"snapshotExpiresAt"`
+	Cohort   *LeaderboardRatingCohort `json:"cohort,omitempty"`
+	Entries  []LeaderboardEntry       `json:"entries"`
+	Gamemode *string                  `json:"gamemode,omitempty"`
+	HasMore  bool                     `json:"hasMore"`
+
+	// ManagedSeason Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.
+	ManagedSeason     *LeaderboardResponseManagedSeason `json:"managedSeason,omitempty"`
+	Metric            string                            `json:"metric"`
+	NextToken         *string                           `json:"nextToken"`
+	Page              int64                             `json:"page"`
+	PageSize          int64                             `json:"pageSize"`
+	SnapshotAt        time.Time                         `json:"snapshotAt"`
+	SnapshotExpiresAt time.Time                         `json:"snapshotExpiresAt"`
+}
+
+// LeaderboardResponseManagedSeason defines model for LeaderboardResponseManagedSeason.
+type LeaderboardResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // LeaderboardStatDirection defines model for LeaderboardStatDirection.
@@ -1479,11 +1513,20 @@ type MemberRoster struct {
 
 // MembersResponse defines model for MembersResponse.
 type MembersResponse struct {
-	HasMore  bool     `json:"hasMore"`
-	Members  []Member `json:"members"`
-	Page     int64    `json:"page"`
-	PageSize int64    `json:"pageSize"`
-	Total    int64    `json:"total"`
+	HasMore bool `json:"hasMore"`
+
+	// ManagedSeason Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.
+	ManagedSeason *MembersResponseManagedSeason `json:"managedSeason,omitempty"`
+	Members       []Member                      `json:"members"`
+	Page          int64                         `json:"page"`
+	PageSize      int64                         `json:"pageSize"`
+	Total         int64                         `json:"total"`
+}
+
+// MembersResponseManagedSeason defines model for MembersResponseManagedSeason.
+type MembersResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // Player defines model for Player.
@@ -1584,10 +1627,19 @@ type PlayerRoster struct {
 
 // PlayerStatsResponse defines model for PlayerStatsResponse.
 type PlayerStatsResponse struct {
-	Category string             `json:"category"`
-	Player   *Player            `json:"player"`
-	Record   *PlayerRecord      `json:"record"`
-	Totals   map[string]float64 `json:"totals"`
+	Category string `json:"category"`
+
+	// ManagedSeason Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.
+	ManagedSeason *PlayerStatsResponseManagedSeason `json:"managedSeason,omitempty"`
+	Player        *Player                           `json:"player"`
+	Record        *PlayerRecord                     `json:"record"`
+	Totals        map[string]float64                `json:"totals"`
+}
+
+// PlayerStatsResponseManagedSeason defines model for PlayerStatsResponseManagedSeason.
+type PlayerStatsResponseManagedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // Rank defines model for Rank.
@@ -1882,7 +1934,9 @@ type StandingsOrder string
 
 // StandingsResponse defines model for StandingsResponse.
 type StandingsResponse struct {
-	HasMore bool `json:"hasMore"`
+	// FinishedSeason The Season run from Manage that ended last, named until the new Season has a result. Every Roster starts the new one at 0 and 0. Read the champions from honours.
+	FinishedSeason *StandingsResponseFinishedSeason `json:"finishedSeason,omitempty"`
+	HasMore        bool                             `json:"hasMore"`
 
 	// ManagedSeason Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.
 	ManagedSeason     *StandingsResponseManagedSeason `json:"managedSeason,omitempty"`
@@ -1893,6 +1947,15 @@ type StandingsResponse struct {
 	SnapshotAt        time.Time                       `json:"snapshotAt"`
 	SnapshotExpiresAt time.Time                       `json:"snapshotExpiresAt"`
 	Standings         []Standing                      `json:"standings"`
+}
+
+// StandingsResponseFinishedSeason defines model for StandingsResponseFinishedSeason.
+type StandingsResponseFinishedSeason struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+
+	// Season The number to pass as season.
+	Season int64 `json:"season"`
 }
 
 // StandingsResponseManagedSeason defines model for StandingsResponseManagedSeason.

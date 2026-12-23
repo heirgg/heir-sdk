@@ -161,7 +161,15 @@ class HonoursResponseSeasonsItemChampionsItem(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
     )
-    roster_id: str = Field(..., alias="rosterId")
+    roster_id: str | None = Field(
+        ...,
+        alias="rosterId",
+        description="Null for a Player champion, who has no Roster in that Season.",
+    )
+    kind: Literal["roster", "player"] | None = Field(
+        None,
+        description="What competed for the title: a Roster, or a Player in a Season where Players enter on their own.",
+    )
     name: str
     region: str | None
     title: str | None = Field(
@@ -212,6 +220,14 @@ class LeaderboardEntry(HeirModel):
     profile_url: str | None = Field(..., alias="profileUrl")
     value: float
     provisional: bool
+
+
+class LeaderboardResponseManagedSeason(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    name: str
 
 
 class LeagueConfigCredential(HeirModel):
@@ -362,6 +378,14 @@ class MemberRoster(HeirModel):
     name: str
 
 
+class MembersResponseManagedSeason(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    name: str
+
+
 class PlayerHeirRating(HeirModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -402,6 +426,14 @@ class PlayerMatch(HeirModel):
     mmr_before: int = Field(..., alias="mmrBefore")
     mmr_after: int = Field(..., alias="mmrAfter")
     mmr_delta: int = Field(..., alias="mmrDelta")
+
+
+class PlayerStatsResponseManagedSeason(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    id: str
+    name: str
 
 
 class PlayerRecord(HeirModel):
@@ -544,6 +576,15 @@ class StageGame(HeirModel):
     target: int | None
     limit: int | None
     lead: int
+
+
+class StandingsResponseFinishedSeason(HeirModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    season: int = Field(..., description="The number to pass as season.")
+    id: str
+    name: str
 
 
 class StandingsResponseManagedSeason(HeirModel):
@@ -717,6 +758,11 @@ class PlayerStatsResponse(HeirModel):
     category: str
     record: PlayerRecord | None
     totals: dict[str, float] | None
+    managed_season: PlayerStatsResponseManagedSeason | None = Field(
+        None,
+        alias="managedSeason",
+        description="Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.",
+    )
 
 
 class PlayerMatchesResponse(HeirModel):
@@ -798,6 +844,11 @@ class LeaderboardResponse(HeirModel):
         None,
         description="For heirRating while a League formula rates the gamemode and its ratings are built: the Players it compares and the minimum before anyone is rated. Absent otherwise.",
     )
+    managed_season: LeaderboardResponseManagedSeason | None = Field(
+        None,
+        alias="managedSeason",
+        description="Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.",
+    )
 
 
 class StandingsResponse(HeirModel):
@@ -809,6 +860,11 @@ class StandingsResponse(HeirModel):
         None,
         alias="managedSeason",
         description="Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played.",
+    )
+    finished_season: StandingsResponseFinishedSeason | None = Field(
+        None,
+        alias="finishedSeason",
+        description="The Season run from Manage that ended last, named until the new Season has a result. Every Roster starts the new one at 0 and 0. Read the champions from honours.",
     )
     standings: list[Standing]
     page: int
@@ -868,6 +924,11 @@ class MembersResponse(HeirModel):
     page: int
     page_size: int = Field(..., alias="pageSize")
     has_more: bool = Field(..., alias="hasMore")
+    managed_season: MembersResponseManagedSeason | None = Field(
+        None,
+        alias="managedSeason",
+        description="Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played.",
+    )
 
 
 class LiveResponse(HeirModel):

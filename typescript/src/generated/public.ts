@@ -50,7 +50,7 @@ export interface paths {
         };
         /**
          * Player statistics
-         * @description Check a Player's League record and performance totals for the selected scope. The record is the overall League record, regardless of scope. For a named gamemode, totals use its visible leaderboard stats, including a League formula's underlying measurements. Totals are null when unavailable.
+         * @description Check a Player's League record and performance totals for the selected scope. The record is the overall League record, regardless of scope. managedSeason names a Season run from Manage, whose results the record doesn't count yet. For a named gamemode, totals use its visible leaderboard stats, including a League formula's underlying measurements. Totals are null when unavailable.
          */
         get: operations["getLeaguePlayerStats"];
         put?: never;
@@ -130,7 +130,7 @@ export interface paths {
         };
         /**
          * Player leaderboard
-         * @description Rank current Members by MMR, Heir Rating, wins, losses or a stat you choose. For metric=stat, use a key in the config's leaderboardStats or pass gamemode and a key in that mode's leaderboardStats. Mode counters sum and gauges average measured values, sorted by the declared direction with shared places for ties. A stat leaderboard can combine a gamemode with a category. Missing values are excluded and provisional ratings are marked. Wins and losses only accept the overall category. For heirRating under a League formula, cohort gives the comparison population and its minimum. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description Rank current Members by MMR, Heir Rating, wins, losses or a stat you choose. For metric=stat, use a key in the config's leaderboardStats or pass gamemode and a key in that mode's leaderboardStats. Mode counters sum and gauges average measured values, sorted by the declared direction with shared places for ties. A stat leaderboard can combine a gamemode with a category. Missing values are excluded and provisional ratings are marked. Wins and losses only accept the overall category. During a Season run from Manage they don't count its results, and managedSeason names it. For heirRating under a League formula, cohort gives the comparison population and its minimum. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["getLeagueLeaderboard"];
         put?: never;
@@ -150,7 +150,7 @@ export interface paths {
         };
         /**
          * Season standings
-         * @description Read current-season Roster standings in the League's standings order, standingsOrder in its config: Season record by default, or Team MMR, or results won. Rows arrive in that order and position is the place in it. The optional standingsPoints is an exact decimal string. Changing the order invalidates earlier nextToken values with 400 invalid-next-token. Pass season for a past Season's final standings as they were kept when it ended. For a Season run from Manage the list is empty and managedSeason names it. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
+         * @description Read current-season Roster standings in the League's standings order, standingsOrder in its config: Season record by default, or Team MMR, or results won. Rows arrive in that order and position is the place in it. The optional standingsPoints is an exact decimal string. Changing the order invalidates earlier nextToken values with 400 invalid-next-token. Pass season for a past Season's final standings as they were kept when it ended. For a Season run from Manage the list is empty and managedSeason names it. After that Season is archived, finishedSeason names it until the new Season has a result. Use nextToken from the previous response to continue with the same League and filters; null ends the list. pageSize may change between requests (1 to 100). Legacy page is zero-based and cannot be combined with nextToken. Paginated responses use Cache-Control: no-store. History, Rosters and fixtures use live cursors lasting 30 minutes; renamed or rescheduled entries can move. Leaderboards and standings use a five-minute snapshot; snapshotAt and snapshotExpiresAt describe it. A 410 means restart without the token. Ranking snapshots are limited to 100,000 rows or 16 MiB (422 if exceeded).
          */
         get: operations["getLeagueStandings"];
         put?: never;
@@ -254,7 +254,7 @@ export interface paths {
         };
         /**
          * Members and Free Agents
-         * @description Find Players by name and see their Roster, MMR, Heir Rating and record. freeAgent=true lists only Free Agents (no Seat), freeAgent=false only seated Players; lookingForTeam marks a Free Agent with a public Looking for a Team listing. discordUserId is included only for a developer key with the read scope.
+         * @description Find Players by name and see their Roster, MMR, Heir Rating and record. freeAgent=true lists only Free Agents (no Seat), freeAgent=false only seated Players; lookingForTeam marks a Free Agent with a public Looking for a Team listing. During a Season run from Manage, wins and losses don't count its results and managedSeason names it. discordUserId is included only for a developer key with the read scope.
          */
         get: operations["listLeagueMembers"];
         put?: never;
@@ -294,7 +294,7 @@ export interface paths {
         };
         /**
          * Honours
-         * @description Find past Season champions and the winners of the last 50 completed tournaments. A Season run from Manage gives each champion the title it won.
+         * @description Find past Season champions and the winners of the last 50 completed tournaments. A Season run from Manage gives each champion the title it won. kind says whether the champion is a Roster or a Player; a Player champion has no rosterId.
          */
         get: operations["getLeagueHonours"];
         put?: never;
@@ -790,7 +790,7 @@ export interface webhooks {
         put?: never;
         /**
          * result.recorded
-         * @description An official result is available. The event includes matchId, fixtureId, playedAt, winner, loser, scores and forfeit. Look up matchId for the latest status and any standings points awarded.
+         * @description An official result is available. The event includes matchId, fixtureId, playedAt, winner, loser, scores and forfeit. Look up matchId for the latest status and any standings points awarded. Matches of a Season run from Manage don't send this event yet.
          */
         post: operations["webhook_result_recorded"];
         delete?: never;
@@ -1071,6 +1071,11 @@ export interface components {
             totals: {
                 [key: string]: number;
             } | null;
+            /** @description Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played. */
+            managedSeason?: {
+                id: string;
+                name: string;
+            };
         };
         PlayerMatchesResponse: {
             category: string;
@@ -1174,11 +1179,23 @@ export interface components {
                 recentGameWindow: number;
                 belowMinimum: boolean;
             };
+            /** @description Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played. */
+            managedSeason?: {
+                id: string;
+                name: string;
+            };
         };
         StandingsResponse: {
             season: number | null;
             /** @description Present when the League runs this Season from Manage. Its standings, fixtures and results are not available through the API yet, so an empty list here does not mean nothing was played. */
             managedSeason?: {
+                id: string;
+                name: string;
+            };
+            /** @description The Season run from Manage that ended last, named until the new Season has a result. Every Roster starts the new one at 0 and 0. Read the champions from honours. */
+            finishedSeason?: {
+                /** @description The number to pass as season. */
+                season: number;
                 id: string;
                 name: string;
             };
@@ -1469,6 +1486,11 @@ export interface components {
             page: number;
             pageSize: number;
             hasMore: boolean;
+            /** @description Present on a win or loss count when the League runs this Season from Manage. Results of that Season are not counted here yet, so a 0 does not mean nothing was played. */
+            managedSeason?: {
+                id: string;
+                name: string;
+            };
         };
         LiveResponse: {
             /** @description The newest match a Connected server or API key is sending now, started in the last three hours. */
@@ -1496,8 +1518,13 @@ export interface components {
                 season: number;
                 endedAt: string | null;
                 champions: {
-                    /** Format: uuid */
-                    rosterId: string;
+                    /** @description Null for a Player champion, who has no Roster in that Season. */
+                    rosterId: string | null;
+                    /**
+                     * @description What competed for the title: a Roster, or a Player in a Season where Players enter on their own.
+                     * @enum {string}
+                     */
+                    kind?: "roster" | "player";
                     name: string;
                     region: string | null;
                     /** @description The title awarded, for a Season run from Manage. Its region is null. */
