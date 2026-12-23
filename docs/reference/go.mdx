@@ -1,7 +1,7 @@
 ---
 title: "Go source reference"
 description: "Every exported Go SDK declaration, model field, enum constant, and method, generated from the SDK source."
-sdkSourceHash: "6a646d11d37f5da961de49f69973e912be4e3b8b3b9cba5ecc125a322c8ab768"
+sdkSourceHash: "7252752e01352eeb47600453c7ca69eaab0ea80a4ae1319bc6d7a17bebe7529c"
 ---
 
 This reference is generated from the SDK's root Go package and includes every exported declaration. It omits implementation bodies and private fields. For installation and complete workflows, start with [Go SDK](/sdk/go).
@@ -42,7 +42,7 @@ func DryRun() RequestOption
 
 ### NewClient
 
-NewClient makes a client. Reads need no option at all. Invalid configuration is returned by Validate and by every request before any network activity, preserving the constructor's single return value.
+NewClient makes a client. Every call needs a League key, so pass WithAPIKey. Invalid configuration is returned by Validate and by every request before any network activity, preserving the constructor's single return value.
 
 
 ```go

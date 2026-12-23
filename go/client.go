@@ -75,8 +75,8 @@ func WithoutCache() Option { return func(c *Client) { c.cacheEnabled = false } }
 // WithUserAgent adds to the User-Agent, to say which integration is calling.
 func WithUserAgent(agent string) Option { return func(c *Client) { c.userAgent = agent } }
 
-// NewClient makes a client. Reads need no option at all. Invalid configuration is returned by Validate and by
-// every request before any network activity, preserving the constructor's single return value.
+// NewClient makes a client. Every call needs a League key, so pass WithAPIKey. Invalid configuration is returned by
+// Validate and by every request before any network activity, preserving the constructor's single return value.
 func NewClient(options ...Option) *Client {
 	c := &Client{
 		baseURL:       DefaultBaseURL,
